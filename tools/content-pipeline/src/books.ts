@@ -1,0 +1,85 @@
+export interface BookInfo {
+  code: string;
+  namePt: string;
+  testament: "OT" | "NT";
+}
+
+export const BIBLE_BOOKS: Record<string, BookInfo> = {
+  GEN: { code: "GEN", namePt: "Gênesis", testament: "OT" },
+  EXO: { code: "EXO", namePt: "Êxodo", testament: "OT" },
+  LEV: { code: "LEV", namePt: "Levítico", testament: "OT" },
+  NUM: { code: "NUM", namePt: "Números", testament: "OT" },
+  DEU: { code: "DEU", namePt: "Deuteronômio", testament: "OT" },
+  JOS: { code: "JOS", namePt: "Josué", testament: "OT" },
+  JDG: { code: "JDG", namePt: "Juízes", testament: "OT" },
+  RUT: { code: "RUT", namePt: "Rute", testament: "OT" },
+  "1SA": { code: "1SA", namePt: "1 Samuel", testament: "OT" },
+  "2SA": { code: "2SA", namePt: "2 Samuel", testament: "OT" },
+  "1KI": { code: "1KI", namePt: "1 Reis", testament: "OT" },
+  "2KI": { code: "2KI", namePt: "2 Reis", testament: "OT" },
+  "1CH": { code: "1CH", namePt: "1 Crônicas", testament: "OT" },
+  "2CH": { code: "2CH", namePt: "2 Crônicas", testament: "OT" },
+  EZR: { code: "EZR", namePt: "Esdras", testament: "OT" },
+  NEH: { code: "NEH", namePt: "Neemias", testament: "OT" },
+  EST: { code: "EST", namePt: "Ester", testament: "OT" },
+  JOB: { code: "JOB", namePt: "Jó", testament: "OT" },
+  PSA: { code: "PSA", namePt: "Salmos", testament: "OT" },
+  PRO: { code: "PRO", namePt: "Provérbios", testament: "OT" },
+  ECC: { code: "ECC", namePt: "Eclesiastes", testament: "OT" },
+  SNG: { code: "SNG", namePt: "Cantares", testament: "OT" },
+  ISA: { code: "ISA", namePt: "Isaías", testament: "OT" },
+  JER: { code: "JER", namePt: "Jeremias", testament: "OT" },
+  LAM: { code: "LAM", namePt: "Lamentações", testament: "OT" },
+  EZK: { code: "EZK", namePt: "Ezequiel", testament: "OT" },
+  DAN: { code: "DAN", namePt: "Daniel", testament: "OT" },
+  HOS: { code: "HOS", namePt: "Oséias", testament: "OT" },
+  JOL: { code: "JOL", namePt: "Joel", testament: "OT" },
+  AMO: { code: "AMO", namePt: "Amós", testament: "OT" },
+  OBA: { code: "OBA", namePt: "Obadias", testament: "OT" },
+  JON: { code: "JON", namePt: "Jonas", testament: "OT" },
+  MIC: { code: "MIC", namePt: "Miqueias", testament: "OT" },
+  NAM: { code: "NAM", namePt: "Naum", testament: "OT" },
+  HAB: { code: "HAB", namePt: "Habacuque", testament: "OT" },
+  ZEP: { code: "ZEP", namePt: "Sofonias", testament: "OT" },
+  HAG: { code: "HAG", namePt: "Ageu", testament: "OT" },
+  ZEC: { code: "ZEC", namePt: "Zacarias", testament: "OT" },
+  MAL: { code: "MAL", namePt: "Malaquias", testament: "OT" },
+  MAT: { code: "MAT", namePt: "Mateus", testament: "NT" },
+  MRK: { code: "MRK", namePt: "Marcos", testament: "NT" },
+  LUK: { code: "LUK", namePt: "Lucas", testament: "NT" },
+  JHN: { code: "JHN", namePt: "João", testament: "NT" },
+  ACT: { code: "ACT", namePt: "Atos", testament: "NT" },
+  ROM: { code: "ROM", namePt: "Romanos", testament: "NT" },
+  "1CO": { code: "1CO", namePt: "1 Coríntios", testament: "NT" },
+  "2CO": { code: "2CO", namePt: "2 Coríntios", testament: "NT" },
+  GAL: { code: "GAL", namePt: "Gálatas", testament: "NT" },
+  EPH: { code: "EPH", namePt: "Efésios", testament: "NT" },
+  PHP: { code: "PHP", namePt: "Filipenses", testament: "NT" },
+  COL: { code: "COL", namePt: "Colossenses", testament: "NT" },
+  "1TH": { code: "1TH", namePt: "1 Tessalonicenses", testament: "NT" },
+  "2TH": { code: "2TH", namePt: "2 Tessalonicenses", testament: "NT" },
+  "1TI": { code: "1TI", namePt: "1 Timóteo", testament: "NT" },
+  "2TI": { code: "2TI", namePt: "2 Timóteo", testament: "NT" },
+  TIT: { code: "TIT", namePt: "Tito", testament: "NT" },
+  PHM: { code: "PHM", namePt: "Filemom", testament: "NT" },
+  HEB: { code: "HEB", namePt: "Hebreus", testament: "NT" },
+  JAS: { code: "JAS", namePt: "Tiago", testament: "NT" },
+  "1PE": { code: "1PE", namePt: "1 Pedro", testament: "NT" },
+  "2PE": { code: "2PE", namePt: "2 Pedro", testament: "NT" },
+  "1JN": { code: "1JN", namePt: "1 João", testament: "NT" },
+  "2JN": { code: "2JN", namePt: "2 João", testament: "NT" },
+  "3JN": { code: "3JN", namePt: "3 João", testament: "NT" },
+  JUD: { code: "JUD", namePt: "Judas", testament: "NT" },
+  REV: { code: "REV", namePt: "Apocalipse", testament: "NT" },
+};
+
+export function formatPassageLabel(
+  bookCode: string,
+  chapter: number,
+  verseStart: number,
+  verseEnd: number
+): string {
+  const book = BIBLE_BOOKS[bookCode];
+  const name = book ? book.namePt : bookCode;
+  return `${name} ${chapter}:${verseStart}-${verseEnd}`;
+}

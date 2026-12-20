@@ -1,0 +1,2482 @@
+{
+  "id": "quem-e-jesus-joao",
+  "version": 1,
+  "category": "main_path",
+  "order_in_main_path": 1,
+  "title": "Quem é Jesus?",
+  "subtitle": "Conheça quem Cristo é desde o princípio através do Evangelho de João (Parte 1: João 1–7)",
+  "season_start_mmdd": null,
+  "season_end_mmdd": null,
+  "theme_color": "#2563EB",
+  "review_status": "approved",
+  "lessons": [
+    {
+      "id": "joao-d1",
+      "day_number": 1,
+      "title": "O Verbo eterno e o Cordeiro de Deus",
+      "estimated_minutes": 12,
+      "context_intro": "Começamos nossa jornada no Evangelho de João descobrindo que Jesus não começou a existir em Belém: Ele é o Verbo eterno que estava com Deus desde o princípio e veio habitar entre nós.",
+      "christ_connection": "O texto revela que Jesus é o Verbo eterno e criador que se fez carne para habitar entre nós, sendo também o Cordeiro de Deus que tira o pecado do mundo. Nele encontramos a plenitude da graça e da verdade, pois Ele é o Messias prometido nas Escrituras.",
+      "notifications": {
+        "daily_title": "📖 Antes de Belém, Ele já estava lá",
+        "daily_body": "Descubra em João 1 por que Jesus é chamado de a Palavra eterna e o Cordeiro de Deus.",
+        "reengage_title": "✝️ Quem João Batista apontou no deserto?",
+        "reengage_body": "Comece sua jornada em João 1 — 10 minutinhos para conhecer Jesus desde o princípio."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 1:1-51",
+        "book_code": "JHN",
+        "chapter": 1,
+        "verse_start": 1,
+        "verse_end": 51,
+        "verses": [
+          {
+            "number": 1,
+            "text": "No princípio era a Palavra, e a Palavra estava com Deus, e a Palavra era Deus."
+          },
+          {
+            "number": 2,
+            "text": "Esta estava no princípio com Deus."
+          },
+          {
+            "number": 3,
+            "text": "Por esta foram feitas todas as coisas, e sem ela não se fez coisa nenhuma do que foi feito."
+          },
+          {
+            "number": 4,
+            "text": "Nela estava a vida, e a vida era a luz dos seres humanos."
+          },
+          {
+            "number": 5,
+            "text": "E a luz brilha nas trevas; e as trevas não a compreenderam."
+          },
+          {
+            "number": 6,
+            "text": "Houve um homem enviado por Deus; seu nome era João."
+          },
+          {
+            "number": 7,
+            "text": "Este veio como testemunho, para dar testemunho da Luz, para que todos cressem por meio dele."
+          },
+          {
+            "number": 8,
+            "text": "Ele não era a Luz; mas veio para dar testemunho da Luz."
+          },
+          {
+            "number": 9,
+            "text": "Esta era a luz verdadeira, que ilumina todo ser humano que vem ao mundo."
+          },
+          {
+            "number": 10,
+            "text": "Aquele que é a Palavra estava no mundo e por meio dele o mundo foi feito; e o mundo não o reconheceu."
+          },
+          {
+            "number": 11,
+            "text": "Ele veio para o que era seu, e os seus não o receberam."
+          },
+          {
+            "number": 12,
+            "text": "Mas a todos quantos o receberam, deu-lhes poder de serem feitos filhos de Deus: aos que creem no seu nome;"
+          },
+          {
+            "number": 13,
+            "text": "os quais não foram gerados do sangue, nem da vontade da carne, nem da vontade de homem, mas sim, de Deus."
+          },
+          {
+            "number": 14,
+            "text": "E aquele que é a Palavra se fez carne, e habitou entre nós (e vimos sua glória, como glória do unigênito do Pai), cheio de graça e de verdade."
+          },
+          {
+            "number": 15,
+            "text": "E João dele testemunhou, e clamou, dizendo: “Este é aquele de quem eu dizia: ‘O que vem após mim é antes de mim, porque era primeiro do que eu’”."
+          },
+          {
+            "number": 16,
+            "text": "E todos nós recebemos também de sua plenitude, e graça sobre graça."
+          },
+          {
+            "number": 17,
+            "text": "Pois a Lei foi dada por Moisés; a graça e a verdade vieram por Jesus Cristo."
+          },
+          {
+            "number": 18,
+            "text": "Ningúem jamais viu Deus; o unigênito Filho, que está no seio do Pai, esse é quem o revelou."
+          },
+          {
+            "number": 19,
+            "text": "E este é o testemunho de João, quando os judeus enviaram de Jerusalém alguns sacerdotes e levitas, para lhe perguntarem: “Quem és tu?”"
+          },
+          {
+            "number": 20,
+            "text": "E confessou, e não negou; ele confessou: “Eu não sou o Cristo”."
+          },
+          {
+            "number": 21,
+            "text": "E perguntaram-lhe: “Quem, então? Tu és Elias?” E ele disse: “Não sou”. — “Tu és o Profeta?” E ele respondeu: “Não”."
+          },
+          {
+            "number": 22,
+            "text": "Disseram-lhe, pois: “Quem és tu? Para darmos resposta aos que nos enviaram. Que tu dizes de ti mesmo?”"
+          },
+          {
+            "number": 23,
+            "text": "João disse: “Eu sou a voz do que clama no deserto: ‘Endireitai o caminho do Senhor’, como disse o profeta Isaías”."
+          },
+          {
+            "number": 24,
+            "text": "E os que tinham sido enviados eram dos fariseus."
+          },
+          {
+            "number": 25,
+            "text": "E perguntaram-lhe, dizendo: “Por que, pois, tu batizas, se não és o Cristo, nem Elias, nem o Profeta?”"
+          },
+          {
+            "number": 26,
+            "text": "João respondeu-lhes, dizendo: “Eu batizo com água; mas no meio de vós está alguém que vós não conheceis;"
+          },
+          {
+            "number": 27,
+            "text": "este é aquele que vem após mim, que já foi antes de mim, de quem eu não sou digno de desatar a correia da sandália”."
+          },
+          {
+            "number": 28,
+            "text": "Estas coisas aconteceram em Betábara, do outro lado do Jordão, onde João estava batizando."
+          },
+          {
+            "number": 29,
+            "text": "No dia seguinte, João viu Jesus vir a ele, e disse: “Eis o Cordeiro de Deus, que tira o pecado do mundo."
+          },
+          {
+            "number": 30,
+            "text": "este é aquele de quem eu disse: Após mim vem um homem que já foi antes de mim; porque já era primeiro que eu."
+          },
+          {
+            "number": 31,
+            "text": "E eu não o conhecia; mas por isso eu vim batizando com água, para que ele fosse revelado a Israel”."
+          },
+          {
+            "number": 32,
+            "text": "E João testemunhou, dizendo: “Eu vi o Espírito descer do céu como pomba, e repousou sobre ele."
+          },
+          {
+            "number": 33,
+            "text": "E eu não o conhecia, mas aquele que me mandou a batizar com água, esse me disse: ‘Sobre aquele que tu vires o Espírito descer e repousar sobre ele, esse é o que batiza com Espírito Santo’."
+          },
+          {
+            "number": 34,
+            "text": "E eu vi, e tenho testemunhado que este é o Filho de Deus."
+          },
+          {
+            "number": 35,
+            "text": "No dia seguinte, João estava outra vez ali com dois dos seus discípulos."
+          },
+          {
+            "number": 36,
+            "text": "E quando viu Jesus andando por ali, disse: “Eis o Cordeiro de Deus”."
+          },
+          {
+            "number": 37,
+            "text": "E os dois discípulos ouviram-no dizer aquilo, e seguiram Jesus."
+          },
+          {
+            "number": 38,
+            "text": "E Jesus, virando-se, e vendo que eles o seguiam, disse-lhes: “Que vós buscais?” E eles lhe disseram: “Rabi, (que traduzido, quer dizer, Mestre) onde moras?”"
+          },
+          {
+            "number": 39,
+            "text": "Ele lhes disse: “Vinde, e vede”. Eles foram, e viram onde ele morava, e permaneceram com ele naquele dia; e já era quase a hora décima."
+          },
+          {
+            "number": 40,
+            "text": "André, irmão de Simão Pedro, era um dos dois que ouviram aquilo de João, e o haviam seguido."
+          },
+          {
+            "number": 41,
+            "text": "Este achou primeiro seu irmão Simão, e disse-lhe: “Já achamos o Messias” (que traduzido é, o Cristo)."
+          },
+          {
+            "number": 42,
+            "text": "E o levou a Jesus. E Jesus, olhando para ele, disse: “Tu és Simão, filho de Jonas; tu serás chamado Cefas” (que traduzido é Pedro)."
+          },
+          {
+            "number": 43,
+            "text": "No dia seguinte, Jesus quis ir à Galileia, e achou Filipe; então disse-lhe: “Segue-me”."
+          },
+          {
+            "number": 44,
+            "text": "E Filipe era de Betsaida, a cidade de André e de Pedro."
+          },
+          {
+            "number": 45,
+            "text": "Filipe achou Natanael, e disse-lhe: “Achamos aquele de quem Moisés escreveu na Lei, e os profetas: Jesus, filho de José, de Nazaré”."
+          },
+          {
+            "number": 46,
+            "text": "E Natanael lhe respondeu: “Pode vir algo bom de Nazaré?” Filipe lhe disse: “Vem, e vê.”"
+          },
+          {
+            "number": 47,
+            "text": "Jesus viu Natanael vindo a si, e disse acerca dele: “Aí está um verdadeiro israelita, em quem não há engano!”"
+          },
+          {
+            "number": 48,
+            "text": "Natanael respondeu, e disse-lhe: “De onde tu me conheces?” Jesus respondeu, e disse-lhe: “Antes que Filipe te chamasse, estando tu debaixo da figueira, eu te vi”."
+          },
+          {
+            "number": 49,
+            "text": "Natanael respondeu, e disse-lhe: “Rabi, tu és o Filho de Deus, tu és o Rei de Israel!”"
+          },
+          {
+            "number": 50,
+            "text": "Jesus respondeu, e disse-lhe: “Porque eu te disse: ‘Eu te vi debaixo da figueira’, tu crês? Coisas maiores que estas tu verás.”"
+          },
+          {
+            "number": 51,
+            "text": "E disse-lhe: “Em verdade, em verdade vos digo, que daqui em diante vós vereis o céu aberto, e os anjos de Deus subirem e descerem sobre o Filho do homem”."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d1-q1",
+          "type": "multiple_choice",
+          "prompt": "De acordo com o texto, qual é a relação da Palavra (o Verbo) com a criação do universo?",
+          "options": [
+            "A Palavra foi criada logo após os anjos.",
+            "Por meio da Palavra foram feitas todas as coisas.",
+            "A Palavra ajudou os profetas na criação.",
+            "A Palavra apenas testemunhou a criação do mundo."
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 1:3",
+          "explanation": "O texto afirma claramente que por meio da Palavra foram feitas todas as coisas, e sem ela nada do que foi feito se fez."
+        },
+        {
+          "id": "joao-d1-q2",
+          "type": "multiple_choice",
+          "prompt": "Qual era o papel principal de João Batista em relação à Luz?",
+          "options": [
+            "Ele era a própria luz verdadeira que ilumina o mundo.",
+            "Ele veio para fundar uma nova religião no deserto.",
+            "Ele veio como testemunha para dar testemunho da Luz.",
+            "Ele tentou apagar a luz para testar os sacerdotes."
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 1:7",
+          "explanation": "O texto explica que João veio como testemunha para dar testemunho da Luz, para que todos cressem por meio dele."
+        },
+        {
+          "id": "joao-d1-q3",
+          "type": "multiple_choice",
+          "prompt": "O que acontece àqueles que recebem a Palavra e creem no seu nome?",
+          "options": [
+            "Eles recebem o poder de serem feitos filhos de Deus.",
+            "Eles ganham autoridade política sobre Jerusalém.",
+            "Eles se tornam sacerdotes do templo de Betábara.",
+            "Eles recebem riquezas materiais e terras na Galileia."
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 1:12",
+          "explanation": "A todos quantos o receberam, foi dado o poder de serem feitos filhos de Deus, aos que creem no seu nome."
+        },
+        {
+          "id": "joao-d1-q4",
+          "type": "multiple_choice",
+          "prompt": "Segundo o texto, o que veio por meio de Moisés e o que veio por meio de Jesus Cristo?",
+          "options": [
+            "A graça veio por Moisés e a Lei por Jesus Cristo.",
+            "A profecia veio por Moisés e o sacerdócio por Jesus Cristo.",
+            "O batismo com água veio por Moisés e o Espírito Santo por Jesus.",
+            "A Lei foi dada por Moisés; a graça e a verdade vieram por Jesus Cristo."
+          ],
+          "correct_index": 3,
+          "verse_reference": "João 1:17",
+          "explanation": "O versículo 17 contrasta diretamente a Lei dada por Moisés com a graça e a verdade que vieram por Jesus Cristo."
+        },
+        {
+          "id": "joao-d1-q5",
+          "type": "multiple_choice",
+          "prompt": "O que João Batista respondeu aos sacerdotes e levitas quando perguntaram se ele era o Cristo?",
+          "options": [
+            "Ele confessou que não era o Cristo.",
+            "Ele afirmou que era o Cristo enviado aos judeus.",
+            "Ele disse que responderia apenas no dia seguinte.",
+            "Ele pediu que perguntassem aos fariseus."
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 1:20",
+          "explanation": "O texto diz que João confessou abertamente e não negou, declarando: 'Eu não sou o Cristo'."
+        },
+        {
+          "id": "joao-d1-q6",
+          "type": "multiple_choice",
+          "prompt": "Como João Batista identificou Jesus ao vê-lo aproximar-se?",
+          "options": [
+            "Como o profeta Elias retornado ao mundo.",
+            "Como o Cordeiro de Deus, que tira o pecado do mundo.",
+            "Como o sacerdote supremo de Jerusalém.",
+            "Como o rei que libertaria Israel dos romanos."
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 1:29",
+          "explanation": "Ao ver Jesus, João clamou: 'Eis o Cordeiro de Deus, que tira o pecado do mundo'."
+        },
+        {
+          "id": "joao-d1-q7",
+          "type": "multiple_choice",
+          "prompt": "O que Filipe disse a Natanael após encontrar Jesus?",
+          "options": [
+            "Que eles haviam achado aquele de quem Moisés escreveu na Lei e os profetas.",
+            "Que encontrou um profeta estrangeiro na região de Betsaida.",
+            "Que Jesus era um líder militar vindo de Jerusalém.",
+            "Que o Messias morava em uma figueira na Galileia."
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 1:45",
+          "explanation": "Filipe achou Natanael e lhe disse que haviam achado aquele de quem Moisés escreveu na Lei e os profetas: Jesus, filho de José, de Nazaré."
+        },
+        {
+          "id": "joao-d1-q8",
+          "type": "true_false",
+          "prompt": "A Palavra se fez carne e habitou entre os homens, cheia de graça e de verdade.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 1:14",
+          "explanation": "O texto confirma que a Palavra se fez carne e habitou entre nós, cheia de graça e de verdade."
+        },
+        {
+          "id": "joao-d1-q9",
+          "type": "true_false",
+          "prompt": "Os fariseus aceitaram e creram imediatamente em Jesus como o Messias logo após o testemunho de João Batista.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 1:11",
+          "explanation": "O texto afirma que Ele veio para o que era seu, e os seus não o receberam."
+        },
+        {
+          "id": "joao-d1-q10",
+          "type": "true_false",
+          "prompt": "Jesus demonstrou onisciência ao dizer a Natanael que o tinha visto debaixo da figueira antes mesmo de Filipe o chamar.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 1:48",
+          "explanation": "Jesus impressionou Natanael ao revelar que o viu debaixo da figueira antes de ser chamado por Filipe."
+        }
+      ]
+    },
+    {
+      "id": "joao-d2",
+      "day_number": 2,
+      "title": "O primeiro sinal e o verdadeiro Templo",
+      "estimated_minutes": 10,
+      "context_intro": "Depois de chamar seus primeiros discípulos, Jesus realiza seu primeiro sinal em Caná e revela em Jerusalém que o seu próprio corpo é o verdadeiro Templo.",
+      "christ_connection": "Jesus manifesta sua glória transformando água de purificação em vinho novo e aponta para sua morte e ressurreição ao revelar que seu próprio corpo é o verdadeiro Templo onde Deus encontra a humanidade.",
+      "notifications": {
+        "daily_title": "📖 Água transformada e um Templo em 3 dias",
+        "daily_body": "O primeiro sinal em Caná e uma promessa surpreendente em Jerusalém esperam por você em João 2.",
+        "reengage_title": "✝️ O que Jesus quis dizer sobre o Templo?",
+        "reengage_body": "Retome sua leitura em João 2 e veja como Cristo revela sua glória e aponta para a ressurreição."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 2:1-25",
+        "book_code": "JHN",
+        "chapter": 2,
+        "verse_start": 1,
+        "verse_end": 25,
+        "verses": [
+          {
+            "number": 1,
+            "text": "E no terceiro dia houve um casamento em Caná da Galileia; e estava ali a mãe de Jesus."
+          },
+          {
+            "number": 2,
+            "text": "E também Jesus foi convidado com os seus discípulos ao casamento."
+          },
+          {
+            "number": 3,
+            "text": "E quando faltou o vinho, a mãe de Jesus lhe disse: “Não têm vinho”."
+          },
+          {
+            "number": 4,
+            "text": "Jesus lhe disse: “O que eu tenho contigo, mulher? Minha hora ainda não chegou”."
+          },
+          {
+            "number": 5,
+            "text": "Sua mãe disse aos serventes: “Fazei tudo quanto ele vos disser”."
+          },
+          {
+            "number": 6,
+            "text": "E estavam ali postos seis vasos de pedra, para a purificação dos judeus; em cada um cabiam duas ou três metretas."
+          },
+          {
+            "number": 7,
+            "text": "Jesus lhes disse: “Enchei esses vasos com água”. E os encheram até a borda."
+          },
+          {
+            "number": 8,
+            "text": "E disse-lhes: “Agora tirai, e a levai ao mestre do banquete”. Então levaram."
+          },
+          {
+            "number": 9,
+            "text": "E quando o mestre do banquete provou a água feita vinho (não sabendo de onde era, porém os serventes que haviam tirado a água sabiam), o mestre do banquete chamou o noivo,"
+          },
+          {
+            "number": 10,
+            "text": "E disse-lhe: “Todo homem põe primeiro o vinho bom, e quando já beberam bastante, então o inferior; porém tu guardaste o vinho bom até agora”."
+          },
+          {
+            "number": 11,
+            "text": "Este princípio de sinais Jesus fez em Caná da Galileia, e manifestou a sua glória; e seus discípulos creram nele."
+          },
+          {
+            "number": 12,
+            "text": "Depois disso, ele desceu a Cafarnaum, com sua mãe, seus irmãos, e seus discípulos, e ficaram ali não muitos dias."
+          },
+          {
+            "number": 13,
+            "text": "E estava perto a Páscoa dos judeus, e Jesus subiu a Jerusalém."
+          },
+          {
+            "number": 14,
+            "text": "E, no Templo, achou os que vendiam bois, ovelhas, e pombas, e os cambistas assentados."
+          },
+          {
+            "number": 15,
+            "text": "E tendo feito um açoite com cordas, expulsou todos do Templo, assim como as ovelhas, e os bois; e espalhou o dinheiro dos cambistas, e virou as mesas."
+          },
+          {
+            "number": 16,
+            "text": "E aos que vendiam pombas, ele disse: “Tirai isso daqui; e não façais da casa de meu Pai uma casa de comércio!”"
+          },
+          {
+            "number": 17,
+            "text": "E seus discípulos se lembraram que está escrito: “O zelo da tua casa me consumiu ”."
+          },
+          {
+            "number": 18,
+            "text": "Os Judeus responderam, pois, e disseram-lhe: “Que sinal tu nos mostras para fazeres estas coisas?”"
+          },
+          {
+            "number": 19,
+            "text": "Jesus respondeu, e disse-lhes: “Derrubai este templo, e em três dias o levantarei”."
+          },
+          {
+            "number": 20,
+            "text": "Os judeus disseram, pois: “Este Templo foi edificado em quarenta e seis anos, e tu o levantarás em três dias?”"
+          },
+          {
+            "number": 21,
+            "text": "Porém Jesus falava do templo do seu corpo."
+          },
+          {
+            "number": 22,
+            "text": "Por isso, quando ele ressuscitou dos mortos, seus discípulos se lembraram que ele lhes havia dito isso; e creram na Escritura, e na palavra que Jesus tinha dito."
+          },
+          {
+            "number": 23,
+            "text": "E estando ele em Jerusalém pela páscoa, na festa, muitos, vendo os sinais que ele fazia, creram em seu nome."
+          },
+          {
+            "number": 24,
+            "text": "Mas o mesmo Jesus a si mesmo não confiava neles, porque conhecia a todos."
+          },
+          {
+            "number": 25,
+            "text": "E não precisava que alguém desse testemunho de ser humano algum, pois ele bem sabia o que havia no ser humano."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d2-q1",
+          "type": "multiple_choice",
+          "prompt": "Onde aconteceu o casamento em que Jesus realizou o seu primeiro sinal?",
+          "options": [
+            "Em Jerusalém",
+            "Em Caná da Galileia",
+            "Em Cafarnaum",
+            "Em Betábara"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:1",
+          "explanation": "O texto relata que houve um casamento em Caná da Galileia, onde estavam Jesus, sua mãe e seus discípulos."
+        },
+        {
+          "id": "joao-d2-q2",
+          "type": "multiple_choice",
+          "prompt": "O que a mãe de Jesus orientou os serventes a fazerem durante a festa?",
+          "options": [
+            "Buscar mais vinho na cidade vizinha",
+            "Fazerem tudo quanto Jesus lhes dissesse",
+            "Encerrar o banquete antes do previsto",
+            "Avisar o noivo sobre a falta de vinho"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:5",
+          "explanation": "Ela disse aos serventes: \"Fazei tudo quanto ele vos disser\"."
+        },
+        {
+          "id": "joao-d2-q3",
+          "type": "multiple_choice",
+          "prompt": "Para que serviam os seis vasos de pedra que estavam ali na festa?",
+          "options": [
+            "Para armazenar azeite do banquete",
+            "Para a purificação dos judeus",
+            "Para guardar ofertas para o Templo",
+            "Para resfriar o vinho servido aos convidados"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:6",
+          "explanation": "Eram seis vasos de pedra postos ali para a purificação dos judeus."
+        },
+        {
+          "id": "joao-d2-q4",
+          "type": "multiple_choice",
+          "prompt": "O que chamou a atenção do mestre do banquete ao provar o vinho vindo dos vasos?",
+          "options": [
+            "Que o vinho estava mais fraco do que o costume",
+            "Que o noivo havia guardado o vinho bom para o final",
+            "Que os serventes tinham misturado água ao vinho",
+            "Que o vinho havia acabado antes da festa começar"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:10",
+          "explanation": "O mestre do banquete elogiou o noivo por guardar o vinho bom até aquele momento, ao contrário do costume de servir primeiro o melhor."
+        },
+        {
+          "id": "joao-d2-q5",
+          "type": "multiple_choice",
+          "prompt": "Qual foi o resultado espiritual do primeiro sinal de Jesus em Caná?",
+          "options": [
+            "Todos em Jerusalém passaram a segui-lo",
+            "Ele manifestou a sua glória e seus discípulos creram nele",
+            "O mestre do banquete tornou-se discípulo imediato",
+            "Os líderes do Templo reconheceram sua autoridade"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:11",
+          "explanation": "Com esse princípio de sinais, Jesus manifestou a sua glória e seus discípulos creram nele."
+        },
+        {
+          "id": "joao-d2-q6",
+          "type": "multiple_choice",
+          "prompt": "Por que Jesus expulsou vendedores e cambistas do Templo em Jerusalém?",
+          "options": [
+            "Porque estavam vendendo fora do horário da Páscoa",
+            "Porque haviam transformado a casa de seu Pai em uma casa de comércio",
+            "Porque se recusaram a oferecer sacrifícios pelos pobres",
+            "Porque impediram os discípulos de entrar no pátio"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:16",
+          "explanation": "Jesus repreendeu o comércio ali dizendo: \"não façais da casa de meu Pai uma casa de comércio!\"."
+        },
+        {
+          "id": "joao-d2-q7",
+          "type": "multiple_choice",
+          "prompt": "Do que Jesus realmente falava quando disse: \"Derrubai este templo, e em três dias o levantarei\"?",
+          "options": [
+            "Da reconstrução rápida do prédio de pedra em Jerusalém",
+            "Do templo do seu próprio corpo, apontando para a ressurreição",
+            "Da sinagoga principal de Cafarnaum",
+            "De uma nova tenda no deserto"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:21",
+          "explanation": "João explica que Jesus falava do templo do seu corpo, o que os discípulos compreenderam depois da ressurreição."
+        },
+        {
+          "id": "joao-d2-q8",
+          "type": "true_false",
+          "prompt": "O mestre do banquete sabia exatamente de onde havia vindo a água transformada em vinho.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:9",
+          "explanation": "Falso. O texto destaca que o mestre do banquete não sabia de onde era, mas os serventes que tiraram a água sabiam."
+        },
+        {
+          "id": "joao-d2-q9",
+          "type": "true_false",
+          "prompt": "Depois da ressurreição de Jesus, seus discípulos lembraram-se da palavra sobre levantar o templo em três dias e creram na Escritura.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 2:22",
+          "explanation": "Verdadeiro. Quando Ele ressuscitou dos mortos, os discípulos lembraram-se dessa declaração e creram na Escritura e na palavra de Jesus."
+        },
+        {
+          "id": "joao-d2-q10",
+          "type": "true_false",
+          "prompt": "Jesus precisava que outras pessoas lhe contassem como era o coração humano para poder confiar nas multidões.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 2:24-25",
+          "explanation": "Falso. O texto afirma que Jesus conhecia a todos e não precisava de testemunho humano, pois sabia o que havia no interior de cada pessoa."
+        }
+      ]
+    },
+    {
+      "id": "joao-d3",
+      "day_number": 3,
+      "title": "Nascer de novo e o amor de Deus",
+      "estimated_minutes": 11,
+      "context_intro": "Um mestre religioso chamado Nicodemos procura Jesus à noite e ouve que entrar no Reino de Deus exige um novo nascimento — possível apenas pela fé no Filho enviado por amor.",
+      "christ_connection": "Assim como Moisés levantou a serpente no deserto para salvar o povo, Jesus Cristo foi levantado na cruz para que todo aquele que nele crê tenha a vida eterna, revelando o supremo amor sacrificial de Deus pelo mundo.",
+      "notifications": {
+        "daily_title": "📖 O que significa nascer de novo?",
+        "daily_body": "Descubra a conversa noturna de Nicodemos com Jesus e a maior declaração de amor de Deus por você.",
+        "reengage_title": "✝️ Jesus e Nicodemos",
+        "reengage_body": "Retome sua leitura diária e relembre como o Filho foi enviado para salvar o mundo, não para condená-lo."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 3:1-36",
+        "book_code": "JHN",
+        "chapter": 3,
+        "verse_start": 1,
+        "verse_end": 36,
+        "verses": [
+          {
+            "number": 1,
+            "text": "E havia entre os fariseus um homem de nome Nicodemos, um chefe dos judeus."
+          },
+          {
+            "number": 2,
+            "text": "Este veio a Jesus de noite, e disse-lhe: “Rabi, bem sabemos que és Mestre vindo da parte de Deus; porque ninguém pode fazer estes sinais que tu fazes, se Deus não for com ele”."
+          },
+          {
+            "number": 3,
+            "text": "Jesus respondeu, e disse-lhe: “Em verdade, em verdade te digo, que aquele que não nascer de novo, não pode ver o Reino de Deus”."
+          },
+          {
+            "number": 4,
+            "text": "Nicodemos lhe disse: “Como pode o homem nascer, sendo velho? Acaso pode voltar a entrar no ventre de sua mãe, e nascer?”"
+          },
+          {
+            "number": 5,
+            "text": "Respondeu Jesus: “Em verdade, em verdade te digo, que aquele que não nascer de água e do Espírito, não pode entrar no Reino de Deus."
+          },
+          {
+            "number": 6,
+            "text": "O que é nascido de carne, carne é; e o que é nascido do Espírito, espírito é."
+          },
+          {
+            "number": 7,
+            "text": "Não fique admirado do que eu te disse: é necessário que vós nasçais de novo."
+          },
+          {
+            "number": 8,
+            "text": "O vento sopra onde quer, e tu ouves o seu som; porém tu não sabes de onde ele vem, nem para onde vai; assim é todo aquele que é nascido do Espírito”."
+          },
+          {
+            "number": 9,
+            "text": "Nicodemos respondeu, e disse-lhe: “Como isso pode acontecer?”"
+          },
+          {
+            "number": 10,
+            "text": "Jesus respondeu, e disse-lhe: “Tu és mestre de Israel, e não entendes isso?"
+          },
+          {
+            "number": 11,
+            "text": "Em verdade, em verdade te digo, que falamos do que sabemos, e damos testemunho do que vimos; e vós não aceitais o nosso testemunho."
+          },
+          {
+            "number": 12,
+            "text": "Se eu vos disse coisas terrenas, e vós não creedes como crereis, se eu vos disser as celestiais?"
+          },
+          {
+            "number": 13,
+            "text": "E ninguém subiu ao céu, senão o que desceu do céu: o Filho do homem, que está no céu."
+          },
+          {
+            "number": 14,
+            "text": "E como Moisés levantou a serpente no deserto, assim é necessário que Filho do homem seja levantado,"
+          },
+          {
+            "number": 15,
+            "text": "Para que todo aquele que nele crê não pereça, mas tenha a vida eterna."
+          },
+          {
+            "number": 16,
+            "text": "Porque Deus amou o mundo de tal maneira, que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna."
+          },
+          {
+            "number": 17,
+            "text": "Porque Deus enviou seu Filho ao mundo, não para que condenasse o mundo; mas sim, para que o mundo fosse salvo por ele."
+          },
+          {
+            "number": 18,
+            "text": "Quem nele crê não é condenado; mas quem não crê já está condenado; porque não creu no nome do unigênito Filho de Deus."
+          },
+          {
+            "number": 19,
+            "text": "E esta é a condenação: que a luz veio ao mundo, e as pessoas amaram mais as trevas que a luz, porque suas obras eram más."
+          },
+          {
+            "number": 20,
+            "text": "Pois todo aquele que faz o mal odeia a luz, e não vem para a luz, para que suas obras não sejam reprovadas."
+          },
+          {
+            "number": 21,
+            "text": "Mas quem pratica a verdade vem à luz, a fim de que suas obras sejam manifestas, que são feitas em Deus”."
+          },
+          {
+            "number": 22,
+            "text": "Depois disso, Jesus foi com os seus discípulos à terra da Judeia; e permaneceu ali com eles, e batizava."
+          },
+          {
+            "number": 23,
+            "text": "E João também batizava em Enom, junto a Salim, porque havia ali muitas águas; e vinham ali, e eram batizados;"
+          },
+          {
+            "number": 24,
+            "text": "porque João ainda não tinha sido lançado na prisão."
+          },
+          {
+            "number": 25,
+            "text": "Houve, pois, uma discussão dos discípulos de João com os judeus acerca da purificação."
+          },
+          {
+            "number": 26,
+            "text": "E vieram a João, e disseram-lhe: “Rabi, aquele que estava contigo dalém do Jordão, de quem tu deu testemunho, eis que ele está batizando, e todos vem até ele”."
+          },
+          {
+            "number": 27,
+            "text": "João respondeu, e disse: “O ser humano não pode receber coisa alguma, se não lhe for dada do céu."
+          },
+          {
+            "number": 28,
+            "text": "Vós mesmos me sois testemunhas de que disse: “Eu não sou o Cristo; mas sou enviado adiante dele."
+          },
+          {
+            "number": 29,
+            "text": "Aquele que tem a esposa, é o esposo; mas o amigo do esposo, que fica ao seu lado e o ouve, alegra-se muito pela voz do esposo. Assim, pois, este meu júbilo já está cumprido."
+          },
+          {
+            "number": 30,
+            "text": "Ele deve crescer, porém eu diminuir."
+          },
+          {
+            "number": 31,
+            "text": "Aquele que vem do alto é acima de todos; aquele que vem da terra, é da terra, e fala da terra. Aquele que vem do céu é acima de todos."
+          },
+          {
+            "number": 32,
+            "text": "E daquilo que ele viu e ouviu, disso ele testemunha; e ninguém aceita o seu testemunho."
+          },
+          {
+            "number": 33,
+            "text": "Quem aceitou o seu testemunho certificou que Deus é verdadeiro."
+          },
+          {
+            "number": 34,
+            "text": "Pois aquele que Deus enviou fala as palavras de Deus; porque Deus dá o Espírito sem medida."
+          },
+          {
+            "number": 35,
+            "text": "O Pai ama o Filho, e entregou todas as coisas na mão dele."
+          },
+          {
+            "number": 36,
+            "text": "Quem crê no Filho tem a vida eterna; porém quem é desobediente ao Filho não verá a vida, mas sobre ele a ira de Deus permanece”."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d3-q1",
+          "type": "multiple_choice",
+          "prompt": "Em que período do dia Nicodemos foi procurar Jesus?",
+          "options": [
+            "Bem cedo pela manhã",
+            "Durante o pôr do sol",
+            "No período da noite",
+            "Ao meio-dia"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 3:2",
+          "explanation": "O texto relata que Nicodemos veio falar com Jesus à noite."
+        },
+        {
+          "id": "joao-d3-q2",
+          "type": "multiple_choice",
+          "prompt": "Segundo as palavras de Jesus a Nicodemos, o que é necessário para ver o Reino de Deus?",
+          "options": [
+            "Cumprir rigorosamente todas as leis cerimoniais",
+            "Nascer de novo",
+            "Ser um chefe reconhecido entre os judeus",
+            "Seguir João Batista no deserto"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 3:3",
+          "explanation": "Jesus afirmou claramente que aquele que não nascer de novo não pode ver o Reino de Deus."
+        },
+        {
+          "id": "joao-d3-q3",
+          "type": "multiple_choice",
+          "prompt": "Com o que Jesus comparou a ação daquele que é nascido do Espírito?",
+          "options": [
+            "Com o fluxo contínuo de um rio",
+            "Com a semente que brota na terra",
+            "Com a luz que brilha nas trevas",
+            "Com o vento que sopra onde quer"
+          ],
+          "correct_index": 3,
+          "verse_reference": "João 3:8",
+          "explanation": "Jesus comparou o nascido do Espírito ao vento, cujo som ouvimos mas não sabemos de onde vem nem para onde vai."
+        },
+        {
+          "id": "joao-d3-q4",
+          "type": "true_false",
+          "prompt": "Jesus comparou a necessidade de ser levantado ao evento em que Moisés levantou a serpente no deserto.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 3:14",
+          "explanation": "Jesus usou o exemplo de Moisés levantando a serpente no deserto para indicar que Ele também precisava ser levantado."
+        },
+        {
+          "id": "joao-d3-q5",
+          "type": "multiple_choice",
+          "prompt": "De acordo com João 3:16, qual foi a motivação de Deus ao dar o seu Filho unigênito?",
+          "options": [
+            "O amor profundo pelo mundo",
+            "A exigência de sacrifícios rituais",
+            "O julgamento das nações ímpias",
+            "A satisfação dos fariseus"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 3:16",
+          "explanation": "O texto declara que Deus amou o mundo de tal maneira que deu o seu Filho unigênito."
+        },
+        {
+          "id": "joao-d3-q6",
+          "type": "true_false",
+          "prompt": "O propósito principal da vinda do Filho de Deus ao mundo foi condená-lo.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 3:17",
+          "explanation": "O texto afirma explicitamente que Deus enviou seu Filho não para condenar o mundo, mas para que fosse salvo por ele."
+        },
+        {
+          "id": "joao-d3-q7",
+          "type": "multiple_choice",
+          "prompt": "Por que, segundo o texto, algumas pessoas amaram mais as trevas do que a luz?",
+          "options": [
+            "Porque não conheciam as leis de Moisés",
+            "Porque suas obras eram más",
+            "Porque viviam afastadas das cidades",
+            "Porque o vento soprava contra elas"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 3:19",
+          "explanation": "A condenação descrita é que a luz veio ao mundo, mas os homens amaram as trevas porque suas obras eram más."
+        },
+        {
+          "id": "joao-d3-q8",
+          "type": "true_false",
+          "prompt": "João Batista comparou a si mesmo ao esposo que tem a esposa, e a Jesus como o amigo do esposo.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 3:28-29",
+          "explanation": "É o oposto: João disse que aquele que tem a esposa é o esposo, enquanto ele próprio é o amigo do esposo que se alegra com a sua voz."
+        },
+        {
+          "id": "joao-d3-q9",
+          "type": "multiple_choice",
+          "prompt": "Qual foi a atitude de João Batista em relação ao crescimento do ministério de Jesus?",
+          "options": [
+            "Disse que Jesus deveria diminuir para ele crescer",
+            "Afirmou que ele próprio devia crescer e Jesus diminuir",
+            "Disse que ambos deveriam permanecer iguais",
+            "Afirmou que Jesus devia crescer e ele diminuir"
+          ],
+          "correct_index": 3,
+          "verse_reference": "João 3:30",
+          "explanation": "João Batista declarou com alegria: 'Ele deve crescer, porém eu diminuir'."
+        },
+        {
+          "id": "joao-d3-q10",
+          "type": "multiple_choice",
+          "prompt": "O que acontece com aquele que é desobediente ao Filho, segundo o final do capítulo?",
+          "options": [
+            "Recebe uma segunda oportunidade após a morte",
+            "Não verá a vida, mas sobre ele a ira de Deus permanece",
+            "Fica apenas separado temporariamente da comunhão",
+            "Perde apenas as suas riquezas terrenas"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 3:36",
+          "explanation": "O texto conclui que quem é desobediente ao Filho não verá a vida, mas sobre ele a ira de Deus permanece."
+        }
+      ]
+    },
+    {
+      "id": "joao-d4",
+      "day_number": 4,
+      "title": "A água viva e a verdadeira adoração",
+      "estimated_minutes": 14,
+      "context_intro": "Ao atravessar Samaria, Jesus quebra barreiras culturais e religiosas para oferecer água viva a uma mulher junto ao poço, revelando abertamente que Ele é o Messias.",
+      "christ_connection": "Assim como Jesus ofereceu a água viva à mulher samaritana para saciar a sede espiritual eterna, Ele é a fonte inesgotável que satisfaz profundamente a alma de todo aquele que nele crê.",
+      "notifications": {
+        "daily_title": "💧 A água que sacia para sempre",
+        "daily_body": "Descubra o encontro transformador de Jesus com a mulher junto ao poço em João 4.",
+        "reengage_title": "✝️ Venha beber da fonte da vida",
+        "reengage_body": "Jesus deseja se revelar a você hoje com graça e verdade. Toque aqui para continuar sua jornada."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 4:1-54",
+        "book_code": "JHN",
+        "chapter": 4,
+        "verse_start": 1,
+        "verse_end": 54,
+        "verses": [
+          {
+            "number": 1,
+            "text": "Quando, pois, o Senhor entendeu que os fariseus ouviram que Jesus fazia e batizava mais discípulos que João"
+          },
+          {
+            "number": 2,
+            "text": "(ainda que Jesus mesmo não batizava, mas sim, os seus discípulos),"
+          },
+          {
+            "number": 3,
+            "text": "ele deixou a Judeia, e foi outra vez para a Galileia."
+          },
+          {
+            "number": 4,
+            "text": "E foi-lhe necessário passar por Samaria."
+          },
+          {
+            "number": 5,
+            "text": "Veio, pois, a uma cidade da Samaria, chamada Sicar, junto à propriedade que Jacó havia dado ao seu filho José."
+          },
+          {
+            "number": 6,
+            "text": "E ali estava a fonte de Jacó. Então Jesus, cansado do caminho, assentou-se assim junto à fonte; isso era quase à hora sexta."
+          },
+          {
+            "number": 7,
+            "text": "Uma mulher de Samaria veio tirar água. Jesus lhe disse: “Dá-me de beber”"
+          },
+          {
+            "number": 8,
+            "text": "(pois os seus discípulos tinham ido à cidade para comprar comida)."
+          },
+          {
+            "number": 9,
+            "text": "A mulher samaritana, então, lhe disse: “Como tu, sendo judeu, me pedes de beber, que sou mulher samaritana?” (Pois os judeus não se associam com o samaritanos)."
+          },
+          {
+            "number": 10,
+            "text": "Jesus respondeu, e disse-lhe: “Se tu conhecesses o dom de Deus, e quem é o que te diz: ‘Dá-me de beber’, tu lhe pedirias, e ele te daria água viva”."
+          },
+          {
+            "number": 11,
+            "text": "A mulher lhe disse: “Senhor, tu não tens com que tirar, e o poço é fundo; de onde, pois, tens a água viva?"
+          },
+          {
+            "number": 12,
+            "text": "Acaso és tu maior que o nosso pai Jacó, que nos deu o poço, de que ele mesmo dele bebeu, assim como seus filhos e seu gado?”"
+          },
+          {
+            "number": 13,
+            "text": "Jesus respondeu, e disse-lhe: “Quem beber desta água voltará a ter sede;"
+          },
+          {
+            "number": 14,
+            "text": "porém aquele que beber da água que eu lhe der, nunca mais terá sede, mas a água que eu lhe der se tornará nele uma fonte de água, jorrando para a vida eterna”."
+          },
+          {
+            "number": 15,
+            "text": "A mulher lhe disse: “Senhor, dá-me dessa água, para que eu não tenha mais sede, nem venha aqui para tirar”."
+          },
+          {
+            "number": 16,
+            "text": "Jesus lhe disse: “Vai, chama o teu marido, e volta aqui”."
+          },
+          {
+            "number": 17,
+            "text": "A mulher respondeu, e disse: “Não tenho marido”. Jesus lhe disse: “Tu disseste bem ‘Não tenho marido’;"
+          },
+          {
+            "number": 18,
+            "text": "porque tu já tiveste cinco maridos, e o que agora tens não é teu marido; isso tu disseste com verdade”."
+          },
+          {
+            "number": 19,
+            "text": "A mulher lhe disse: “Senhor, vejo que tu és profeta."
+          },
+          {
+            "number": 20,
+            "text": "Nossos pais adoraram neste monte, e vós dizeis que em Jerusalém é o lugar onde se deve adorar”."
+          },
+          {
+            "number": 21,
+            "text": "Jesus lhe disse: “Mulher, crê em mim que a hora vem, quando nem neste monte, nem em Jerusalém, vós adorareis o Pai."
+          },
+          {
+            "number": 22,
+            "text": "Vós adorais o que não conheceis; nós adoramos o que conhecemos, porque a salvação vem dos judeus."
+          },
+          {
+            "number": 23,
+            "text": "Porém a hora vem, e é agora, quando os verdadeiros adoradores adorarão o Pai em espírito e em verdade; porque esses são os que o Pai busca para que o adorem."
+          },
+          {
+            "number": 24,
+            "text": "Deus é Espírito, e seus adoradores devem adorá-lo em espírito e em verdade”."
+          },
+          {
+            "number": 25,
+            "text": "A mulher lhe disse: “Eu sei que o Messias vem (que se chama o Cristo); quando vier, ele nos anunciará todas as coisas”."
+          },
+          {
+            "number": 26,
+            "text": "Jesus lhe disse: “Eu sou, o que fala contigo”."
+          },
+          {
+            "number": 27,
+            "text": "E nisso, seus discípulos chegaram; e ficaram admirados de que ele estivesse falando com uma mulher; mas ninguém disse: “Que perguntas?” ou “Que estás falando com ela?”"
+          },
+          {
+            "number": 28,
+            "text": "Então a mulher deixou o seu vaso de água, foi à cidade, e disse ao povo:"
+          },
+          {
+            "number": 29,
+            "text": "“Vinde, vede um homem que me disse tudo quanto eu fiz; acaso ele não é o Cristo?”"
+          },
+          {
+            "number": 30,
+            "text": "Então saíram da cidade, e vieram a Jesus."
+          },
+          {
+            "number": 31,
+            "text": "E enquanto isso, os discípulos lhe pediam, dizendo: “Rabi, come”."
+          },
+          {
+            "number": 32,
+            "text": "Porém ele lhes disse: “Uma comida tenho para comer, que vós não conheceis”."
+          },
+          {
+            "number": 33,
+            "text": "Os discípulos diziam, pois, uns aos outros: “Acaso alguém lhe trouxe algo para comer?”"
+          },
+          {
+            "number": 34,
+            "text": "Jesus lhes disse: “Minha comida é fazer a vontade daquele que me enviou, e cumprir a sua obra."
+          },
+          {
+            "number": 35,
+            "text": "Vós não dizeis que ainda há quatro meses até que venha a colheita? Eis que eu vos digo: Levantai vossos olhos, e vede os campos; porque já estão brancos para a colheita."
+          },
+          {
+            "number": 36,
+            "text": "E quem colhe recebe recompensa, e ajunta fruto para vida eterna; para que ambos se alegrem, tanto o que semeia, como o que colhe."
+          },
+          {
+            "number": 37,
+            "text": "Porque nisto é verdadeiro o ditado, que: Um é o que semeia, e outro o que colhe."
+          },
+          {
+            "number": 38,
+            "text": "Eu vos enviei para colher onde vós não trabalhastes; outros trabalharam, e vós entrastes no trabalho deles”."
+          },
+          {
+            "number": 39,
+            "text": "E muitos dos samaritanos daquela cidade creram em Jesus por causa da palavra da mulher, que dava testemunho, dizendo: “Ele me disse tudo quanto eu fiz”."
+          },
+          {
+            "number": 40,
+            "text": "Então os samaritanos, vindo a ele, suplicaram-lhe que permanecesse com eles; e ele ficou ali dois dias."
+          },
+          {
+            "number": 41,
+            "text": "E muitos mais creram por causa da palavra dele."
+          },
+          {
+            "number": 42,
+            "text": "E diziam à mulher: “Já não é por causa do que tu disseste que cremos; porque nós mesmos ouvimos, e sabemos que verdadeiramente este é o Cristo, o Salvador do mundo”."
+          },
+          {
+            "number": 43,
+            "text": "E depois de dois dias, ele partiu dali, e foi para a Galileia;"
+          },
+          {
+            "number": 44,
+            "text": "pois o mesmo Jesus testemunhou que um profeta não tem honra na sua própria terra."
+          },
+          {
+            "number": 45,
+            "text": "Contudo, quando ele chegou à Galileia, os Galileus o receberam, pois haviam visto todas as coisas que ele fizera em Jerusalém durante a festa, porque também eles tinham ido à festa."
+          },
+          {
+            "number": 46,
+            "text": "Então Jesus foi outra vez a Caná da Galileia, onde da água fizera vinho. E havia ali um oficial do rei, cujo filho estava enfermo em Cafarnaum."
+          },
+          {
+            "number": 47,
+            "text": "Este, ouvindo que Jesus tinha vindo da Judeia para a Galileia, foi até ele, e rogava-lhe que descesse, e curasse o seu filho, porque já estava a ponto de morrer."
+          },
+          {
+            "number": 48,
+            "text": "Então Jesus lhe disse: “Se vós não virdes sinais e milagres, não crereis”."
+          },
+          {
+            "number": 49,
+            "text": "O oficial do rei lhe disse: “Senhor, desce, antes que meu filho morra”."
+          },
+          {
+            "number": 50,
+            "text": "Jesus lhe disse: “Vai, teu filho vive”. E o homem creu na palavra que Jesus lhe disse, e foi embora."
+          },
+          {
+            "number": 51,
+            "text": "E enquanto ele estava descendo, seus servos saíram ao seu encontro, e anunciaram, dizendo: “Teu filho vive”."
+          },
+          {
+            "number": 52,
+            "text": "Então lhes perguntou a hora em que havia começado a melhorar; e disseram-lhe: “Ontem, à sétima hora, a febre o deixou”."
+          },
+          {
+            "number": 53,
+            "text": "Assim o pai entendeu que aquela era a mesma hora em que Jesus lhe disse: “Teu filho vive”. E ele e toda a sua casa creram."
+          },
+          {
+            "number": 54,
+            "text": "Esse foi o segundo sinal que Jesus fez, quando ele veio da Judeia para a Galileia."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d4-q1",
+          "type": "multiple_choice",
+          "prompt": "Por qual região Jesus precisou passar ao deixar a Judeia em direção à Galileia?",
+          "options": [
+            "Galileia",
+            "Samaria",
+            "Judeia",
+            "Decápole"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 4:4",
+          "explanation": "O texto bíblico relata que foi necessário a Jesus passar por Samaria durante a sua viagem."
+        },
+        {
+          "id": "joao-d4-q2",
+          "type": "multiple_choice",
+          "prompt": "O que Jesus ofereceu à mulher samaritana quando conversaram junto ao poço?",
+          "options": [
+            "Água viva",
+            "Pão fresco",
+            "Um cântaro novo",
+            "Vinho especial"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 4:10",
+          "explanation": "Jesus disse à mulher que, se ela o conhecesse, ela lhe pediria e ele lhe daria água viva."
+        },
+        {
+          "id": "joao-d4-q3",
+          "type": "multiple_choice",
+          "prompt": "Segundo as palavras de Jesus à mulher, como os verdadeiros adoradores devem adorar o Pai?",
+          "options": [
+            "Com sacrifícios de animais no templo",
+            "Apenas em grandes festivais anuais",
+            "Em espírito e em verdade",
+            "Somente no monte em Samaria"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 4:23",
+          "explanation": "Jesus explicou que os verdadeiros adoradores adorarão o Pai em espírito e em verdade, pois o Pai busca tais adoradores."
+        },
+        {
+          "id": "joao-d4-q4",
+          "type": "multiple_choice",
+          "prompt": "O que os discípulos encontraram estranho quando retornaram e viram Jesus?",
+          "options": [
+            "Ele estar conversando com uma mulher",
+            "Ele estar dormindo na fonte",
+            "Ele estar comendo com os samaritanos",
+            "Ele estar chorando sozinho"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 4:27",
+          "explanation": "Os discípulos ficaram admirados de que Jesus estivesse falando com uma mulher."
+        },
+        {
+          "id": "joao-d4-q5",
+          "type": "multiple_choice",
+          "prompt": "O que motivou muitos samaritanos daquela cidade a crerem em Jesus inicialmente?",
+          "options": [
+            "Um grande terremoto na região",
+            "O testemunho da mulher que disse que Ele revelou tudo o que ela fizera",
+            "Uma profecia lida na sinagoga local",
+            "A cura imediata do oficial do rei"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 4:39",
+          "explanation": "Muitos samaritanos creram por causa da palavra da mulher, que dava testemunho dizendo que Jesus lhe dissera tudo quanto ela fizera."
+        },
+        {
+          "id": "joao-d4-q6",
+          "type": "multiple_choice",
+          "prompt": "Qual foi o segundo sinal que Jesus realizou após ir da Judeia para a Galileia?",
+          "options": [
+            "A multiplicação dos pães e peixes",
+            "A cura do filho de um oficial do rei",
+            "A transformação da água em vinho",
+            "A pesca miraculosa no mar da Galileia"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 4:54",
+          "explanation": "O texto conclui afirmando que curar o filho do oficial do rei foi o segundo sinal que Jesus fez ao vir da Judeia para a Galileia."
+        },
+        {
+          "id": "joao-d4-q7",
+          "type": "multiple_choice",
+          "prompt": "O que Jesus respondeu quando o oficial do rei pediu que ele descesse para curar seu filho?",
+          "options": [
+            "Vai, teu filho vive",
+            "A tua fé te salvou",
+            "Traze teu filho até aqui",
+            "Isso não é possível agora"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 4:50",
+          "explanation": "Jesus disse ao oficial para ir embora, pois o seu filho estava vivo, e o homem creu na palavra de Jesus."
+        },
+        {
+          "id": "joao-d4-q8",
+          "type": "true_false",
+          "prompt": "A mulher samaritana afirmou corretamente a Jesus que ela era casada e vivia com seu marido legítimo.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 4:17-18",
+          "explanation": "Falso. Ela disse inicialmente que não tinha marido, e Jesus revelou que ela já havia tido cinco e o homem com quem estava não era seu marido."
+        },
+        {
+          "id": "joao-d4-q9",
+          "type": "true_false",
+          "prompt": "Jesus afirmou que a comida dele era fazer a vontade daquele que o enviou e cumprir a sua obra.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 4:34",
+          "explanation": "Verdadeiro. Jesus declarou aos discípulos que a sua comida era fazer a vontade daquele que o enviou e completar a sua obra."
+        },
+        {
+          "id": "joao-d4-q10",
+          "type": "true_false",
+          "prompt": "Os samaritanos pediram que Jesus fosse embora imediatamente após ouvirem seu primeiro sermão.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 4:40",
+          "explanation": "Falso. Os samaritanos suplicaram que ele permanecesse com eles, e Jesus acabou ficando ali por dois dias."
+        }
+      ]
+    },
+    {
+      "id": "joao-d5",
+      "day_number": 5,
+      "title": "As Escrituras testemunham de Cristo",
+      "estimated_minutes": 13,
+      "context_intro": "Após curar um paralítico no sábado, Jesus responde às acusações mostrando sua unidade com o Pai e afirmando algo central para todo o nosso estudo: todas as Escrituras dão testemunho dEle.",
+      "christ_connection": "Jesus revela que todo o Antigo Testamento, incluindo os escritos de Moisés, aponta diretamente para Ele como a fonte da vida eterna e o cumprimento das Escrituras.",
+      "notifications": {
+        "daily_title": "📖 Quem Jesus realmente é?",
+        "daily_body": "Descubra como o próprio Jesus afirmou que as Escrituras apontam para Ele e transforme sua leitura hoje.",
+        "reengage_title": "✝️ O testemunho definitivo",
+        "reengage_body": "Venha descobrir o que Jesus revelou sobre as Escrituras e como elas apontam para a vida eterna."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 5:1-47",
+        "book_code": "JHN",
+        "chapter": 5,
+        "verse_start": 1,
+        "verse_end": 47,
+        "verses": [
+          {
+            "number": 1,
+            "text": "Depois disso, houve uma festa dos judeus, e Jesus subiu a Jerusalém."
+          },
+          {
+            "number": 2,
+            "text": "E há em Jerusalém, próximo à porta das ovelhas, um tanque, que em hebraico se chama Betesda, que tem cinco entradas cobertas."
+          },
+          {
+            "number": 3,
+            "text": "Nestes ficava deitada uma grande multidão de enfermos, cegos, mancos, e paralíticos, aguardando o movimento da água."
+          },
+          {
+            "number": 4,
+            "text": "Pois um anjo descia de tempos em tempos ao tanque, e agitava a água; e o primeiro que descesse ali, depois do movimento da água, era curado de qualquer enfermidade que tivesse."
+          },
+          {
+            "number": 5,
+            "text": "E estava ali um homem que havia trinta e oito anos que estava enfermo."
+          },
+          {
+            "number": 6,
+            "text": "Jesus, vendo este deitado, e sabendo que estava naquela condição já havia muito tempo, disse-lhe: “Tu queres sarar?”"
+          },
+          {
+            "number": 7,
+            "text": "O enfermo lhe respondeu: “Senhor, não tenho homem algum que me ponha no tanque quando a água se agita; e enquanto eu venho, outro desce antes de mim”."
+          },
+          {
+            "number": 8,
+            "text": "Jesus lhe disse: “Levanta-te, toma o teu leito, e anda”."
+          },
+          {
+            "number": 9,
+            "text": "E imediatamente aquele homem ficou sarado; e tomou o seu leito, e andou. E aquele dia era sábado."
+          },
+          {
+            "number": 10,
+            "text": "Então os judeus disseram ao que tinha sido curado: “É sábado, levar o leito não te é lícito”."
+          },
+          {
+            "number": 11,
+            "text": "Ele lhes respondeu: “Aquele que me curou, esse me disse: ‘Toma o teu leito, e anda’”."
+          },
+          {
+            "number": 12,
+            "text": "Perguntaram-lhe, pois: “Quem é o homem que te disse: ‘Toma o teu leito e anda’?”"
+          },
+          {
+            "number": 13,
+            "text": "E o que tinha sido curado não sabia quem era, porque Jesus se havia retirado, pois naquele lugar havia uma multidão."
+          },
+          {
+            "number": 14,
+            "text": "Depois Jesus o achou no Templo, e disse-lhe: “Eis que tu já estás curado; não peques mais, para que não te aconteça algo pior”."
+          },
+          {
+            "number": 15,
+            "text": "Aquele homem foi anunciar aos judeus que era Jesus o que o curara."
+          },
+          {
+            "number": 16,
+            "text": "E por isso os judeus perseguiam Jesus e procuravam matá-lo, porque ele fazia essas coisas no sábado."
+          },
+          {
+            "number": 17,
+            "text": "E Jesus lhes respondeu: “Meu Pai trabalha até agora, e eu também trabalho”."
+          },
+          {
+            "number": 18,
+            "text": "Por isso os judeus ainda mais procuravam matá-lo, porque não só violava o sábado, mas também dizia que Deus era seu próprio Pai, fazendo-se igual a Deus."
+          },
+          {
+            "number": 19,
+            "text": "Então Jesus respondeu, e disse-lhes: “Em verdade, em verdade vos digo, que o Filho não pode fazer coisa alguma por si mesmo, senão o que ele vê o Pai fazer; porque todas as coisas que ele faz, semelhantemente o Filho também as faz."
+          },
+          {
+            "number": 20,
+            "text": "Pois o Pai ama o Filho, e lhe mostra todas as coisas que faz; e ele lhe mostrará obras maiores obras que estas, para que vós fiqueis maravilhados."
+          },
+          {
+            "number": 21,
+            "text": "Pois, assim como o Pai ressuscita os mortos e os vivifica, assim também o Filho vivifica aos que ele quer."
+          },
+          {
+            "number": 22,
+            "text": "Pois também o Pai não julga ninguém, mas deu todo o julgamento ao Filho,"
+          },
+          {
+            "number": 23,
+            "text": "para que todos honrem o Filho como honram o Pai. Quem não honra o Filho, não honra o Pai que o enviou."
+          },
+          {
+            "number": 24,
+            "text": "Em verdade, em verdade vos digo, que quem ouve minha palavra, e crê naquele que me enviou, tem vida eterna, e não entrará em condenação, mas passou da morte para a vida."
+          },
+          {
+            "number": 25,
+            "text": "Em verdade, em verdade vos digo, que vem a hora, e é agora, quando os mortos ouvirão a voz do Filho de Deus, e os que a ouvirem viverão."
+          },
+          {
+            "number": 26,
+            "text": "Pois, como o Pai tem a vida em si mesmo, assim também deu ao Filho ter a vida em si mesmo."
+          },
+          {
+            "number": 27,
+            "text": "E deu-lhe poder de fazer julgamento, porque é o Filho do homem."
+          },
+          {
+            "number": 28,
+            "text": "Não fiqueis maravilhados disto; porque vem a hora em que todos os que estão nos sepulcros ouvirão a voz dele,"
+          },
+          {
+            "number": 29,
+            "text": "e sairão; os que fizeram o bem, para a ressurreição da vida; e os que fizeram o mal, para a ressurreição da condenação."
+          },
+          {
+            "number": 30,
+            "text": "Por mim mesmo, eu não posso fazer coisa alguma. Como ouço, assim julgo; e o meu julgamento é justo; porque não busco a minha vontade, mas sim, a vontade do Pai que me enviou."
+          },
+          {
+            "number": 31,
+            "text": "Se eu dou testemunho de mim mesmo, meu testemunho não é verdadeiro."
+          },
+          {
+            "number": 32,
+            "text": "Outro há que dá testemunho de mim, e sei que o testemunho que ele dá acerca de mim é verdadeiro."
+          },
+          {
+            "number": 33,
+            "text": "Vós enviastes mensageiros a João, e ele deu testemunho da verdade."
+          },
+          {
+            "number": 34,
+            "text": "Porém não recebo testemunho humano; mas digo isso para que vós sejais salvos."
+          },
+          {
+            "number": 35,
+            "text": "Ele era uma lâmpada ardente e brilhante; e vós, por um pouco de tempo, quisestes alegrar-vos na luz dele."
+          },
+          {
+            "number": 36,
+            "text": "Mas eu tenho maior testemunho que o de João; porque as obras que o Pai me deu para cumprir, as mesmas obras que eu faço, testemunham de mim que o Pai me enviou."
+          },
+          {
+            "number": 37,
+            "text": "E o Pai que me enviou, ele mesmo testemunhou de mim. Vós nunca ouvistes a voz dele, nem vistes sua aparência;"
+          },
+          {
+            "number": 38,
+            "text": "e não tendes a palavra dele permanecendo em vós; porque vós não credes naquele que ele enviou."
+          },
+          {
+            "number": 39,
+            "text": "Vós investigais as Escrituras, porque pensais que nelas vós tendes a vida eterna; e são elas que testemunham de mim."
+          },
+          {
+            "number": 40,
+            "text": "E vós não quereis vir a mim para que tenhais vida."
+          },
+          {
+            "number": 41,
+            "text": "Eu não recebo honra humana."
+          },
+          {
+            "number": 42,
+            "text": "Mas eu vos conheço, que não tendes o amor de Deus em vós mesmos."
+          },
+          {
+            "number": 43,
+            "text": "Eu vim em nome do meu Pai, e vós não me aceitais; se outro vier em seu próprio nome, a esse vós aceitareis."
+          },
+          {
+            "number": 44,
+            "text": "Como podeis crer, vós que recebeis honra uns dos outros, e não buscais a honra que vem do único Deus?"
+          },
+          {
+            "number": 45,
+            "text": "Não penseis que sou eu que irei vos acusar diante do Pai; o que vos acusa é Moisés, em quem vós pondes a esperança."
+          },
+          {
+            "number": 46,
+            "text": "Pois, se vós crêsseis em Moisés, creríeis em mim; porque ele escreveu a respeito de mim."
+          },
+          {
+            "number": 47,
+            "text": "Mas se vós não credes nos escritos dele, como crereis nas minhas palavras?”"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d5-q1",
+          "type": "multiple_choice",
+          "prompt": "Onde ficava o tanque chamado Betesda em Jerusalém?",
+          "options": [
+            "Próximo à porta das ovelhas",
+            "Perto do templo principal",
+            "Ao lado do palácio de Herodes",
+            "Na entrada sul da cidade"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 5:2",
+          "explanation": "O texto afirma explicitamente que o tanque de Betesda ficava em Jerusalém, próximo à porta das ovelhas."
+        },
+        {
+          "id": "joao-d5-q2",
+          "type": "multiple_choice",
+          "prompt": "Quanto tempo o homem enfermo estava naquela condição antes de ser curado por Jesus?",
+          "options": [
+            "Doze anos",
+            "Trinta e oito anos",
+            "Quarenta anos",
+            "Sete anos"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 5:5",
+          "explanation": "A passagem menciona que o homem estava enfermo havia trinta e oito anos."
+        },
+        {
+          "id": "joao-d5-q3",
+          "type": "multiple_choice",
+          "prompt": "Por que os judeus começaram a perseguir e procurar matar Jesus?",
+          "options": [
+            "Porque Ele expulsava os cambistas do templo",
+            "Porque Ele dizia que o templo seria destruído",
+            "Porque Ele curava no sábado e dizia que Deus era seu Pai",
+            "Porque Ele recolhia impostos para Roma"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 5:16-18",
+          "explanation": "Os líderes religiosos perseguiam Jesus porque Ele violava o sábado e afirmava que Deus era seu próprio Pai, fazendo-se igual a Deus."
+        },
+        {
+          "id": "joao-d5-q4",
+          "type": "multiple_choice",
+          "prompt": "O que Jesus afirma que o Pai deu ao Filho em relação ao julgamento e à vida?",
+          "options": [
+            "O direito de julgar apenas os gentios",
+            "O poder de fazer julgamento e ter a vida em si mesmo",
+            "A tarefa de governar as nações fisicamente",
+            "A autoridade para julgar os anjos caídos"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 5:22,26",
+          "explanation": "Jesus afirma que o Pai deu todo o julgamento ao Filho e também lhe deu o poder de ter a vida em si mesmo."
+        },
+        {
+          "id": "joao-d5-q5",
+          "type": "multiple_choice",
+          "prompt": "Além das obras que realiza, quem mais Jesus menciona que deu testemunho dEle?",
+          "options": [
+            "O profeta Isaías",
+            "O governador Pilatos",
+            "João Batista",
+            "O sumo sacerdote Caifás"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 5:33",
+          "explanation": "Jesus lembra que eles mesmos enviaram mensageiros a João, e ele deu testemunho da verdade."
+        },
+        {
+          "id": "joao-d5-q6",
+          "type": "multiple_choice",
+          "prompt": "Por que motivo Jesus diz que os líderes religiosos investigavam as Escrituras?",
+          "options": [
+            "Porque pensavam que nelas tinham a vida eterna",
+            "Porque queriam ensinar o povo com exatidão",
+            "Porque buscavam a vinda do Messias com amor",
+            "Porque queriam corrigir os erros dos profetas"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 5:39",
+          "explanation": "Jesus aponta que eles investigavam as Escrituras pensando que nelas tinham a vida eterna, mas recusavam ir a Ele."
+        },
+        {
+          "id": "joao-d5-q7",
+          "type": "multiple_choice",
+          "prompt": "Segundo as palavras de Jesus no final do capítulo, quem seria o acusador deles diante do Pai?",
+          "options": [
+            "Abraão",
+            "Moisés",
+            "Elias",
+            "João Batista"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 5:45",
+          "explanation": "Jesus diz que não é Ele quem os acusará, mas Moisés, em quem eles punham a sua esperança."
+        },
+        {
+          "id": "joao-d5-q8",
+          "type": "true_false",
+          "prompt": "O homem curado soube imediatamente quem era Jesus no momento em que recebeu a cura no tanque.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 5:13",
+          "explanation": "O texto diz que o homem que tinha sido curado não sabia quem era Jesus, porque Ele havia se retirado devido à multidão."
+        },
+        {
+          "id": "joao-d5-q9",
+          "type": "true_false",
+          "prompt": "Jesus afirmou que os mortos ouvirão a voz do Filho de Deus e os que a ouvirem viverão.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 5:25",
+          "explanation": "Jesus declarou explicitamente que vem a hora em que os mortos ouvirão a voz do Filho de Deus e viverão."
+        },
+        {
+          "id": "joao-d5-q10",
+          "type": "true_false",
+          "prompt": "Jesus afirmou que se eles cressem em Moisés, creriam Nele, pois Moisés escreveu a Seu respeito.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 5:46",
+          "explanation": "Jesus confirma que os escritos de Moisés apontam diretamente para Ele, de modo que crer em Moisés implicaria crer em Cristo."
+        }
+      ]
+    },
+    {
+      "id": "joao-d6",
+      "day_number": 6,
+      "title": "Jesus, o Pão da Vida",
+      "estimated_minutes": 15,
+      "context_intro": "Depois de multiplicar pães e peixes para uma multidão, Jesus aponta além do alimento físico e declara: 'Eu sou o pão da vida' — desafiando quem O segue apenas por benefícios temporários.",
+      "christ_connection": "Assim como o maná no deserto sustentou fisicamente os israelitas, Jesus declara ser o verdadeiro pão descido do céu que sustenta espiritualmente e dá vida eterna a todos os que creem Nele. Ele nos lembra que a verdadeira satisfação da alma é encontrada somente na entrega sacrificial da Sua vida por nós.",
+      "notifications": {
+        "daily_title": "🍞 O pão que sacia a alma",
+        "daily_body": "Descubra por que Jesus afirmou ser o pão da vida que desceu do céu para dar vida ao mundo. Venha ler hoje!",
+        "reengage_title": "✝️ Quem tem as palavras de vida eterna?",
+        "reengage_body": "Até mesmo diante de escolhas difíceis, Pedro soube a quem recorrer. Venha renovar suas forças na Palavra hoje."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 6:1-71",
+        "book_code": "JHN",
+        "chapter": 6,
+        "verse_start": 1,
+        "verse_end": 71,
+        "verses": [
+          {
+            "number": 1,
+            "text": "Depois disso, Jesus partiu para o outro lado do mar da Galileia, que é o de Tiberíades."
+          },
+          {
+            "number": 2,
+            "text": "E uma grande multidão o seguia, porque viam os seus sinais que ele fazia nos enfermos."
+          },
+          {
+            "number": 3,
+            "text": "E Jesus subiu ao monte, e assentou-se ali com os seus discípulos."
+          },
+          {
+            "number": 4,
+            "text": "E a Páscoa, a festa dos judeus, já estava próxima."
+          },
+          {
+            "number": 5,
+            "text": "Então Jesus, levantando os olhos, e vendo que uma grande multidão vinha até ele, disse a Filipe: “De onde comparemos pão, para que estes comam?”"
+          },
+          {
+            "number": 6,
+            "text": "(Mas ele disse isso para testá-lo; porque ele bem sabia o que ia fazer.)"
+          },
+          {
+            "number": 7,
+            "text": "Felipe lhe respondeu: “Duzentos denários de pão não lhes serão suficientes, para que cada um deles pegue um pedaço”."
+          },
+          {
+            "number": 8,
+            "text": "Um de seus discípulos, André, irmão de Simão Pedro, lhe disse:"
+          },
+          {
+            "number": 9,
+            "text": "“Um menino está aqui que tem cinco pães de cevada e dois peixinhos; mas que é isto para tantos?”"
+          },
+          {
+            "number": 10,
+            "text": "E Jesus disse: “Fazei as pessoas se assentarem”; e havia muita relva naquele lugar. Então assentaram-se os homens, em número de cerca de cinco mil."
+          },
+          {
+            "number": 11,
+            "text": "E Jesus pegou os pães e, havendo dado graças, repartiu-os aos discípulos, e os discípulos aos que estavam assentados, semelhantemente também dos peixes, quanto queriam."
+          },
+          {
+            "number": 12,
+            "text": "E quando já estavam saciados, ele disse aos seus discípulos: “Recolhei os pedaços que sobraram, para que nada se perca”."
+          },
+          {
+            "number": 13,
+            "text": "Então eles os recolheram, e encheram doze cestos de pedaços dos cinco pães de cevada, que sobraram aos que haviam comido."
+          },
+          {
+            "number": 14,
+            "text": "Aquelas pessoas, vendo, pois, o sinal que Jesus tinha feito, disseram: “Este é verdadeiramente o Profeta que devia vir ao mundo!”"
+          },
+          {
+            "number": 15,
+            "text": "Então Jesus, sabendo que estavam para vir tomá-lo à força para fazê-lo rei, voltou a retirar-se sozinho ao monte."
+          },
+          {
+            "number": 16,
+            "text": "E quando veio o entardecer, seus discípulos desceram para o mar."
+          },
+          {
+            "number": 17,
+            "text": "E eles, entrando no barco, partiram para o outro lado do mar, até Cafarnaum. E era já escuro, e Jesus ainda não tinha chegado até eles."
+          },
+          {
+            "number": 18,
+            "text": "E o mar se agitou, porque um grande vento soprava."
+          },
+          {
+            "number": 19,
+            "text": "E havendo eles já navegado cerca de vinte e cinco ou trinta estádios, viram Jesus andando sobre o mar e aproximando-se do barco; e tiveram medo."
+          },
+          {
+            "number": 20,
+            "text": "Mas ele lhes disse: “Sou eu, não tenhais medo”."
+          },
+          {
+            "number": 21,
+            "text": "Então eles o receberam de boa vontade no barco; e logo o barco chegou à terra para onde iam."
+          },
+          {
+            "number": 22,
+            "text": "No dia seguinte, a multidão que estava do outro lado do mar viu que não havia ali senão o barquinho em que seus discípulos haviam entrado; e que Jesus não tinha entrado com seus discípulos no barquinho, mas que seus discípulos haviam partido sozinhos;"
+          },
+          {
+            "number": 23,
+            "text": "(porém outros barquinhos vieram de Tiberíades, perto do lugar onde tinham comido pão, depois do Senhor haver dado graças.)"
+          },
+          {
+            "number": 24,
+            "text": "Então a multidão, vendo que Jesus não estava ali, nem seus discípulos, eles também entraram nos barcos, e vieram a Cafarnaum em busca de Jesus."
+          },
+          {
+            "number": 25,
+            "text": "E achando-o do outro lado do mar, disseram: “Rabi, quando chegaste aqui?”"
+          },
+          {
+            "number": 26,
+            "text": "Jesus lhes respondeu, e disse: “Em verdade, em verdade vos digo, que vós me buscais, não pelos sinais que vistes, mas pelo pão que comestes, e ficastes saciados."
+          },
+          {
+            "number": 27,
+            "text": "Trabalhai, não pela comida que perece, mas sim, pela comida que permanece para vida eterna, a que o Filho do homem vos dará; porque Deus Pai marcou a este com o seu selo”."
+          },
+          {
+            "number": 28,
+            "text": "Disseram-lhe, pois: “Que faremos para realizar as obras de Deus?”"
+          },
+          {
+            "number": 29,
+            "text": "Jesus respondeu, e disse-lhes: “A obra de Deus é esta: que vós creiais naquele que ele enviou”."
+          },
+          {
+            "number": 30,
+            "text": "Disseram-lhe pois: “Que sinal, pois, tu realizas para que o vejamos, e creiamos em ti? Que obra tu fazes?"
+          },
+          {
+            "number": 31,
+            "text": "Nossos pais comeram o maná no deserto, como está escrito: ‘Ele lhes deu pão do céu para comer.’”"
+          },
+          {
+            "number": 32,
+            "text": "Então Jesus lhes disse: “Em verdade, em verdade vos digo, que não foi Moisés que vos deu o pão do céu; mas meu Pai vos dá o verdadeiro pão do céu."
+          },
+          {
+            "number": 33,
+            "text": "Pois o pão de Deus é aquele que desce do céu e dá vida ao mundo”."
+          },
+          {
+            "number": 34,
+            "text": "Disseram-lhe, pois: “Senhor, dá-nos sempre deste pão”."
+          },
+          {
+            "number": 35,
+            "text": "E Jesus lhes disse: “Eu sou o pão da vida; quem vem a mim jamais terá fome, e quem crê em mim nunca terá sede."
+          },
+          {
+            "number": 36,
+            "text": "Mas eu já vos disse que ainda que vós tenhais me visto, não crestes."
+          },
+          {
+            "number": 37,
+            "text": "Todo aquele que o Pai me dá virá a mim; e o que vem a mim, de maneira nenhuma o lançarei fora."
+          },
+          {
+            "number": 38,
+            "text": "Pois eu desci do céu, não para fazer a minha vontade, mas sim, a vontade daquele que me enviou;"
+          },
+          {
+            "number": 39,
+            "text": "e a vontade do Pai, que me enviou, é esta: que de tudo quanto ele me deu, eu nada perca, mas que eu o ressuscite no último dia."
+          },
+          {
+            "number": 40,
+            "text": "E a vontade daquele que me enviou é esta: que todo aquele que vê o Filho, e nele crê, tenha a vida eterna; e eu o ressuscitarei no último dia”."
+          },
+          {
+            "number": 41,
+            "text": "Então os judeus começaram a murmurar contra ele, porque havia dito: “Eu sou o pão que desceu do céu”."
+          },
+          {
+            "number": 42,
+            "text": "E diziam: “Não é este Jesus o filho de José, cujos pai e mãe conhecemos? Como, pois, ele diz: ‘Desci do céu’?”"
+          },
+          {
+            "number": 43,
+            "text": "Então Jesus respondeu, e disse-lhes: “Não murmureis entre vós."
+          },
+          {
+            "number": 44,
+            "text": "Ninguém pode vir a mim se o Pai que me enviou não o trouxer; e eu o ressuscitarei no último dia."
+          },
+          {
+            "number": 45,
+            "text": "Está escrito nos profetas: ‘E todos serão ensinados por Deus’. Portanto, todo aquele que ouviu do Pai e aprendeu, esse vem a mim."
+          },
+          {
+            "number": 46,
+            "text": "Não que alguém tenha visto o Pai, senão aquele que vem de Deus; este tem visto o Pai."
+          },
+          {
+            "number": 47,
+            "text": "Em verdade, em verdade vos digo, que aquele que crê em mim tem a vida eterna."
+          },
+          {
+            "number": 48,
+            "text": "Eu sou o pão da vida."
+          },
+          {
+            "number": 49,
+            "text": "Vossos pais comeram o maná no deserto, e morreram."
+          },
+          {
+            "number": 50,
+            "text": "Este é o pão que desce do céu, para que aquele que dele comer não morra."
+          },
+          {
+            "number": 51,
+            "text": "Eu sou o pão vivo que desceu do céu; se alguém comer deste pão, para sempre viverá. E o pão que eu darei é a minha carne, a que darei pela vida do mundo”."
+          },
+          {
+            "number": 52,
+            "text": "Então os judeus discutiam entre si, dizendo: “Como este pode nos dar a sua carne para comer?”"
+          },
+          {
+            "number": 53,
+            "text": "Então Jesus lhes disse: “Em verdade, em verdade vos digo, que se vós não comerdes a carne do Filho do homem e não beberdes o seu sangue, não tereis vida em vós mesmos."
+          },
+          {
+            "number": 54,
+            "text": "Quem come a minha carne e bebe o meu sangue tem vida eterna, e eu o ressuscitarei no último dia."
+          },
+          {
+            "number": 55,
+            "text": "Pois a minha carne verdadeiramente é comida; e o meu sangue verdadeiramente é bebida."
+          },
+          {
+            "number": 56,
+            "text": "Quem come a minha carne e bebe o meu sangue permanece em mim, e eu nele."
+          },
+          {
+            "number": 57,
+            "text": "Como o Pai vivo me enviou, e eu vivo pelo Pai, assim quem come a mim também viverá por causa de mim."
+          },
+          {
+            "number": 58,
+            "text": "Este é o pão que desceu do céu; não como vossos pais, que comeram o maná, e morreram; quem comer este pão viverá para sempre”."
+          },
+          {
+            "number": 59,
+            "text": "Jesus disse essas coisas ensinando na sinagoga em Cafarnaum."
+          },
+          {
+            "number": 60,
+            "text": "Então muitos de seus discípulos, quando ouviram isso, disseram: “Esta palavra é dura; quem a pode ouvir?”"
+          },
+          {
+            "number": 61,
+            "text": "Então Jesus, sabendo em si mesmo que seus discípulos murmuravam disso, disse-lhes: “Isto vos escandaliza?"
+          },
+          {
+            "number": 62,
+            "text": "Que seria pois, se vós vísseis o Filho do homem subir para onde ele primeiro estava?"
+          },
+          {
+            "number": 63,
+            "text": "É o Espírito o que dá vida, a carne para nada aproveita; as palavras que eu vos digo são espírito e são vida."
+          },
+          {
+            "number": 64,
+            "text": "Mas há alguns de vós que não creem”. Pois Jesus já sabia desde o princípio quem eram os que não criam, e quem era o que o trairia."
+          },
+          {
+            "number": 65,
+            "text": "E dizia: “Por isso eu vos tenho dito que ninguém pode vir a mim, se não lhe for concedido pelo meu Pai”."
+          },
+          {
+            "number": 66,
+            "text": "Desde esse momento, muitos de seus discípulos voltaram atrás, e já não andavam com ele."
+          },
+          {
+            "number": 67,
+            "text": "Então Jesus disse aos doze: “Vós também quereis ir embora?”"
+          },
+          {
+            "number": 68,
+            "text": "Então Simão Pedro lhe respondeu: “Senhor, a quem iremos? Tu tens as palavras da vida eterna;"
+          },
+          {
+            "number": 69,
+            "text": "e nós cremos e conhecemos que tu és o Cristo, o Filho do Deus vivo."
+          },
+          {
+            "number": 70,
+            "text": "Jesus lhes respondeu: “Não fui eu que vos escolhi, os doze? Porém um de vós é um diabo”."
+          },
+          {
+            "number": 71,
+            "text": "E ele dizia isso acerca de Judas, filho de Simão Iscariotes; porque ele, sendo um dos doze, era o que ia traí-lo."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d6-q1",
+          "type": "multiple_choice",
+          "prompt": "Por que a grande multidão seguia a Jesus após Ele atravessar o mar da Galileia?",
+          "options": [
+            "Porque queriam aprender sobre agricultura",
+            "Porque viam os sinais que Ele fazia nos enfermos",
+            "Porque Ele havia prometido terras na Galileia",
+            "Porque buscavam se esconder dos romanos"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 6:2",
+          "explanation": "O texto afirma claramente que a multidão O seguia porque via os sinais que Ele realizava nos enfermos."
+        },
+        {
+          "id": "joao-d6-q2",
+          "type": "multiple_choice",
+          "prompt": "O que o menino tinha para oferecer quando Jesus perguntou sobre onde comprar pão para a multidão?",
+          "options": [
+            "Cinco pães de cevada e dois peixinhos",
+            "Doze cestos de pães e três peixes",
+            "Um grande saco de maná do deserto",
+            "Duzentos denários em moedas de prata"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 6:9",
+          "explanation": "Um dos discípulos, André, informou que havia um menino com cinco pães de cevada e dois peixinhos."
+        },
+        {
+          "id": "joao-d6-q3",
+          "type": "multiple_choice",
+          "prompt": "Quantos cestos sobraram com os pedaços recolhidos após a refeição da multidão?",
+          "options": [
+            "Sete cestos",
+            "Dez cestos",
+            "Doze cestos",
+            "Quarenta cestos"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 6:13",
+          "explanation": "Após saciarem a fome, os discípulos recolheram os pedaços que sobraram e encheram doze cestos."
+        },
+        {
+          "id": "joao-d6-q4",
+          "type": "true_false",
+          "prompt": "A multidão tentou levar Jesus à força para torná-Lo rei após ver o sinal da multiplicação dos pães.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 6:15",
+          "explanation": "O texto relata que, ao verem o sinal, as pessoas queriam vir tomá-Lo à força para fazê-Lo rei, fazendo-o retirar-se para o monte."
+        },
+        {
+          "id": "joao-d6-q5",
+          "type": "multiple_choice",
+          "prompt": "Como Jesus foi ao encontro dos discípulos quando o mar se agitou à noite?",
+          "options": [
+            "Em um barco alugado em Tiberíades",
+            "Nadando contra as ondas fortes",
+            "Em uma jangada preparada pelos discípulos",
+            "Andando sobre o mar"
+          ],
+          "correct_index": 3,
+          "verse_reference": "João 6:19",
+          "explanation": "Os discípulos viram Jesus andando sobre o mar e aproximando-se do barco, o que os deixou com medo."
+        },
+        {
+          "id": "joao-d6-q6",
+          "type": "multiple_choice",
+          "prompt": "O que Jesus disse ser a obra de Deus quando questionado pela multidão sobre o que fazer?",
+          "options": [
+            "Construir sinagogas em Cafarnaum",
+            "Que creiais naquele que ele enviou",
+            "Distribuir maná para os necessitados",
+            "Guardar estritamente todas as tradições"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 6:29",
+          "explanation": "Jesus respondeu diretamente que a obra de Deus é crer naquele que o Pai enviou."
+        },
+        {
+          "id": "joao-d6-q7",
+          "type": "true_false",
+          "prompt": "Jesus afirmou que foi Moisés quem deu o verdadeiro pão do céu aos israelitas no deserto.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 6:32",
+          "explanation": "Jesus corrigiu o pensamento deles, dizendo que não foi Moisés quem deu o pão do céu, mas sim o Pai que dá o verdadeiro pão."
+        },
+        {
+          "id": "joao-d6-q8",
+          "type": "multiple_choice",
+          "prompt": "Qual foi a resposta de Simão Pedro quando Jesus perguntou se os doze também queriam ir embora?",
+          "options": [
+            "Senhor, a quem iremos? Tu tens as palavras da vida eterna.",
+            "Nós iremos para Cafarnaum buscar outro mestre.",
+            "Nós não entendemos esta palavra dura.",
+            "Nós ficaremos porque fomos escolhidos por ti."
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 6:68",
+          "explanation": "Pedro declarou fielmente que apenas Jesus tem as palavras de vida eterna e que eles criam Nele."
+        },
+        {
+          "id": "joao-d6-q9",
+          "type": "true_false",
+          "prompt": "Judas, filho de Simão Iscariotes, era um dos doze discípulos e foi apontado por Jesus como aquele que O trairia.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 6:70-71",
+          "explanation": "O texto encerra revelando que Jesus falava de Judas Iscariotes, que era um dos doze e O trairia."
+        },
+        {
+          "id": "joao-d6-q10",
+          "type": "multiple_choice",
+          "prompt": "O que Jesus declarou ser a respeito do sustento espiritual em Cafarnaum?",
+          "options": [
+            "Eu sou a água viva que brota da rocha",
+            "Eu sou o pão da vida",
+            "Eu sou o maná verdadeiro do deserto",
+            "Eu sou o pastor que alimenta as ovelhas"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 6:35",
+          "explanation": "Jesus declarou categoricamente: 'Eu sou o pão da vida; quem vem a mim jamais terá fome'."
+        }
+      ]
+    },
+    {
+      "id": "joao-d7",
+      "day_number": 7,
+      "title": "Rios de água viva e a divisão sobre quem Ele é",
+      "estimated_minutes": 14,
+      "context_intro": "Durante a Festa dos Tabernáculos em Jerusalém, a multidão se divide sobre a identidade de Jesus, enquanto Ele convida todos os sedentos a virem a Ele e beberem.",
+      "christ_connection": "Assim como na Festa dos Tabernáculos a água era celebrada, Jesus se apresenta como a verdadeira fonte de água viva que sacia a sede espiritual. Ele é o Cristo enviado pelo Pai, cuja obra culmina no envio do Espírito Santo para todos que creem.",
+      "notifications": {
+        "daily_title": "📖 Quem é Jesus afinal?",
+        "daily_body": "No meio da grande festa, Jesus faz um convite extraordinário para todos os sedentos. Venha descobrir!",
+        "reengage_title": "✝️ A verdadeira fonte",
+        "reengage_body": "Jesus chama você para beber da água viva que satisfaz a alma. Que tal retomar sua leitura hoje?"
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "João 7:1-53",
+        "book_code": "JHN",
+        "chapter": 7,
+        "verse_start": 1,
+        "verse_end": 53,
+        "verses": [
+          {
+            "number": 1,
+            "text": "E depois disso, Jesus andava pela Galileia; e já não queria andar pela Judeia, porque os judeus procuravam matá-lo."
+          },
+          {
+            "number": 2,
+            "text": "E já estava próxima a festa dos judeus, a dos tabernáculos."
+          },
+          {
+            "number": 3,
+            "text": "Então os irmãos de Jesus lhe disseram: “Parte daqui, e vai para a Judeia, para que os teus discípulos também vejam as tuas obras que fazes."
+          },
+          {
+            "number": 4,
+            "text": "Porque ninguém que procura ser conhecido faz coisa alguma em oculto. Já que tu fazes estas coisas, mostra-te ao mundo”."
+          },
+          {
+            "number": 5,
+            "text": "Pois nem mesmo os seus irmãos criam nele."
+          },
+          {
+            "number": 6,
+            "text": "Então Jesus lhes disse: “Meu tempo ainda não chegou; mas o vosso tempo sempre está pronto."
+          },
+          {
+            "number": 7,
+            "text": "O mundo não pode vos odiar, mas odeia a mim, porque dou testemunho acerca dele de que suas obras são más."
+          },
+          {
+            "number": 8,
+            "text": "Subi vós para essa festa; eu não estou subindo ainda a essa festa, porque o meu tempo ainda não se cumpriu”."
+          },
+          {
+            "number": 9,
+            "text": "E ele, havendo-lhes dito isto, ficou na Galileia."
+          },
+          {
+            "number": 10,
+            "text": "Mas, tendo seus irmãos já subido, então ele subiu também à festa, não publicamente, mas como em oculto."
+          },
+          {
+            "number": 11,
+            "text": "Assim, os judeus o buscavam na festa, e diziam: “Onde ele está?”"
+          },
+          {
+            "number": 12,
+            "text": "E havia grande murmuração nas multidões acerca dele. Alguns diziam: “Ele é bom”; e outros diziam: “Não, mas ele engana a multidão”."
+          },
+          {
+            "number": 13,
+            "text": "Todavia ninguém falava dele abertamente, por medo dos judeus."
+          },
+          {
+            "number": 14,
+            "text": "Porém, no meio da festa, Jesus subiu ao Templo e começou a ensinar."
+          },
+          {
+            "number": 15,
+            "text": "E os judeus maravilhavam-se, dizendo: “Como este sabe as Escrituras, não as havendo aprendido?”"
+          },
+          {
+            "number": 16,
+            "text": "Jesus lhes respondeu, e disse: “Meu ensino não é meu, mas sim, daquele que me enviou."
+          },
+          {
+            "number": 17,
+            "text": "Se alguém quiser fazer a vontade dele, esse reconhecerá acerca do ensino, se é de Deus, ou se eu falo de mim mesmo."
+          },
+          {
+            "number": 18,
+            "text": "Quem fala de si mesmo busca sua própria glória; mas o que busca a glória daquele que o enviou, esse é verdadeiro, e nele não há injustiça."
+          },
+          {
+            "number": 19,
+            "text": "Acaso Moisés não vos deu a Lei? E nenhum de vós cumpre a Lei. Por que vós procurais me matar?”"
+          },
+          {
+            "number": 20,
+            "text": "A multidão respondeu, e disse: “Tu tens demônio; quem procura te matar?”"
+          },
+          {
+            "number": 21,
+            "text": "Jesus respondeu, e disse-lhes: “Eu fiz uma obra, e todos vós ficastes admirados."
+          },
+          {
+            "number": 22,
+            "text": "Por isso Moisés vos deu a circuncisão (não que ela seja de Moisés, mas sim, dos patriarcas) e no sábado vós circuncidais um homem."
+          },
+          {
+            "number": 23,
+            "text": "Se um homem recebe a circuncisão no sábado, para que a Lei de Moisés não seja quebrada, vós ficais indignados contra mim, porque no sábado eu curei por completo um homem?"
+          },
+          {
+            "number": 24,
+            "text": "Não julgueis pela aparência, mas julgai pela correta justiça”."
+          },
+          {
+            "number": 25,
+            "text": "Então alguns dos de Jerusalém dizam: “Não é este o que procuram matar?"
+          },
+          {
+            "number": 26,
+            "text": "E eis aí que ele fala livremente, e nada lhe dizem; acaso os chefes reconheceram de verdade que este é o Cristo?"
+          },
+          {
+            "number": 27,
+            "text": "Mas este sabemos de onde é; porém, quando o Cristo vier, ninguém saberá de onde ele é”."
+          },
+          {
+            "number": 28,
+            "text": "Então Jesus falava em alta voz no Templo, ensinando, e dizendo: “E vós me conheceis, e sabeis de onde sou; porém eu vim, não de mim mesmo; mas aquele que me enviou é verdadeiro, o que vós não conheceis."
+          },
+          {
+            "number": 29,
+            "text": "Porém eu o conheço, porque dele venho, e ele me enviou”."
+          },
+          {
+            "number": 30,
+            "text": "Então procuravam prendê-lo, mas ninguém pôs a mão contra ele, porque a hora dele ainda não havia chegado."
+          },
+          {
+            "number": 31,
+            "text": "E muitos da multidão creram nele, e diziam: “Quando o Cristo vier, acaso fará ainda mais sinais do que os que este tem feito?”"
+          },
+          {
+            "number": 32,
+            "text": "Os fariseus ouviram que a multidão murmurava essas coisas acerca de Jesus; e os fariseus e os chefes dos sacerdotes mandaram guardas para prendê-lo."
+          },
+          {
+            "number": 33,
+            "text": "Então Jesus lhes disse: “Ainda estou convosco por um pouco de tempo, e depois irei para aquele que me enviou."
+          },
+          {
+            "number": 34,
+            "text": "Vós me buscareis, mas não me achareis; e onde eu estou vós não podeis vir”."
+          },
+          {
+            "number": 35,
+            "text": "Então os judeus disseram uns aos outros: “Para onde ele irá, que não o acharemos? Acaso ele irá aos dispersos entre os gregos, e ensinará os gregos?"
+          },
+          {
+            "number": 36,
+            "text": "Que palavra é esta que ele disse: ‘Vós me buscareis, mas não me achareis’; e ‘onde eu estou vós não podeis vir’?”"
+          },
+          {
+            "number": 37,
+            "text": "E no último e grande dia da festa, Jesus se pôs em pé, e falou em alta voz, dizendo: “Se alguém tem sede, venha a mim, e beba."
+          },
+          {
+            "number": 38,
+            "text": "Quem crê em mim, como diz a Escritura, rios de água viva fluirão do seu interior”."
+          },
+          {
+            "number": 39,
+            "text": "(E ele disse isto do Espírito que aqueles que nele cressem haviam de receber; pois o Espírito Santo ainda não havia sido dado, porque Jesus ainda não tinha sido glorificado)."
+          },
+          {
+            "number": 40,
+            "text": "Então muitos da multidão, ouvindo essa palavra, diziam: “Verdadeiramente este é o Profeta”."
+          },
+          {
+            "number": 41,
+            "text": "Outros diziam: “Este é o Cristo”; e outros diziam: “Acaso o Cristo vem da Galileia?"
+          },
+          {
+            "number": 42,
+            "text": "A Escritura não diz que o Cristo virá da descendência de Davi, e da aldeia de Belém, de onde era Davi?”"
+          },
+          {
+            "number": 43,
+            "text": "Por isso havia divisão de opiniões na multidão por causa dele."
+          },
+          {
+            "number": 44,
+            "text": "E alguns deles queriam prendê-lo, mas ninguém pôs a mão contra ele."
+          },
+          {
+            "number": 45,
+            "text": "Então os guardas vieram até os chefes sacerdotes e fariseus; e estes lhes disseram: “Por que vós não o trouxestes?”"
+          },
+          {
+            "number": 46,
+            "text": "Os guardas responderam: “Ninguém jamais falou assim como este homem.”"
+          },
+          {
+            "number": 47,
+            "text": "Então os fariseus lhes responderam: “Também vós fostes enganados?"
+          },
+          {
+            "number": 48,
+            "text": "Acaso algum dos chefes ou dos fariseus creu nele?"
+          },
+          {
+            "number": 49,
+            "text": "Mas esta multidão, que não sabe a Lei, é maldita”."
+          },
+          {
+            "number": 50,
+            "text": "Nicodemos, que era um deles, o que viera até Jesus de noite, disse-lhes:"
+          },
+          {
+            "number": 51,
+            "text": "“Acaso a nossa Lei condena um homem sem primeiro o ouvir, e entender o que ele faz?”"
+          },
+          {
+            "number": 52,
+            "text": "Eles responderam, e disseram-lhe: “Tu és também da Galileia? Pesquisa e vê que nenhum profeta se levantou da Galileia”."
+          },
+          {
+            "number": 53,
+            "text": "E cada um foi para sua casa."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "joao-d7-q1",
+          "type": "multiple_choice",
+          "prompt": "Por que Jesus relutava em ir inicialmente para a Judeia no início da festa?",
+          "options": [
+            "Porque os judeus procuravam matá-lo",
+            "Porque Ele não gostava de viagens longas",
+            "Porque seus discípulos o haviam abandonado",
+            "Porque a festa já havia terminado"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 7:1",
+          "explanation": "O texto afirma que Jesus não queria andar pela Judeia porque os líderes judeus procuravam tirar a sua vida."
+        },
+        {
+          "id": "joao-d7-q2",
+          "type": "multiple_choice",
+          "prompt": "Qual era a atitude dos irmãos de Jesus em relação a Ele nessa época?",
+          "options": [
+            "Eles eram seus discípulos mais dedicados",
+            "Eles já criam plenamente que Ele era o Messias",
+            "Eles ainda não criam nele",
+            "Eles queriam protegê-lo dos fariseus a todo custo"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 7:5",
+          "explanation": "O versículo 5 relata explicitamente que nem mesmo os seus irmãos criam nele."
+        },
+        {
+          "id": "joao-d7-q3",
+          "type": "true_false",
+          "prompt": "Quando Jesus subiu para a festa, Ele o fez de forma totalmente pública e chamativa desde o início.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 7:10",
+          "explanation": "Falso. O texto diz que Ele subiu à festa não publicamente, mas como em oculto."
+        },
+        {
+          "id": "joao-d7-q4",
+          "type": "multiple_choice",
+          "prompt": "O que a multidão dizia sobre Jesus enquanto havia murmuração no meio da festa?",
+          "options": [
+            "Todos concordavam que ele era um profeta poderoso",
+            "Alguns diziam que ele era bom, enquanto outros diziam que ele enganava a multidão",
+            "Todos afirmavam categoricamente que ele era o Cristo",
+            "Ninguém ousava comentar nada sobre ele por falta de interesse"
+          ],
+          "correct_index": 1,
+          "verse_reference": "João 7:12",
+          "explanation": "Havia divisão: alguns diziam que ele era bom, e outros diziam que ele enganava a multidão."
+        },
+        {
+          "id": "joao-d7-q5",
+          "type": "multiple_choice",
+          "prompt": "De acordo com o ensinamento de Jesus no Templo, quem busca a própria glória?",
+          "options": [
+            "Aquele que cumpre rigorosamente a Lei de Moisés",
+            "Aquele que é enviado diretamente por Deus",
+            "Aquele que fala de si mesmo",
+            "Aquele que guarda os mandamentos dos fariseus"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 7:18",
+          "explanation": "Jesus explicou que quem fala de si mesmo busca a sua própria glória, mas o que busca a glória de quem o enviou é verdadeiro."
+        },
+        {
+          "id": "joao-d7-q6",
+          "type": "true_false",
+          "prompt": "Os guardas enviados pelos fariseus para prender Jesus acabaram voltando sem ele, elogiando sua forma de falar.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 7:46",
+          "explanation": "Verdadeiro. Os guardas responderam aos chefes dos sacerdotes que ninguém jamais falou assim como aquele homem."
+        },
+        {
+          "id": "joao-d7-q7",
+          "type": "multiple_choice",
+          "prompt": "No último e grande dia da festa, o que Jesus prometeu àqueles que têm sede e vão até ele?",
+          "options": [
+            "Riquezas materiais e prosperidade terrena",
+            "Proteção imediata contra os romanos",
+            "Rios de água viva fluindo do seu interior",
+            "Um lugar de destaque entre os líderes religiosos"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 7:37-38",
+          "explanation": "Jesus convidou os sedentos a beberem, afirmando que quem cresse nele teria rios de água viva fluindo do seu interior."
+        },
+        {
+          "id": "joao-d7-q8",
+          "type": "true_false",
+          "prompt": "Nicodemos defendeu Jesus perante os fariseus, argumentando que a Lei não condena um homem sem antes ouvi-lo.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "João 7:50-51",
+          "explanation": "Verdadeiro. Nicodemos interveio lembrando aos demais líderes sobre a justiça básica exigida pela própria Lei."
+        },
+        {
+          "id": "joao-d7-q9",
+          "type": "multiple_choice",
+          "prompt": "Qual era o argumento principal daqueles que duvidavam que Jesus pudesse ser o Cristo com base na sua origem?",
+          "options": [
+            "Eles achavam que o Cristo viria de Nazaré",
+            "Eles argumentavam que o Cristo viria da Galileia e não de Belém",
+            "Eles diziam que o Cristo viria da descendência de Davi em Belém, e não da Galileia",
+            "Eles acreditavam que o Cristo nasceria no Egito"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 7:41-42",
+          "explanation": "Muitos questionavam a galileidade de Jesus lembrando que a Escritura dizia que o Cristo viria da descendência de Davi e de Belém."
+        },
+        {
+          "id": "joao-d7-q10",
+          "type": "multiple_choice",
+          "prompt": "Por que ninguém conseguiu prender Jesus durante a festa, apesar das tentativas?",
+          "options": [
+            "Porque os discípulos montaram guarda ao redor dele",
+            "Porque a multidão impediu fisicamente os guardas",
+            "Porque a hora dele ainda não havia chegado",
+            "Porque ele fugiu para outra cidade secreta"
+          ],
+          "correct_index": 2,
+          "verse_reference": "João 7:30",
+          "explanation": "O texto esclarece que ninguém pôs a mão contra ele porque a sua hora ainda não havia chegado."
+        }
+      ]
+    }
+  ]
+}

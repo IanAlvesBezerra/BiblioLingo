@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "BiblioLingo",
+    "slug": "bibliolingo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "bibliolingo",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#6E4730",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F2E8",
+          "dark": {
+            "backgroundColor": "#1A1512"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-audio"
+    ],
+    "extra": {
+      "contentBaseUrl": ""
+    },
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

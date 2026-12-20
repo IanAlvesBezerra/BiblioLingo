@@ -1,0 +1,1714 @@
+{
+  "id": "advento-promessa-cumprida",
+  "version": 1,
+  "category": "seasonal",
+  "order_in_main_path": null,
+  "title": "Advento: A Promessa Cumprida",
+  "subtitle": "De Gênesis a Belém: como toda a Bíblia preparou a chegada de Cristo",
+  "season_start_mmdd": "11-25",
+  "season_end_mmdd": "12-31",
+  "theme_color": "#B45309",
+  "review_status": "approved",
+  "lessons": [
+    {
+      "id": "advento-d1",
+      "day_number": 1,
+      "title": "A primeira promessa no jardim",
+      "estimated_minutes": 10,
+      "context_intro": "Logo após a entrada do pecado no mundo, Deus já anuncia a esperança: da descendência da mulher viria Aquele que feriria a cabeça da serpente.",
+      "christ_connection": "Mesmo diante da queda no Éden, Deus anuncia o primeiro vislumbre do Evangelho em Gênesis 3:15: Cristo, a descendência da mulher, venceria definitivamente o mal, mesmo sofrendo na cruz.",
+      "notifications": {
+        "daily_title": "📖 A primeira promessa do Salvador",
+        "daily_body": "Mesmo no dia mais escuro do Éden, Deus já anunciou a chegada de Cristo. Leia Gênesis 3 hoje.",
+        "reengage_title": "✝️ Onde o Natal começou de verdade?",
+        "reengage_body": "Muito antes de Belém: veja em Gênesis 3 a primeira promessa da vitória de Cristo."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "Gênesis 3:1-24",
+        "book_code": "GEN",
+        "chapter": 3,
+        "verse_start": 1,
+        "verse_end": 24,
+        "verses": [
+          {
+            "number": 1,
+            "text": "Porém a serpente era astuta, mais que todos os animais do campo que o SENHOR Deus havia feito. E ela disse à mulher: Deus vos disse: Não comais de toda árvore do jardim?"
+          },
+          {
+            "number": 2,
+            "text": "E a mulher respondeu à serpente: Do fruto das árvores do jardim podemos comer;"
+          },
+          {
+            "number": 3,
+            "text": "mas do fruto da árvore que está no meio do jardim, Deus disse: Não comereis dele, nem o tocareis, para que não morrais."
+          },
+          {
+            "number": 4,
+            "text": "Então a serpente disse à mulher: Não morrereis;"
+          },
+          {
+            "number": 5,
+            "text": "Mas Deus sabe que no dia que comerdes dele, vossos olhos serão abertos, e sereis como deuses, sabendo o bem e o mal."
+          },
+          {
+            "number": 6,
+            "text": "E a mulher viu que a árvore era boa para se comer, agradável aos olhos, e árvore desejável para se obter conhecimento. E ela tomou de seu fruto, e comeu; e deu também ao seu marido com ela, e ele comeu."
+          },
+          {
+            "number": 7,
+            "text": "E foram abertos os olhos de ambos, e conheceram que estavam nus. Então coseram folhas de figueira, e fizeram para si aventais."
+          },
+          {
+            "number": 8,
+            "text": "E ouviram a voz do SENHOR Deus, que passeava no jardim à brisa do dia; e o homem e sua mulher esconderam-se da presença do SENHOR Deus entre as árvores do jardim."
+          },
+          {
+            "number": 9,
+            "text": "E o SENHOR Deus chamou ao homem, e lhe disse: “Onde estás?"
+          },
+          {
+            "number": 10,
+            "text": "E ele respondeu: “Ouvi tua voz no jardim, e tive medo, porque estava nu; e me escondi”."
+          },
+          {
+            "number": 11,
+            "text": "E disse-lhe: “Quem te ensinou que estavas nu? Comeste da árvore de que te mandei que não comesses?”"
+          },
+          {
+            "number": 12,
+            "text": "E o homem respondeu: “A mulher que me deste por companheira me deu da árvore, e eu comi”."
+          },
+          {
+            "number": 13,
+            "text": "Então o SENHOR Deus disse à mulher: “Por que fizeste isto?” E a mulher disse: “A serpente me enganou, e comi”."
+          },
+          {
+            "number": 14,
+            "text": "E o SENHOR Deus disse à serpente: “Porque fizeste isto, maldita serás entre todos os animais selvagens e entre todos os animais do campo; sobre teu ventre andarás, e pó comerás todos os dias da tua vida."
+          },
+          {
+            "number": 15,
+            "text": "E porei inimizade entre ti e a mulher, e entre tua descendência e a descendência dela; esta te ferirá a cabeça, e tu lhe ferirás o calcanhar”."
+          },
+          {
+            "number": 16,
+            "text": "E para a mulher disse: “Multiplicarei grandemente as tuas dores e teus sofrimentos de parto; com dor darás à luz filhos; e o teu desejo será para o teu marido, e ele te dominará”."
+          },
+          {
+            "number": 17,
+            "text": "E ao homem disse: “Porque deste ouvidos à voz de tua mulher, e comeste da árvore de que te mandei dizendo, ‘Não comerás dela’, maldita será a terra por causa de ti; com dor comerás dela todos os dias da tua vida;"
+          },
+          {
+            "number": 18,
+            "text": "Espinhos e cardos te produzirá, e comerás erva do campo."
+          },
+          {
+            "number": 19,
+            "text": "No suor do teu rosto comerás o pão até que voltes à terra, porque dela foste tomado; porque pó és, e ao pó voltarás”."
+          },
+          {
+            "number": 20,
+            "text": "E chamou o homem o nome de sua mulher, Eva; porquanto ela era mãe de todos o viventes."
+          },
+          {
+            "number": 21,
+            "text": "E o SENHOR Deus fez ao homem e à sua mulher túnicas de peles, e os vestiu."
+          },
+          {
+            "number": 22,
+            "text": "E disse o SENHOR Deus: Eis que o homem é como um de Nos sabendo o bem e o mal; agora, pois, para que não estenda sua mão, e tome também da árvore da vida, e coma, e viva para sempre:"
+          },
+          {
+            "number": 23,
+            "text": "E tirou-o o SENHOR do jardim de Éden, para que lavrasse a terra de que foi tomado."
+          },
+          {
+            "number": 24,
+            "text": "Lançou, pois, fora ao homem, e pôs ao oriente do jardim de Éden querubins, e uma espada acesa que se revolvia a todos os lados, para guardar o caminho da árvore da vida."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d1-q1",
+          "type": "multiple_choice",
+          "prompt": "Como a serpente começou a tentar a mulher no jardim?",
+          "options": [
+            "Prometendo riquezas fora do Éden",
+            "Questionando o que Deus havia ordenado sobre as árvores do jardim",
+            "Dizendo que Adão já havia comido do fruto",
+            "Afirmando que o jardim seria destruído"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:1",
+          "explanation": "A serpente semeou dúvida perguntando: \"Deus vos disse: Não comais de toda árvore do jardim?\"."
+        },
+        {
+          "id": "advento-d1-q2",
+          "type": "multiple_choice",
+          "prompt": "O que a serpente prometeu que aconteceria caso comessem do fruto proibido?",
+          "options": [
+            "Que teriam domínio sobre os anjos",
+            "Que seus olhos seriam abertos e seriam como deuses, conhecendo o bem e o mal",
+            "Que nunca mais precisariam trabalhar",
+            "Que receberiam outro jardim maior"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:4-5",
+          "explanation": "A serpente negou a morte e prometeu que os olhos deles se abririam e seriam como deuses, sabendo o bem e o mal."
+        },
+        {
+          "id": "advento-d1-q3",
+          "type": "multiple_choice",
+          "prompt": "Qual foi a reação imediata do homem e da mulher ao ouvirem a voz de Deus no jardim após comerem o fruto?",
+          "options": [
+            "Correram ao encontro de Deus pedindo perdão",
+            "Esconderam-se da presença do Senhor entre as árvores do jardim",
+            "Saíram voluntariamente do jardim",
+            "Jogaram fora as folhas de figueira"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:8",
+          "explanation": "Ao ouvirem a voz do Senhor Deus passeando no jardim, eles se esconderam entre as árvores por medo e vergonha."
+        },
+        {
+          "id": "advento-d1-q4",
+          "type": "multiple_choice",
+          "prompt": "Quando Deus confrontou o homem sobre ter comido da árvore proibida, como ele respondeu?",
+          "options": [
+            "Assumiu integralmente a culpa sozinho",
+            "Culpou a mulher que Deus lhe dera por companheira",
+            "Disse que não havia comido do fruto",
+            "Culpou os animais do campo"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:12",
+          "explanation": "O homem transferiu a responsabilidade dizendo: \"A mulher que me deste por companheira me deu da árvore, e eu comi\"."
+        },
+        {
+          "id": "advento-d1-q5",
+          "type": "multiple_choice",
+          "prompt": "O que Deus prometeu em Gênesis 3:15 a respeito da descendência da mulher contra a serpente?",
+          "options": [
+            "Que fariam uma aliança de paz no futuro",
+            "Que a descendência da mulher feriria a cabeça da serpente, enquanto a serpente lhe feriria o calcanhar",
+            "Que a serpente voltaria a governar o jardim",
+            "Que não haveria nenhum conflito entre elas"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:15",
+          "explanation": "Deus declarou inimizade entre as descendências e prometeu a vitória decisiva da descendência da mulher sobre a serpente."
+        },
+        {
+          "id": "advento-d1-q6",
+          "type": "multiple_choice",
+          "prompt": "Como o Senhor Deus vestiu o homem e a mulher antes de saírem do jardim?",
+          "options": [
+            "Com novas folhas de figueira",
+            "Com túnicas de peles feitas pelo próprio Deus",
+            "Com mantos de linho",
+            "Deixou-os sem vestes"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:21",
+          "explanation": "Em ato de graça e provisão, o Senhor Deus fez túnicas de peles para o homem e sua mulher e os vestiu."
+        },
+        {
+          "id": "advento-d1-q7",
+          "type": "multiple_choice",
+          "prompt": "O que Deus colocou ao oriente do jardim do Éden após a saída do homem?",
+          "options": [
+            "Um muro de pedra",
+            "Querubins e uma espada acesa que se revolvia para guardar o caminho da árvore da vida",
+            "Um rio que ninguém podia atravessar",
+            "Apenas um aviso escrito na entrada"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:24",
+          "explanation": "Deus pôs querubins e uma espada flamejante girando para guardar o caminho da árvore da vida."
+        },
+        {
+          "id": "advento-d1-q8",
+          "type": "true_false",
+          "prompt": "Depois de comerem do fruto, o homem e a mulher perceberam que estavam nus e fizeram aventais com folhas de figueira.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Gênesis 3:7",
+          "explanation": "Verdadeiro. Os olhos de ambos se abriram, perceberam que estavam nus e coseram folhas de figueira."
+        },
+        {
+          "id": "advento-d1-q9",
+          "type": "true_false",
+          "prompt": "Ao ser questionada por Deus, a mulher disse que a serpente a enganou e por isso ela comeu.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Gênesis 3:13",
+          "explanation": "Verdadeiro. A mulher respondeu ao Senhor: \"A serpente me enganou, e comi\"."
+        },
+        {
+          "id": "advento-d1-q10",
+          "type": "true_false",
+          "prompt": "Mesmo após a desobediência, o homem e a mulher puderam continuar morando dentro do jardim do Éden.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 3:23-24",
+          "explanation": "Falso. O Senhor os tirou do jardim do Éden para que o homem lavrasse a terra de onde fora tomado."
+        }
+      ]
+    },
+    {
+      "id": "advento-d2",
+      "day_number": 2,
+      "title": "Deus proverá o Cordeiro",
+      "estimated_minutes": 10,
+      "context_intro": "No monte Moriá, a provação de Abraão revela um princípio que aponta séculos à frente para a cruz: o próprio Deus proveria o cordeiro para o sacrifício.",
+      "christ_connection": "Assim como Deus proveu um cordeiro no monte Moriá para salvar Isaque da morte, séculos depois Ele enviou Jesus, o Cordeiro perfeito, para morrer em nosso lugar e nos dar a vida eterna.",
+      "notifications": {
+        "daily_title": "📖 Onde está o cordeiro?",
+        "daily_body": "Descubra como a prova de Abraão no monte Moriá aponta séculos à frente para a cruz.",
+        "reengage_title": "✝️ O Cordeiro provido por Deus",
+        "reengage_body": "Retome sua leitura e veja como Deus preparou um substituto para salvar Isaque da morte."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "Gênesis 22:1-19",
+        "book_code": "GEN",
+        "chapter": 22,
+        "verse_start": 1,
+        "verse_end": 19,
+        "verses": [
+          {
+            "number": 1,
+            "text": "E aconteceu, depois dessas coisas, que Deus provou Abraão, e disse-lhe: Abraão. E ele respondeu: Eis-me aqui."
+          },
+          {
+            "number": 2,
+            "text": "E disse: Toma agora teu filho, teu único, Isaque, a quem amas, e vai à terra de Moriá, e oferece-o ali em holocausto sobre um dos montes que eu te direi."
+          },
+          {
+            "number": 3,
+            "text": "E Abraão se levantou manhã muito cedo, e preparou seu asno, e tomou consigo dois servos seus, e a Isaque seu filho: e cortou lenha para o holocausto, e levantou-se, e foi ao lugar que Deus lhe disse."
+          },
+          {
+            "number": 4,
+            "text": "Ao terceiro dia levantou Abraão seus olhos, e viu o lugar de longe."
+          },
+          {
+            "number": 5,
+            "text": "Então disse Abraão a seus servos: Esperai aqui com o asno, e eu e o jovem iremos até ali, e adoraremos, e voltaremos até vós."
+          },
+          {
+            "number": 6,
+            "text": "E tomou Abraão a lenha do holocausto, e a pôs sobre Isaque seu filho; e ele tomou em sua mão o fogo e a espada; e foram ambos juntos."
+          },
+          {
+            "number": 7,
+            "text": "Então Isaque falou a Abraão, seu pai, dizendo: Meu pai. e ele respondeu: Eis-me aqui, meu filho. E ele disse: Eis aqui o fogo e a lenha; mas onde está o cordeiro para o holocausto?"
+          },
+          {
+            "number": 8,
+            "text": "E respondeu Abraão: Deus se proverá de cordeiro para o holocausto, filho meu. E iam juntos."
+          },
+          {
+            "number": 9,
+            "text": "E quando chegaram ao lugar que Deus lhe havia dito, edificou ali Abraão um altar, e compôs a lenha, e amarrou a Isaque seu filho, e pôs-lhe no altar sobre a lenha."
+          },
+          {
+            "number": 10,
+            "text": "E estendeu Abraão sua mão, e tomou a espada, para degolar a seu filho."
+          },
+          {
+            "number": 11,
+            "text": "Então o anjo do SENHOR lhe gritou do céu, e disse: Abraão, Abraão. E ele respondeu: Eis-me aqui."
+          },
+          {
+            "number": 12,
+            "text": "E disse: Não estendas tua mão sobre o jovem, nem lhe faças nada; que já conheço que temes a Deus, pois que não me recusaste o teu filho, o teu único;"
+          },
+          {
+            "number": 13,
+            "text": "Então levantou Abraão seus olhos, e olhou, e eis um carneiro a suas costas preso em um arbusto por seus chifres: e foi Abraão, e tomou o carneiro, e ofereceu-lhe em holocausto em lugar de seu filho."
+          },
+          {
+            "number": 14,
+            "text": "E chamou Abraão o nome daquele lugar, O SENHOR proverá. Portanto se diz hoje: No monte do SENHOR se proverá."
+          },
+          {
+            "number": 15,
+            "text": "E chamou o anjo do SENHOR a Abraão segunda vez desde o céu,"
+          },
+          {
+            "number": 16,
+            "text": "E disse: Por mim mesmo jurei, diz o SENHOR, que porquanto fizeste isto, e não me recusaste teu filho, teu único;"
+          },
+          {
+            "number": 17,
+            "text": "certamente te abençoarei, e multiplicarei tua descendência como as estrelas do céu, e como a areia que está na beira do mar; e tua descendência possuirá as portas de seus inimigos:"
+          },
+          {
+            "number": 18,
+            "text": "Em tua descendência serão abençoadas todas as nações da terra, porquanto obedeceste à minha voz."
+          },
+          {
+            "number": 19,
+            "text": "E voltou Abraão a seus servos, e levantaram-se e se foram juntos a Berseba; e habitou Abraão em Berseba."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d2-q1",
+          "type": "multiple_choice",
+          "prompt": "O que Deus pediu a Abraão para fazer com seu filho Isaque na terra de Moriá?",
+          "options": [
+            "Enviá-lo de volta para a sua terra natal",
+            "Oferecê-lo em holocausto sobre um monte",
+            "Construir um altar e morar com ele na região",
+            "Deixá-lo sob os cuidados de dois servos"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 22:2",
+          "explanation": "Deus ordenou que Abraão levasse seu filho Isaque para a terra de Moriá e o oferecesse em holocausto."
+        },
+        {
+          "id": "advento-d2-q2",
+          "type": "multiple_choice",
+          "prompt": "Quanto tempo durou a viagem até que Abraão pudesse avistar o lugar indicado de longe?",
+          "options": [
+            "Um dia inteiro",
+            "Uma semana inteira",
+            "Três dias",
+            "Quarenta dias"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Gênesis 22:4",
+          "explanation": "O texto relata que ao terceiro dia Abraão levantou os olhos e viu o lugar de longe."
+        },
+        {
+          "id": "advento-d2-q3",
+          "type": "multiple_choice",
+          "prompt": "O que Isaque carregava consigo enquanto subiam para o local do sacrifício?",
+          "options": [
+            "A lenha para o holocausto",
+            "O animal para o sacrifício",
+            "Uma cabana para abrigo",
+            "As vestes sacerdotais"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Gênesis 22:6",
+          "explanation": "Abraão colocou a lenha do holocausto sobre seu filho Isaque, enquanto ele mesmo levava o fogo e a espada."
+        },
+        {
+          "id": "advento-d2-q4",
+          "type": "multiple_choice",
+          "prompt": "Qual foi a resposta de Abraão quando Isaque perguntou onde estava o cordeiro para o holocausto?",
+          "options": [
+            "Disse que os servos trariam o animal mais tarde.",
+            "Disse que eles próprios seriam o sacrifício.",
+            "Disse que Deus se proveria de cordeiro para o holocausto.",
+            "Disse para Isaque não se preocupar com isso."
+          ],
+          "correct_index": 2,
+          "verse_reference": "Gênesis 22:8",
+          "explanation": "Abraão respondeu com fé que Deus se proveria de cordeiro para o holocausto."
+        },
+        {
+          "id": "advento-d2-q5",
+          "type": "multiple_choice",
+          "prompt": "O que impediu que Abraão sacrificasse seu filho Isaque no altar?",
+          "options": [
+            "A lenha molhada pela chuva forte",
+            "A intervenção do anjo do Senhor",
+            "A fuga de Isaque para o deserto",
+            "A chegada inesperada dos servos"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 22:11-12",
+          "explanation": "O anjo do Senhor gritou do céu impedindo que Abraão estendesse a mão sobre o jovem."
+        },
+        {
+          "id": "advento-d2-q6",
+          "type": "multiple_choice",
+          "prompt": "O que Abraão encontrou logo após ouvir a voz do anjo e olhar para trás?",
+          "options": [
+            "Um cordeiro recém-nascido",
+            "Um carneiro preso pelos chifres num arbusto",
+            "Uma ovelha ferida no chão",
+            "Um altar já preparado por anjos"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 22:13",
+          "explanation": "Abraão olhou e viu um carneiro preso pelas costas e pelos chifres em um arbusto, oferecendo-o em lugar de seu filho."
+        },
+        {
+          "id": "advento-d2-q7",
+          "type": "multiple_choice",
+          "prompt": "Como Abraão chamou o nome daquele lugar após o acontecimento?",
+          "options": [
+            "O Senhor é a nossa paz",
+            "O monte da vitória",
+            "O Senhor proverá",
+            "A tenda do encontro"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Gênesis 22:14",
+          "explanation": "Abraão chamou o nome daquele lugar de 'O Senhor proverá', expressão que permaneceu conhecida."
+        },
+        {
+          "id": "advento-d2-q8",
+          "type": "true_false",
+          "prompt": "Abraão deixou todos os seus servos esperando junto com o asno antes de ir adorar com Isaque.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Gênesis 22:5",
+          "explanation": "Verdadeiro. Abraão pediu que os servos esperassem com o asno enquanto ele e Isaque iam até o monte adorar."
+        },
+        {
+          "id": "advento-d2-q9",
+          "type": "true_false",
+          "prompt": "Abraão amarrou seu filho Isaque e o colocou sobre o altar em cima da lenha.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Gênesis 22:9",
+          "explanation": "Verdadeiro. O texto afirma que Abraão edificou o altar, compôs a lenha, amarrou Isaque e o pôs sobre a lenha."
+        },
+        {
+          "id": "advento-d2-q10",
+          "type": "true_false",
+          "prompt": "Como recompensa pela obediência, Deus prometeu que apenas a família direta de Isaque seria abençoada.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Gênesis 22:18",
+          "explanation": "Falso. A promessa foi que na descendência de Abraão seriam abençoadas todas as nações da terra."
+        }
+      ]
+    },
+    {
+      "id": "advento-d3",
+      "day_number": 3,
+      "title": "O Rei cujo trono será eterno",
+      "estimated_minutes": 10,
+      "context_intro": "Deus faz uma aliança com Davi prometendo um descendente cujo reino jamais terá fim — uma promessa que nenhum rei humano comum poderia cumprir sozinho.",
+      "christ_connection": "A promessa de Deus a Davi de estabelecer um trono eterno encontra seu cumprimento definitivo em Jesus Cristo, o descendente de Davi cujo reino jamais terá fim e que verdadeiramente edifica a casa espiritual de Deus.",
+      "notifications": {
+        "daily_title": "👑 O trono que dura para sempre",
+        "daily_body": "Descubra a grandiosa promessa que Deus fez a Davi e que aponta diretamente para o Rei dos reis.",
+        "reengage_title": "✝️ Um reino sem fim espera por você",
+        "reengage_body": "Venha descobrir como a antiga promessa feita a Davi se cumpre em Jesus Cristo hoje."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "2 Samuel 7:1-17",
+        "book_code": "2SA",
+        "chapter": 7,
+        "verse_start": 1,
+        "verse_end": 17,
+        "verses": [
+          {
+            "number": 1,
+            "text": "E aconteceu que, estando o rei assentado em sua casa, depois que o SENHOR lhe havia dado descanso de todos os seus inimigos em redor,"
+          },
+          {
+            "number": 2,
+            "text": "O rei disse ao profeta Natã: Agora olha, eu moro em uma casa de cedro, enquanto a arca de Deus mora entre cortinas."
+          },
+          {
+            "number": 3,
+            "text": "E Natã disse ao rei: Vai, e faze tudo o que está no teu coração, porque o SENHOR é contigo."
+          },
+          {
+            "number": 4,
+            "text": "Porém aconteceu naquela mesma noite, que a palavra do SENHOR veio a Natã, dizendo:"
+          },
+          {
+            "number": 5,
+            "text": "Vai e dize ao meu servo Davi: Assim disse o SENHOR: Tu me edificarás uma casa em que eu more?"
+          },
+          {
+            "number": 6,
+            "text": "Porque não habitei em uma casa desde o dia em que tirei os filhos de Israel do Egito até hoje, mas andei em tenda e em tabernáculo."
+          },
+          {
+            "number": 7,
+            "text": "E em todo lugar em que andei com todos os filhos de Israel, por acaso falei alguma palavra com alguma das tribos de Israel, a quem mandei apascentar o meu povo Israel, dizendo: Por que não me edificastes casa de cedros?"
+          },
+          {
+            "number": 8,
+            "text": "Agora, pois, assim dirás ao meu servo Davi: Assim diz o SENHOR dos exércitos: Eu te tomei do curral, de detrás das ovelhas, para que fosses líder sobre o meu povo, sobre Israel;"
+          },
+          {
+            "number": 9,
+            "text": "E estive contigo por onde quer que foste, e diante de ti exterminei os todos teus inimigos, e te fiz um nome grande, como o nome dos grandes que há na terra."
+          },
+          {
+            "number": 10,
+            "text": "Além disso, prepararei lugar ao meu povo Israel, e o plantarei, para que habite no seu lugar, e nunca mais seja removido, e nunca mais os perversos o aflijam, como antes,"
+          },
+          {
+            "number": 11,
+            "text": "como desde o dia em que mandei juízes sobre o meu povo Israel; e eu te darei descanso de todos teus inimigos. Também o SENHOR te faz saber, que ele quer fazer de ti uma dinastia."
+          },
+          {
+            "number": 12,
+            "text": "E quando teus dias forem completos, e vieres a descansar com os teus pais, eu establecerei o teu descendente depois de ti, o qual procederá das tuas entranhas, e estabelecerei o seu reino."
+          },
+          {
+            "number": 13,
+            "text": "Ele edificará uma casa ao meu nome, e confirmarei o trono de seu reino para sempre."
+          },
+          {
+            "number": 14,
+            "text": "Eu lhe serei pai, e ele me será filho. E se ele fizer mal, eu o castigarei com vara de homens, e com açoites de filhos de homens;"
+          },
+          {
+            "number": 15,
+            "text": "porém não removerei minha misericórdia dele, como a removi de Saul, a quem tirei de diante de ti."
+          },
+          {
+            "number": 16,
+            "text": "E tua dinastia e teu reino serão firmados para sempre diante de ti; e teu trono será estabelecido para sempre."
+          },
+          {
+            "number": 17,
+            "text": "Conforme todas estas palavras, e conforme toda esta visão, assim Natã falou a Davi."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d3-q1",
+          "type": "multiple_choice",
+          "prompt": "O que o rei Davi expressou ao profeta Natã sobre a sua própria habitação em comparação com a arca de Deus?",
+          "options": [
+            "Davi morava em uma casa de cedro, enquanto a arca de Deus morava entre cortinas.",
+            "Davi morava em uma tenda simples, enquanto a arca estava em um templo de ouro.",
+            "Davi e a arca compartilhavam o mesmo tipo de habitação modesta.",
+            "Davi desejava abandonar sua casa para morar junto à arca no deserto."
+          ],
+          "correct_index": 0,
+          "verse_reference": "2 Samuel 7:2",
+          "explanation": "Davi notou o contraste entre sua confortável casa de cedro e a arca de Deus que ainda habitava em cortinas (tenda)."
+        },
+        {
+          "id": "advento-d3-q2",
+          "type": "multiple_choice",
+          "prompt": "Qual foi a resposta inicial do profeta Natã quando Davi manifestou o desejo de fazer algo para Deus?",
+          "options": [
+            "Ele disse imediatamente que Davi não podia construir nada.",
+            "Ele disse para Davi ir e fazer tudo o que estava em seu coração, pois o Senhor era com ele.",
+            "Ele pediu um tempo para consultar os líderes de Israel.",
+            "Ele reprovou severamente a intenção de Davi."
+          ],
+          "correct_index": 1,
+          "verse_reference": "2 Samuel 7:3",
+          "explanation": "Inicialmente, Natã apoiou o rei dizendo para ele fazer tudo o que estava em seu coração, pois o Senhor era com ele."
+        },
+        {
+          "id": "advento-d3-q3",
+          "type": "multiple_choice",
+          "prompt": "De acordo com a palavra do Senhor a Natã, onde Deus havia habitado desde que tirou os filhos de Israel do Egito?",
+          "options": [
+            "Em um suntuoso palácio construído por Moisés.",
+            "Em cidades fortificadas preparadas pelas tribos.",
+            "Em tenda e em tabernáculo.",
+            "Em montanhas isoladas escolhidas pelos juízes."
+          ],
+          "correct_index": 2,
+          "verse_reference": "2 Samuel 7:6",
+          "explanation": "Deus lembrou que não havia habitado em uma casa fixa desde o Egito, mas andado em tenda e em tabernáculo."
+        },
+        {
+          "id": "advento-d3-q4",
+          "type": "multiple_choice",
+          "prompt": "De onde o Senhor tirou Davi para torná-lo líder sobre o povo de Israel?",
+          "options": [
+            "Da corte real de Saul",
+            "Das fileiras do exército inimigo",
+            "Do curral, de detrás das ovelhas",
+            "Das portas da cidade de Jerusalém"
+          ],
+          "correct_index": 2,
+          "verse_reference": "2 Samuel 7:8",
+          "explanation": "O Senhor relembra a origem humilde de Davi, afirmando que o tomou do curral, de detrás das ovelhas."
+        },
+        {
+          "id": "advento-d3-q5",
+          "type": "multiple_choice",
+          "prompt": "O que Deus prometeu fazer em relação ao lugar para o povo de Israel?",
+          "options": [
+            "Preparar um lugar e plantá-los para que nunca mais sejam removidos nem afligidos pelos perversos.",
+            "Espalhá-los por todas as nações da terra para que dominem o mundo.",
+            "Fazer com que mudem de território a cada geração.",
+            "Deixá-los sem um lugar fixo para dependerem sempre de sua graça."
+          ],
+          "correct_index": 0,
+          "verse_reference": "2 Samuel 7:10",
+          "explanation": "Deus prometeu preparar e plantar o seu povo em um lugar onde nunca mais seriam removidos ou afligidos."
+        },
+        {
+          "id": "advento-d3-q6",
+          "type": "multiple_choice",
+          "prompt": "O que Deus afirmou que faria quando os dias de Davi estivessem completos?",
+          "options": [
+            "Concederia a Saul o direito de retornar ao trono.",
+            "Estabeleceria o seu descendente depois dele, procedendo de suas entranhas, e firmaria o seu reino.",
+            "Acabaria com a monarquia em Israel para sempre.",
+            "Deixaria o reino sem liderança centralizada."
+          ],
+          "correct_index": 1,
+          "verse_reference": "2 Samuel 7:12",
+          "explanation": "Deus prometeu levantar um descendente de Davi após a sua morte para estabelecer o seu reino."
+        },
+        {
+          "id": "advento-d3-q7",
+          "type": "multiple_choice",
+          "prompt": "Como a misericórdia de Deus em relação à dinastia de Davi seria diferente daquela demonstrada a Saul?",
+          "options": [
+            "A misericórdia seria tirada rapidamente se houvesse qualquer falha.",
+            "Seria baseada exclusivamente nos méritos do povo de Israel.",
+            "Não seria removida dele, ao contrário de Saul, a quem Deus tirou de diante de Davi.",
+            "Divergiria apenas na quantidade de riquezas concedidas."
+          ],
+          "correct_index": 2,
+          "verse_reference": "2 Samuel 7:15",
+          "explanation": "Deus garantiu que a sua misericórdia não seria removida da dinastia de Davi como havia sido tirada de Saul."
+        },
+        {
+          "id": "advento-d3-q8",
+          "type": "true_false",
+          "prompt": "Deus repreendeu Natã e proibiu que ele falasse com Davi após receber a visão noturna.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "2 Samuel 7:17",
+          "explanation": "Falso. Natã transmitiu fielmente a Davi todas as palavras e toda a visão conforme o Senhor lhe havia ordenado."
+        },
+        {
+          "id": "advento-d3-q9",
+          "type": "true_false",
+          "prompt": "Deus afirmou que nunca havia pedido a nenhuma das tribos de Israel que lhe edificassem uma casa de cedros.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "2 Samuel 7:7",
+          "explanation": "Verdadeiro. O texto confirma que Deus nunca exigiu ou cobrou de nenhuma tribo a construção de uma casa de cedros."
+        },
+        {
+          "id": "advento-d3-q10",
+          "type": "true_false",
+          "prompt": "A promessa divina incluía a garantia de que o trono do reino do descendente de Davi seria confirmado para sempre.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "2 Samuel 7:13",
+          "explanation": "Verdadeiro. Deus prometeu que confirmaria o trono do reino do descendente de Davi para sempre."
+        }
+      ]
+    },
+    {
+      "id": "advento-d4",
+      "day_number": 4,
+      "title": "Um menino nos nasceu",
+      "estimated_minutes": 8,
+      "context_intro": "Em tempos de escuridão política e espiritual, o profeta Isaías anuncia uma grande luz: o nascimento de um menino chamado Deus Forte e Príncipe da Paz.",
+      "christ_connection": "A profecia de Isaías sobre o menino que nos nasceu aponta diretamente para Jesus Cristo, cujos títulos divinos e governo eterno cumprem perfeitamente a promessa de luz e paz para a humanidade.",
+      "notifications": {
+        "daily_title": "📖 Uma grande luz nas trevas",
+        "daily_body": "Descubra a promessa antiga do Príncipe da Paz que transformou a história. Toque para ler.",
+        "reengage_title": "✝️ O Príncipe da Paz te espera",
+        "reengage_body": "Venha descobrir como um menino nos deu um governo de paz sem fim. Vamos retomar a leitura?"
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "Isaías 9:1-7",
+        "book_code": "ISA",
+        "chapter": 9,
+        "verse_start": 1,
+        "verse_end": 7,
+        "verses": [
+          {
+            "number": 1,
+            "text": "Mas não haverá escuridão para aquela que foi angustiada tal como nos primeiros tempos, quando ele afligiu a terra de Zebulom e a terra de Naftali; mas depois ele a honrará junto ao caminho do mar, dalém do Jordão, a Galileia das nações."
+          },
+          {
+            "number": 2,
+            "text": "O povo que andava em trevas viu uma grande luz; os que habitavam em terra de sombra de morte, uma luz brilhou sobre eles."
+          },
+          {
+            "number": 3,
+            "text": "Tu multiplicaste a este povo, aumentaste-lhe a alegria. Eles se alegraram diante de ti como a alegria da ceifa, como quando ficam contentes ao repartir despojos;"
+          },
+          {
+            "number": 4,
+            "text": "Pois tu quebraste o jugo de sua carga, e a vara de seus ombros, o bastão daquele que opressivamente o conduzia, como no dia dos midianitas."
+          },
+          {
+            "number": 5,
+            "text": "Quando toda a batalha daqueles que batalhavam era feita com ruído, e as roupas se revolviam em sangue, e eram queimadas para servir de combustível ao fogo."
+          },
+          {
+            "number": 6,
+            "text": "Porque um menino nos nasceu, um filho nos foi dado; e o governo está sobre seus ombros; e seu nome se chama Maravilhoso, Conselheiro, Deus Forte, Pai da Eternidade, Príncipe da Paz."
+          },
+          {
+            "number": 7,
+            "text": "À grandeza de seu governo e à paz não haverá fim, sobre o trono de Davi, e sobre seu reino, para o firmar e fortalecer com juízo e justiça desde agora e para sempre; o zelo do SENHOR dos exércitos fará isto."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d4-q1",
+          "type": "multiple_choice",
+          "prompt": "Quais regiões foram originalmente afligidas mas depois honradas com uma grande luz?",
+          "options": [
+            "Judá e Jerusalém",
+            "Zebulom e Naftali",
+            "Samaria e Damasco",
+            "Efraim e Manassés"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Isaías 9:1",
+          "explanation": "O texto menciona especificamente que a terra de Zebulom e a terra de Naftali, afligidas no passado, seriam honradas junto ao caminho do mar e na Galileia das nações."
+        },
+        {
+          "id": "advento-d4-q2",
+          "type": "multiple_choice",
+          "prompt": "Como o texto descreve a condição do povo antes de ver a grande luz?",
+          "options": [
+            "Vivendo em prosperidade e paz",
+            "Andando em trevas e habitando em sombra de morte",
+            "Exilados em terras distantes do oriente",
+            "Prisioneiros de guerra em Jerusalém"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Isaías 9:2",
+          "explanation": "O profeta descreve que o povo andava em trevas e habitava em terra de sombra de morte quando a luz brilhou."
+        },
+        {
+          "id": "advento-d4-q3",
+          "type": "multiple_choice",
+          "prompt": "A alegria do povo diante de Deus é comparada a qual momento?",
+          "options": [
+            "A uma festa de casamento",
+            "Ao retorno de uma longa viagem",
+            "À alegria da ceifa e ao repartir despojos",
+            "À construção do templo"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Isaías 9:3",
+          "explanation": "A alegria do povo é comparada à alegria da ceifa e ao contentamento de repartir despojos."
+        },
+        {
+          "id": "advento-d4-q4",
+          "type": "multiple_choice",
+          "prompt": "Qual opressão foi quebrada por Deus em favor do povo, segundo a comparação feita no texto?",
+          "options": [
+            "O jugo da carga e o bastão do opressor, como no dia dos midianitas",
+            "As muralhas de ferro dos babilônios",
+            "As leis severas do Egito antigo",
+            "O imposto cobrado pelos reis filisteus"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Isaías 9:4",
+          "explanation": "Deus quebrou o jugo da carga e a vara dos ombros, comparando o feito ao dia dos midianitas."
+        },
+        {
+          "id": "advento-d4-q5",
+          "type": "multiple_choice",
+          "prompt": "O que acontece com as roupas revolvidas em sangue durante a batalha?",
+          "options": [
+            "São guardadas como troféus",
+            "São lavadas com águas puras",
+            "São queimadas para servir de combustível ao fogo",
+            "São doadas aos necessitados"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Isaías 9:5",
+          "explanation": "O texto afirma que as roupas revolvidas em sangue eram queimadas para servir de combustível ao fogo."
+        },
+        {
+          "id": "advento-d4-q6",
+          "type": "multiple_choice",
+          "prompt": "Qual dos seguintes títulos é atribuído ao menino que nos nasceu?",
+          "options": [
+            "Juiz de Israel",
+            "Rei dos exércitos",
+            "Príncipe da Paz",
+            "Profeta das nações"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Isaías 9:6",
+          "explanation": "O texto lista vários nomes para o menino, incluindo Maravilhoso, Conselheiro, Deus Forte, Pai da Eternidade e Príncipe da Paz."
+        },
+        {
+          "id": "advento-d4-q7",
+          "type": "multiple_choice",
+          "prompt": "Sobre o trono de quem o governo deste menino será estabelecido com juízo e justiça?",
+          "options": [
+            "Trono de Salomão",
+            "Trono de Davi",
+            "Trono de Abraão",
+            "Trono de Melquisedeque"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Isaías 9:7",
+          "explanation": "A profecia declara que o governo e a paz não terão fim, estabelecidos sobre o trono de Davi e sobre o seu reino."
+        },
+        {
+          "id": "advento-d4-q8",
+          "type": "true_false",
+          "prompt": "O texto afirma que a paz e o governo do menino terão fim após alguns séculos.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Isaías 9:7",
+          "explanation": "Falso. O texto diz claramente que à grandeza de seu governo e à paz não haverá fim."
+        },
+        {
+          "id": "advento-d4-q9",
+          "type": "true_false",
+          "prompt": "O zelo do SENHOR dos exércitos é apontado como a força que fará cumprir esta promessa de governo e justiça.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Isaías 9:7",
+          "explanation": "Verdadeiro. O versículo final encerra afirmando que o zelo do SENHOR dos exércitos fará isto."
+        },
+        {
+          "id": "advento-d4-q10",
+          "type": "true_false",
+          "prompt": "O profeta Isaías anuncia que um filho nos foi dado e que o governo está sobre os seus ombros.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Isaías 9:6",
+          "explanation": "Verdadeiro. O texto declara diretamente que um menino nos nasceu, um filho nos foi dado, e o governo está sobre seus ombros."
+        }
+      ]
+    },
+    {
+      "id": "advento-d5",
+      "day_number": 5,
+      "title": "O governante que virá de Belém",
+      "estimated_minutes": 8,
+      "context_intro": "Séculos antes do nascimento de Jesus, o profeta Miqueias aponta exatamente para a pequena Belém como o lugar de origem daquele cujas origens são desde a eternidade.",
+      "christ_connection": "A profecia de Miqueias aponta diretamente para o nascimento de Jesus em Belém, revelando que o futuro governador de Israel possui origens desde a eternidade e traz a verdadeira paz ao seu povo.",
+      "notifications": {
+        "daily_title": "📖 Onde nasceu o Governador?",
+        "daily_body": "Descubra a profecia milenar que apontou a pequena Belém como o berço daquele cujas origens são eternas.",
+        "reengage_title": "✝️ Quem é a nossa paz?",
+        "reengage_body": "Volte ao aplicativo e descubra como o profeta Miqueias revelou o libertador prometido para o seu povo."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "Miqueias 5:1-9",
+        "book_code": "MIC",
+        "chapter": 5,
+        "verse_start": 1,
+        "verse_end": 9,
+        "verses": [
+          {
+            "number": 1,
+            "text": "Agora ajunta-te em tropas, ó filha de tropas; fazem cerco ao nosso redor; ferirão ao juiz de Israel com vara no rosto."
+          },
+          {
+            "number": 2,
+            "text": "Porém tu, Belém Efrata, ainda que sejas pequena entre as famílias de Judá, de ti me sairá o que será governador em Israel; e suas saídas são desde o princípio, desde os dias antigos."
+          },
+          {
+            "number": 3,
+            "text": "Por isso ele os entregará até o tempo em que a que estiver de parto der à luz; então o restante de seus irmãos voltarão a estar com os filhos de Israel."
+          },
+          {
+            "number": 4,
+            "text": "E eles se levantará, e governará com a força do SENHOR, com a grandeza do nome do SENHOR seu Deus; e eles habitarão seguros, porque agora ele será engrandecido até os confins da terra."
+          },
+          {
+            "number": 5,
+            "text": "E este será nossa paz; quando a Assíria vier a nossa terra, e quando pisar nossos palácios, então levantaremos contra ela sete pastores, e oito príncipes dentre os homens;"
+          },
+          {
+            "number": 6,
+            "text": "E dominarão a terra da Assíria pela espada, e a terra de Ninrode em suas entradas; assim ele nos livrará do assírios, quando vierem contra nossa terra e invadirem nossas fronteiras."
+          },
+          {
+            "number": 7,
+            "text": "E o restante de Jacó estará no meio de muitos povos, como o orvalho do SENHOR, como gotas sobre a erva, que não esperam ao homem, nem aguardam os filhos de homens."
+          },
+          {
+            "number": 8,
+            "text": "E o restante de Jacó estará entre as nações, no meio de muitos povos, como o leão entre os animais do bosque, como o leão jovem entre os rebanhos de ovelhas, o qual quando passa, atropela e despedaça, de modo que ninguém há que possa livrar."
+          },
+          {
+            "number": 9,
+            "text": "Tua mão se erguerá sobre teus adversários, e todos os teus inimigos serão exterminados."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d5-q1",
+          "type": "multiple_choice",
+          "prompt": "De acordo com o texto, qual cidade é apontada como o lugar de origem do futuro governador de Israel?",
+          "options": [
+            "Jerusalém",
+            "Belém Efrata",
+            "Nazaré",
+            "Cafarnaum"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Miqueias 5:2",
+          "explanation": "O profeta indica especificamente a pequena Belém Efrata como a cidade de onde sairá o governador de Israel."
+        },
+        {
+          "id": "advento-d5-q2",
+          "type": "multiple_choice",
+          "prompt": "O que o texto afirma sobre as origens daquele que será o governador em Israel?",
+          "options": [
+            "Elas são recentes e começaram em Judá",
+            "Elas são desde o princípio, desde os dias antigos",
+            "Elas começaram no tempo do cerco a Jerusalém",
+            "Elas surgiram na terra da Assíria"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Miqueias 5:2",
+          "explanation": "O texto declara explicitamente que suas saídas são desde o princípio, desde os dias antigos, apontando para sua natureza eterna."
+        },
+        {
+          "id": "advento-d5-q3",
+          "type": "true_false",
+          "prompt": "O texto diz que aquele que se levantará e governará o fará com a força e a grandeza do nome do SENHOR seu Deus.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Miqueias 5:4",
+          "explanation": "O versículo afirma que ele se levantará e governará com a força do SENHOR e com a grandeza do nome do SENHOR seu Deus."
+        },
+        {
+          "id": "advento-d5-q4",
+          "type": "multiple_choice",
+          "prompt": "Quando a Assíria invadir a terra e pisar os palácios, quem o texto diz que será levantado para nos livrar?",
+          "options": [
+            "Sete pastores e oito príncipes",
+            "Doze juízes de Israel",
+            "Um exército de milhares de cavaleiros",
+            "Apenas os líderes de Belém"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Miqueias 5:5",
+          "explanation": "O texto menciona que serão levantados sete pastores e oito príncipes dentre os homens para livrar o povo dos assírios."
+        },
+        {
+          "id": "advento-d5-q5",
+          "type": "true_false",
+          "prompt": "O texto descreve o governador que virá de Belém como sendo a própria paz para o povo diante da ameaça da Assíria.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Miqueias 5:5",
+          "explanation": "O texto diz claramente: 'E este será nossa paz; quando a Assíria vier a nossa terra... então nos livrará'."
+        },
+        {
+          "id": "advento-d5-q6",
+          "type": "multiple_choice",
+          "prompt": "Como o restante de Jacó no meio de muitos povos é descrito em uma das comparações do texto?",
+          "options": [
+            "Como a palha consumida pelo fogo",
+            "Como o orvalho do SENHOR e gotas sobre a erva",
+            "Como a areia do mar que não se pode contar",
+            "Como uma árvore seca no deserto"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Miqueias 5:7",
+          "explanation": "O texto compara o restante de Jacó no meio de muitos povos ao orvalho do SENHOR e a gotas sobre a erva."
+        },
+        {
+          "id": "advento-d5-q7",
+          "type": "true_false",
+          "prompt": "O texto afirma que o juiz de Israel seria ferido no rosto durante o cerco.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Miqueias 5:1",
+          "explanation": "O versículo inicial relata o cerco e diz que ferirão ao juiz de Israel com vara no rosto."
+        },
+        {
+          "id": "advento-d5-q8",
+          "type": "multiple_choice",
+          "prompt": "Além da comparação com o orvalho, com qual animal o restante de Jacó entre as nações é comparado?",
+          "options": [
+            "Com um cordeiro manso no aprisco",
+            "Com um leão entre os animais do bosque",
+            "Com uma águia voando alto nos céus",
+            "Com um boi que reluta em puxar o arado"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Miqueias 5:8",
+          "explanation": "O texto compara o restante de Jacó entre as nações ao leão entre os animais do bosque e ao leão jovem entre os rebanhos de ovelhas."
+        },
+        {
+          "id": "advento-d5-q9",
+          "type": "multiple_choice",
+          "prompt": "O que acontecerá com os adversários e inimigos de acordo com o final do trecho?",
+          "options": [
+            "Eles farão uma aliança de paz com Israel",
+            "Eles se tornarão servos pacíficos",
+            "Todos os inimigos serão exterminados e a mão se erguerá sobre os adversários",
+            "Eles fugirão para a terra de Ninrode"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Miqueias 5:9",
+          "explanation": "O texto conclui afirmando que a mão se erguerá sobre os adversários e todos os inimigos serão exterminados."
+        },
+        {
+          "id": "advento-d5-q10",
+          "type": "multiple_choice",
+          "prompt": "De acordo com o texto, o que acontecerá após a mulher que está de parto dar à luz?",
+          "options": [
+            "O restante de seus irmãos voltará a estar com os filhos de Israel",
+            "O povo será disperso por todas as nações da terra",
+            "Um novo cativeiro na Assíria começará imediatamente",
+            "As muralhas de Jerusalém serão totalmente destruídas"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Miqueias 5:3",
+          "explanation": "O texto aponta que, após a mulher dar à luz, o restante de seus irmãos voltará a estar com os filhos de Israel."
+        }
+      ]
+    },
+    {
+      "id": "advento-d6",
+      "day_number": 6,
+      "title": "O anúncio a Maria",
+      "estimated_minutes": 11,
+      "context_intro": "As promessas antigas começam a se cumprir quando o anjo Gabriel visita Maria e anuncia que seu filho receberá o trono eterno de Davi e será chamado Filho do Altíssimo.",
+      "christ_connection": "O anúncio do anjo a Maria revela que Jesus é o Filho do Altíssimo que herdará o trono eterno de Davi, cumprindo as promessas messiânicas feitas a Abraão e aos antigos profetas.",
+      "notifications": {
+        "daily_title": "📖 O anúncio que mudou a história",
+        "daily_body": "Descubra como a visita do anjo Gabriel a Maria deu início ao cumprimento das promessas divinas.",
+        "reengage_title": "✝️ A promessa cumprida em Jesus",
+        "reengage_body": "O reino de Cristo não tem fim. Venha contemplar as maravilhas do amor de Deus reveladas no Evangelho."
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "Lucas 1:26-56",
+        "book_code": "LUK",
+        "chapter": 1,
+        "verse_start": 26,
+        "verse_end": 56,
+        "verses": [
+          {
+            "number": 26,
+            "text": "E, no sexto mês, o anjo Gabriel foi enviado por Deus a uma cidade da Galileia, chamada Nazaré,"
+          },
+          {
+            "number": 27,
+            "text": "a uma virgem prometida em casamento com um homem chamado José, da descendência de Davi; e o nome da virgem era Maria."
+          },
+          {
+            "number": 28,
+            "text": "E o anjo, entrando onde ela estava, disse-lhe: “Alegra-te, agraciada; o Senhor é contigo; bendita és tu entre as mulheres."
+          },
+          {
+            "number": 29,
+            "text": "E ela, vendo- o, perturbou-se muito por suas palavras, e se perguntava que saudação seria esta."
+          },
+          {
+            "number": 30,
+            "text": "Então o anjo lhe disse: “Maria, não temas, porque encontraste graça diante de Deus."
+          },
+          {
+            "number": 31,
+            "text": "E eis que em teu ventre conceberás, e darás à luz um filho; e tu chamarás o nome dele de Jesus."
+          },
+          {
+            "number": 32,
+            "text": "Ele será grande, e será chamado Filho do Altíssimo; e o Senhor Deus lhe dará o trono de Davi, seu ancestral."
+          },
+          {
+            "number": 33,
+            "text": "E reinará eternamente na casa de Jacó, e o seu reino não terá fim”."
+          },
+          {
+            "number": 34,
+            "text": "Então Maria disse ao anjo: “Como será isso? Pois não conheço intimamente homem algum”."
+          },
+          {
+            "number": 35,
+            "text": "E o anjo, respondendo, disse-lhe: “O Espírito Santo virá sobre ti, e o poder do Altíssimo te cobrirá com a sombra dele. Por isso, o Santo que nascerá de ti será chamado Filho de Deus."
+          },
+          {
+            "number": 36,
+            "text": "E eis que Isabel, tua parenta, também está grávida de um filho na sua velhice; e este é o sexto mês para aquela que era chamada de estéril."
+          },
+          {
+            "number": 37,
+            "text": "Pois, para Deus, nenhuma palavra será impossível”."
+          },
+          {
+            "number": 38,
+            "text": "Então Maria disse: “Eis aqui a serva do Senhor; cumpra-se em mim conforme a tua palavra”. E o anjo ausentou-se dela."
+          },
+          {
+            "number": 39,
+            "text": "E naqueles dias, Maria levantou-se, e foi apressadamente à região montanhosa, a uma cidade de Judá."
+          },
+          {
+            "number": 40,
+            "text": "E ela entrou na casa de Zacarias, e saudou Isabel."
+          },
+          {
+            "number": 41,
+            "text": "E aconteceu que, quando Isabel ouviu a saudação de Maria, a criança saltou no seu ventre, e Isabel ficou cheia do Espírito Santo."
+          },
+          {
+            "number": 42,
+            "text": "E exclamou em alta voz: “Bendita és tu entre as mulheres, e bendito é o fruto do teu ventre!"
+          },
+          {
+            "number": 43,
+            "text": "E como me acontece isto, que a mãe do meu Senhor venha a mim?"
+          },
+          {
+            "number": 44,
+            "text": "Pois eis que, quando a voz de tua saudação chegou aos meus ouvidos, a criança saltou de alegria no meu ventre."
+          },
+          {
+            "number": 45,
+            "text": "E bem-aventurada é a que creu, pois as coisas que da parte do Senhor lhe foram ditas se cumprirão”."
+          },
+          {
+            "number": 46,
+            "text": "Então Maria disse: “Minha alma engrandece ao Senhor,"
+          },
+          {
+            "number": 47,
+            "text": "e meu espírito jubila em Deus, meu Salvador."
+          },
+          {
+            "number": 48,
+            "text": "Pois ele olhou a humilde condição de sua serva; pois eis que desde agora todas as gerações me chamarão bem-aventurada."
+          },
+          {
+            "number": 49,
+            "text": "Pois o Poderoso me fez grandes coisas; e santo é o seu nome."
+          },
+          {
+            "number": 50,
+            "text": "E a sua misericórdia é de geração em geração sobre os que o temem."
+          },
+          {
+            "number": 51,
+            "text": "Com o seu braço manifestou poder; dispersou os soberbos no pensamento de seus corações."
+          },
+          {
+            "number": 52,
+            "text": "Derrubou os poderosos dos tronos, e elevou os humildes."
+          },
+          {
+            "number": 53,
+            "text": "Encheu de bens os famintos, e aos ricos despediu vazios."
+          },
+          {
+            "number": 54,
+            "text": "Auxiliou o seu servo Israel, lembrando-se da sua misericórdia,"
+          },
+          {
+            "number": 55,
+            "text": "como falou aos nossos ancestrais, a Abraão, e à sua descendência, para sempre”."
+          },
+          {
+            "number": 56,
+            "text": "Maria esteve com ela por quase três meses; e depois voltou para sua casa."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d6-q1",
+          "type": "multiple_choice",
+          "prompt": "Quem foi o anjo enviado por Deus a uma cidade da Galileia chamada Nazaré?",
+          "options": [
+            "Miguel",
+            "Gabriel",
+            "Rafael",
+            "Uriel"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 1:26",
+          "explanation": "O texto bíblico afirma claramente que o anjo Gabriel foi enviado por Deus a uma virgem chamada Maria em Nazaré."
+        },
+        {
+          "id": "advento-d6-q2",
+          "type": "multiple_choice",
+          "prompt": "De acordo com o anjo, qual seria o nome do filho que Maria conceberia?",
+          "options": [
+            "João",
+            "Zacarias",
+            "Jesus",
+            "Davi"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Lucas 1:31",
+          "explanation": "O anjo orientou explicitamente que a criança deveria receber o nome de Jesus."
+        },
+        {
+          "id": "advento-d6-q3",
+          "type": "multiple_choice",
+          "prompt": "Qual profecia específica sobre o trono o anjo associou ao futuro filho de Maria?",
+          "options": [
+            "O trono de Salomão",
+            "O trono de Davi",
+            "O trono de Saul",
+            "O trono de Jacó"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 1:32",
+          "explanation": "O anjo declarou que o Senhor Deus daria a Jesus o trono de Davi, seu ancestral."
+        },
+        {
+          "id": "advento-d6-q4",
+          "type": "multiple_choice",
+          "prompt": "O que Maria perguntou ao anjo após ouvir o anúncio de que teria um filho?",
+          "options": [
+            "Quando isso irá acontecer?",
+            "Onde devo morar com José?",
+            "Como será isso? Pois não conheço intimamente homem algum",
+            "Por que eu fui a escolhida entre todas?"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Lucas 1:34",
+          "explanation": "Maria questionou a logística do milagre perguntando como isso seria possível, já que ela era virgem."
+        },
+        {
+          "id": "advento-d6-q5",
+          "type": "multiple_choice",
+          "prompt": "Quem estava grávida na velhice e serviu de sinal para Maria sobre o poder de Deus?",
+          "options": [
+            "Isabel",
+            "Sara",
+            "Ana",
+            "Raquel"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Lucas 1:36",
+          "explanation": "O anjo revelou que sua parenta Isabel também estava grávida na velhice, mesmo sendo considerada estéril."
+        },
+        {
+          "id": "advento-d6-q6",
+          "type": "multiple_choice",
+          "prompt": "O que aconteceu com a criança no ventre de Isabel quando ela ouviu a saudação de Maria?",
+          "options": [
+            "A criança adormeceu",
+            "A criança saltou de alegria",
+            "A criança chorou",
+            "Nada aconteceu"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 1:44",
+          "explanation": "Isabel relatou que a criança saltou de alegria em seu ventre logo ao ouvir a voz da saudação de Maria."
+        },
+        {
+          "id": "advento-d6-q7",
+          "type": "multiple_choice",
+          "prompt": "Por quanto tempo aproximadamente Maria ficou na casa de Isabel?",
+          "options": [
+            "Três semanas",
+            "Seis meses",
+            "Quase três meses",
+            "Um ano inteiro"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Lucas 1:56",
+          "explanation": "O relato conclui informando que Maria esteve com Isabel por quase três meses antes de voltar para casa."
+        },
+        {
+          "id": "advento-d6-q8",
+          "type": "true_false",
+          "prompt": "O anjo afirmou que o reino do filho de Maria teria um fim após alguns anos.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 1:33",
+          "explanation": "Falso. O texto afirma que ele reinará eternamente e o seu reino não terá fim."
+        },
+        {
+          "id": "advento-d6-q9",
+          "type": "true_false",
+          "prompt": "O anjo declarou que para Deus nenhuma palavra será impossível.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Lucas 1:37",
+          "explanation": "Verdadeiro. Essa foi a garantia dada pelo anjo ao citar a gravidez de Isabel."
+        },
+        {
+          "id": "advento-d6-q10",
+          "type": "true_false",
+          "prompt": "No cântico de Maria, ela se refere a Deus como o seu Salvador.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Lucas 1:47",
+          "explanation": "Verdadeiro. Maria exalta ao Senhor declarando que o seu espírito jubila em Deus, seu Salvador."
+        }
+      ]
+    },
+    {
+      "id": "advento-d7",
+      "day_number": 7,
+      "title": "Nasceu o Salvador, que é Cristo",
+      "estimated_minutes": 12,
+      "context_intro": "Chegamos ao cumprimento em Belém: anjos anunciam a pastores, e Simeão e Ana reconhecem no menino Jesus a salvação preparada por Deus para todos os povos.",
+      "christ_connection": "O nascimento de Jesus em Belém cumpre as profecias do Antigo Testamento, revelando-o como o Salvador, o Cristo e a Luz que traz a salvação de Deus para todos os povos.",
+      "notifications": {
+        "daily_title": "📖 O nascimento que mudou a história",
+        "daily_body": "Descubra como anjos e pastores celebraram a chegada do Salvador em Belém.",
+        "reengage_title": "✝️ O Messias esperado",
+        "reengage_body": "Simeão viu a salvação de Deus nos braços de um menino. Venha contemplar a Cristo hoje!"
+      },
+      "passage": {
+        "translation_id": "blivre",
+        "reference_label": "Lucas 2:1-38",
+        "book_code": "LUK",
+        "chapter": 2,
+        "verse_start": 1,
+        "verse_end": 38,
+        "verses": [
+          {
+            "number": 1,
+            "text": "E aconteceu naqueles dias que saiu um decreto da parte de César Augusto, para que todo o mundo fosse registrado."
+          },
+          {
+            "number": 2,
+            "text": "(Esse primeiro censo foi feito quando Quirino era governador da Síria.)"
+          },
+          {
+            "number": 3,
+            "text": "E todos foram se registrar, cada um à sua própria cidade."
+          },
+          {
+            "number": 4,
+            "text": "E José também subiu da Galileia, da cidade de Nazaré, à Judeia, à cidade de Davi, chamada Belém; (porque ele era da casa e família de Davi.)"
+          },
+          {
+            "number": 5,
+            "text": "a fim de se registrar com Maria, para com ele prometida em casamento, que estava grávida."
+          },
+          {
+            "number": 6,
+            "text": "E aconteceu que, estando eles ali, completaram-se os dias em que ela havia de dar à luz."
+          },
+          {
+            "number": 7,
+            "text": "E deu à luz seu filho primogênito, e o envolveu em panos, e o deitou numa manjedoura; porque não havia lugar para eles na hospedaria."
+          },
+          {
+            "number": 8,
+            "text": "E naquele mesmo distrito havia pastores que estavam no campo, e vigiavam o seu rebanho durante as vigílias da noite."
+          },
+          {
+            "number": 9,
+            "text": "E eis que um anjo do Senhor lhes apareceu, e a glória do Senhor os cercou de resplendor. E tiveram grande temor."
+          },
+          {
+            "number": 10,
+            "text": "E o anjo lhes disse: “Não temais; pois eis que vos dou notícias de grande alegria, que será para todo o povo:"
+          },
+          {
+            "number": 11,
+            "text": "que hoje, na cidade de Davi, vos nasceu o Salvador, que é Cristo, o Senhor."
+          },
+          {
+            "number": 12,
+            "text": "E isto vos será por sinal: achareis o menino envolto em panos, deitado numa manjedoura”."
+          },
+          {
+            "number": 13,
+            "text": "E, no mesmo instante, apareceu com o anjo uma multidão de exércitos celestiais, louvando a Deus, e dizendo:"
+          },
+          {
+            "number": 14,
+            "text": "“Glória nas alturas a Deus, paz na terra, e aos seres humanos, boa vontade ”."
+          },
+          {
+            "number": 15,
+            "text": "E aconteceu que, quando os anjos se ausentaram deles para o céu, os pastores disseram uns aos outros: “Vamos, pois, até Belém, e vejamos isso que aconteceu, e o Senhor nos notificou”."
+          },
+          {
+            "number": 16,
+            "text": "Então foram apressadamente, e acharam Maria, José, e o menino deitado na manjedoura."
+          },
+          {
+            "number": 17,
+            "text": "E, vendo- o, contaram o que lhes havia sido dito acerca do menino."
+          },
+          {
+            "number": 18,
+            "text": "E todos os que ouviram se maravilharam do que os pastores lhes diziam."
+          },
+          {
+            "number": 19,
+            "text": "Mas Maria guardava todas essas palavras, refletindo sobre elas em seu coração."
+          },
+          {
+            "number": 20,
+            "text": "E os pastores voltaram, glorificando e louvando a Deus por tudo o que tinham ouvido e visto, como lhes havia sido dito."
+          },
+          {
+            "number": 21,
+            "text": "E quando se completaram os oito dias para circuncidar o menino, foi chamado o seu nome Jesus, que havia sido posto pelo anjo antes de ser concebido."
+          },
+          {
+            "number": 22,
+            "text": "E quando completaram-se os dias da purificação dela, segundo a Lei de Moisés, levaram-no a Jerusalém, para o apresentarem ao Senhor,"
+          },
+          {
+            "number": 23,
+            "text": "conforme o que está escrito na Lei do Senhor: Todo macho primogênito será consagrado ao Senhor."
+          },
+          {
+            "number": 24,
+            "text": "E para darem a oferta segundo o que se diz na Lei do Senhor: “um par de rolinhas ou dois pombinhos”."
+          },
+          {
+            "number": 25,
+            "text": "E eis que havia em Jerusalém um homem de nome Simeão; e esse homem era justo e devoto, e esperava a consolação de Israel; e o Espírito Santo estava sobre ele."
+          },
+          {
+            "number": 26,
+            "text": "E lhe havia sido revelado pelo Espírito Santo que ele não veria a morte antes de ter visto o Cristo do Senhor."
+          },
+          {
+            "number": 27,
+            "text": "E, pelo Espírito, ele veio ao Templo; e quando os pais trouxeram o menino Jesus, para fazerem com ele conforme o costume da Lei,"
+          },
+          {
+            "number": 28,
+            "text": "então ele o tomou em seus braços, louvou a Deus, e disse:"
+          },
+          {
+            "number": 29,
+            "text": "“Agora, Senhor, despedes em paz o teu servo, conforme tua palavra,"
+          },
+          {
+            "number": 30,
+            "text": "pois os meus olhos viram tua salvação,"
+          },
+          {
+            "number": 31,
+            "text": "que preparaste perante a face de todos os povos;"
+          },
+          {
+            "number": 32,
+            "text": "Luz para iluminar os gentios, e para a glória do teu povo Israel”."
+          },
+          {
+            "number": 33,
+            "text": "E José e sua mãe se admiraram das coisas que se diziam sobre ele."
+          },
+          {
+            "number": 34,
+            "text": "Simeão os abençoou, e disse a Maria, sua mãe: “Eis que este é posto para queda e elevação de muitos em Israel; e para sinal que causará oposição,"
+          },
+          {
+            "number": 35,
+            "text": "para que os pensamentos de muitos corações sejam revelados; e uma espada atravessará tua própria alma."
+          },
+          {
+            "number": 36,
+            "text": "E estava ali a profetiza Ana, filha de Fanuel, da tribo de Aser. Ela já tinha idade avançada, e depois de sua virgindade, havia vivido sete anos com o marido."
+          },
+          {
+            "number": 37,
+            "text": "E era viúva de cerca de oitenta e quatro anos, e não se afastava do Templo, servindo a Deus noite e dia, com jejuns e orações."
+          },
+          {
+            "number": 38,
+            "text": "E ela, vindo na mesma hora, dava graças ao Senhor, e falava dele a todos os que esperavam a redenção em Jerusalém."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "advento-d7-q1",
+          "type": "multiple_choice",
+          "prompt": "Por que José subiu da Galileia para a cidade de Belém?",
+          "options": [
+            "Porque ele trabalhava na construção civil em Belém",
+            "Porque ele era da casa e família de Davi",
+            "Porque foi convocado para ser governador da região",
+            "Porque Maria desejava visitar seus parentes distantes"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 2:4",
+          "explanation": "O texto explica que José subiu para Belém por pertencer à casa e família do rei Davi."
+        },
+        {
+          "id": "advento-d7-q2",
+          "type": "multiple_choice",
+          "prompt": "Onde o menino Jesus foi colocado logo após o seu nascimento?",
+          "options": [
+            "Em um berço real preparado na hospedaria",
+            "Sobre mantos de linho fino no templo",
+            "Numa manjedoura, pois não havia lugar na hospedaria",
+            "Em uma tenda montada pelos pastores no campo"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Lucas 2:7",
+          "explanation": "Maria deu à luz o primogênito, envolveu-o em panos e o deitou numa manjedoura por falta de vaga na hospedaria."
+        },
+        {
+          "id": "advento-d7-q3",
+          "type": "multiple_choice",
+          "prompt": "Quem recebeu o primeiro anúncio do nascimento do Salvador durante a noite?",
+          "options": [
+            "Os sacerdotes que serviam no Templo em Jerusalém",
+            "Os escribas e fariseus reunidos em assembleia",
+            "César Augusto em seu palácio",
+            "Pastores que vigiavam o rebanho no campo"
+          ],
+          "correct_index": 3,
+          "verse_reference": "Lucas 2:8-9",
+          "explanation": "Um anjo do Senhor apareceu aos pastores que estavam no campo vigiando o rebanho para dar a grande notícia."
+        },
+        {
+          "id": "advento-d7-q4",
+          "type": "multiple_choice",
+          "prompt": "Qual foi o sinal dado aos pastores para reconhecerem o Salvador?",
+          "options": [
+            "Uma estrela brilhante pairando sobre a hospedaria",
+            "O menino envolto em panos e deitado numa manjedoura",
+            "Uma bandeira com o brasão da família de Davi",
+            "Sinais de fumaça vindos da direção do Templo"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 2:12",
+          "explanation": "O anjo indicou que eles achariam o menino envolto em panos e deitado numa manjedoura."
+        },
+        {
+          "id": "advento-d7-q5",
+          "type": "multiple_choice",
+          "prompt": "O que Maria fez ao ouvir tudo o que diziam sobre o menino?",
+          "options": [
+            "Espalhou a notícia imediatamente pela cidade de Belém",
+            "Discutiu com os pastores sobre a veracidade dos fatos",
+            "Guardou todas essas palavras, refletindo sobre elas no coração",
+            "Voltou imediatamente para a cidade de Nazaré"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Lucas 2:19",
+          "explanation": "O texto relata que Maria guardava todas essas palavras, refletindo sobre elas em seu coração."
+        },
+        {
+          "id": "advento-d7-q6",
+          "type": "multiple_choice",
+          "prompt": "O que o homem chamado Simeão esperava ver antes de morrer, segundo a revelação do Espírito Santo?",
+          "options": [
+            "A reconstrução dos muros de Jerusalém",
+            "A libertação política de Israel do império romano",
+            "O Cristo do Senhor",
+            "A purificação completa do sacerdócio"
+          ],
+          "correct_index": 2,
+          "verse_reference": "Lucas 2:26",
+          "explanation": "Havia sido revelado a Simeão pelo Espírito Santo que ele não veria a morte antes de ver o Cristo do Senhor."
+        },
+        {
+          "id": "advento-d7-q7",
+          "type": "multiple_choice",
+          "prompt": "Como a profetisa Ana passava seu tempo no Templo?",
+          "options": [
+            "Ensinando a lei aos escribas e fariseus",
+            "Servindo a Deus noite e dia com jejuns e orações",
+            "Coletando ofertas para os pobres de Jerusalém",
+            "Cuidando da limpeza dos pátios sagrados"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 2:37",
+          "explanation": "Ana não se afastava do Templo, servindo a Deus noite e dia com jejuns e orações."
+        },
+        {
+          "id": "advento-d7-q8",
+          "type": "true_false",
+          "prompt": "O censo que levou José e Maria a Belém ocorreu quando Quirino era governador da Síria.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Lucas 2:2",
+          "explanation": "O texto confirma explicitamente que esse primeiro censo foi feito quando Quirino era governador da Síria."
+        },
+        {
+          "id": "advento-d7-q9",
+          "type": "true_false",
+          "prompt": "Depois de verem o menino, os pastores guardaram segredo e não contaram nada a ninguém.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 1,
+          "verse_reference": "Lucas 2:17-20",
+          "explanation": "Falso. Os pastores contaram o que lhes fora dito acerca do menino e voltaram glorificando e louvando a Deus."
+        },
+        {
+          "id": "advento-d7-q10",
+          "type": "true_false",
+          "prompt": "Simeão declarou que o menino Jesus seria luz para iluminar os gentios e glória do povo de Israel.",
+          "options": [
+            "Verdadeiro",
+            "Falso"
+          ],
+          "correct_index": 0,
+          "verse_reference": "Lucas 2:32",
+          "explanation": "Verdadeiro. Ao tomar o menino nos braços, Simeão afirmou que ele era luz para iluminar os gentios e glória para Israel."
+        }
+      ]
+    }
+  ]
+}

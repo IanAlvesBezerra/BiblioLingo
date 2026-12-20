@@ -1,0 +1,104 @@
+{
+  "id": "advento-promessa-cumprida",
+  "version": 1,
+  "category": "seasonal",
+  "order_in_main_path": null,
+  "title": "Advento: A Promessa Cumprida",
+  "subtitle": "De Gênesis a Belém: como toda a Bíblia preparou a chegada de Cristo",
+  "season_start_mmdd": "11-25",
+  "season_end_mmdd": "12-31",
+  "theme_color": "#B45309",
+  "lessons": [
+    {
+      "id": "advento-d1",
+      "day_number": 1,
+      "title": "A primeira promessa no jardim",
+      "estimated_minutes": 10,
+      "context_intro": "Logo após a entrada do pecado no mundo, Deus já anuncia a esperança: da descendência da mulher viria Aquele que esmagaria a cabeça da serpente.",
+      "passage": {
+        "book_code": "GEN",
+        "chapter": 3,
+        "verse_start": 1,
+        "verse_end": 24
+      }
+    },
+    {
+      "id": "advento-d2",
+      "day_number": 2,
+      "title": "Deus proverá o Cordeiro",
+      "estimated_minutes": 10,
+      "context_intro": "No monte Moriá, a provação de Abraão revela um princípio que aponta séculos à frente para a cruz: o próprio Deus proveria o cordeiro para o sacrifício.",
+      "passage": {
+        "book_code": "GEN",
+        "chapter": 22,
+        "verse_start": 1,
+        "verse_end": 19
+      }
+    },
+    {
+      "id": "advento-d3",
+      "day_number": 3,
+      "title": "O Rei cujo trono será eterno",
+      "estimated_minutes": 10,
+      "context_intro": "Deus faz uma aliança com Davi prometendo um descendente cujo reino jamais terá fim — uma promessa que nenhum rei humano comum poderia cumprir sozinho.",
+      "passage": {
+        "book_code": "2SA",
+        "chapter": 7,
+        "verse_start": 1,
+        "verse_end": 17
+      }
+    },
+    {
+      "id": "advento-d4",
+      "day_number": 4,
+      "title": "Um menino nos nasceu",
+      "estimated_minutes": 8,
+      "context_intro": "Em tempos de escuridão política e espiritual, o profeta Isaías anuncia uma grande luz: o nascimento de um menino chamado Deus Forte e Príncipe da Paz.",
+      "passage": {
+        "book_code": "ISA",
+        "chapter": 9,
+        "verse_start": 1,
+        "verse_end": 7
+      }
+    },
+    {
+      "id": "advento-d5",
+      "day_number": 5,
+      "title": "O governante que virá de Belém",
+      "estimated_minutes": 8,
+      "context_intro": "Séculos antes do nascimento de Jesus, o profeta Miqueias aponta exatamente para a pequena Belém como o lugar de origem daquele cujas origens são desde a eternidade.",
+      "passage": {
+        "book_code": "MIC",
+        "chapter": 5,
+        "verse_start": 1,
+        "verse_end": 9
+      }
+    },
+    {
+      "id": "advento-d6",
+      "day_number": 6,
+      "title": "O anúncio a Maria",
+      "estimated_minutes": 11,
+      "context_intro": "As promessas antigas começam a se cumprir quando o anjo Gabriel visita Maria e anuncia que seu filho receberá o trono eterno de Davi e será chamado Filho do Altíssimo.",
+      "passage": {
+        "book_code": "LUK",
+        "chapter": 1,
+        "verse_start": 26,
+        "verse_end": 56
+      }
+    },
+    {
+      "id": "advento-d7",
+      "day_number": 7,
+      "title": "Nasceu o Salvador, que é Cristo",
+      "estimated_minutes": 12,
+      "context_intro": "Chegamos ao cumprimento em Belém: anjos anunciam a pastores, e Simeão e Ana reconhecem no menino Jesus a salvação preparada por Deus para todos os povos.",
+      "passage": {
+        "book_code": "LUK",
+        "chapter": 2,
+        "verse_start": 1,
+        "verse_end": 38
+      }
+    }
+  ]
+}

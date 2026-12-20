@@ -1,0 +1,214 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { TactileButton } from '@/src/components/TactileButton';
+import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
+import { useAppStore } from '@/src/store/useAppStore';
+import { useAppTheme } from '@/src/theme/palette';
+
+export default function OnboardingScreen() {
+  const theme = useAppTheme();
+  const palette = theme.colors;
+  const router = useRouter();
+  const updateSetting = useAppStore((s) => s.updateSetting);
+
+  const handleStart = async () => {
+    await updateSetting('onboarding_completed', true);
+    router.replace('/(tabs)');
+  };
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: palette.bg }]}>
+      <View style={styles.topActionRow}>
+        <ThemeToggleButton showLabel />
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content}>
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: palette.primarySoft,
+              borderColor: palette.gold,
+              borderWidth: 1,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.badgeText,
+              { color: palette.primary, fontFamily: theme.fonts.uiBold },
+            ]}
+          >
+            BIBLIOLINGO · HÁBITO BÍBLICO DIÁRIO
+          </Text>
+        </View>
+
+        <Text
+          style={[
+            styles.title,
+            { color: palette.text, fontFamily: theme.fonts.headingBold },
+          ]}
+        >
+          Descubra como toda a Bíblia aponta para Cristo
+        </Text>
+        <Text
+          style={[
+            styles.subtitle,
+            { color: palette.textMuted, fontFamily: theme.fonts.ui },
+          ]}
+        >
+          Leia um capítulo por dia com calma, fixe o que leu com 10 perguntas rápidas e
+          construa sua sequência diária.
+        </Text>
+
+        <View
+          style={[
+            styles.featureCard,
+            {
+              backgroundColor: palette.surface,
+              borderColor: palette.border,
+              borderRadius: 16,
+              borderWidth: 1,
+            },
+          ]}
+        >
+          <FeatureRow
+            emoji="📖"
+            title="Começando em 'Quem é Jesus?'"
+            description="Sua jornada principal inicia no Evangelho de João, acompanhando uma linha clara de raciocínio."
+          />
+          <FeatureRow
+            emoji="✅"
+            title="10 perguntas de compreensão"
+            description="Fixe o que leu com explicação imediata, consulta ao texto e revisão dos erros no final."
+          />
+          <FeatureRow
+            emoji="🔥"
+            title="Ofensiva diária com proteção"
+            description="Cada leitura diária soma +1 dia (inclusive nas trilhas sazonais opcionais). Você já começa com 1 congelamento."
+          />
+        </View>
+
+        <View style={styles.footer}>
+          <TactileButton label="Começar minha jornada" onPress={handleStart} />
+          <Text
+            style={[
+              styles.note,
+              { color: palette.textMuted, fontFamily: theme.fonts.ui },
+            ]}
+          >
+            Sem cadastro obrigatório · Seu progresso fica salvo no aparelho
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function FeatureRow({
+  emoji,
+  title,
+  description,
+}: {
+  emoji: string;
+  title: string;
+  description: string;
+}) {
+  const theme = useAppTheme();
+  const palette = theme.colors;
+  return (
+    <View style={styles.featureRow}>
+      <Text style={styles.featureEmoji}>{emoji}</Text>
+      <View style={styles.featureText}>
+        <Text
+          style={[
+            styles.featureTitle,
+            { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+          ]}
+        >
+          {title}
+        </Text>
+        <Text
+          style={[
+            styles.featureDesc,
+            { color: palette.textMuted, fontFamily: theme.fonts.ui },
+          ]}
+        >
+          {description}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  topActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 20,
+    paddingTop: 8,
+  },
+  content: {
+    flexGrow: 1,
+    padding: 24,
+    paddingTop: 12,
+    justifyContent: 'center',
+    gap: 20,
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: '800',
+    lineHeight: 38,
+  },
+  subtitle: {
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  featureCard: {
+    padding: 18,
+    gap: 18,
+  },
+  featureRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+  },
+  featureEmoji: {
+    fontSize: 24,
+    marginTop: 2,
+  },
+  featureText: {
+    flex: 1,
+    gap: 4,
+  },
+  featureTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  featureDesc: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  footer: {
+    gap: 12,
+    marginTop: 8,
+  },
+  note: {
+    fontSize: 13,
+    textAlign: 'center',
+  },
+});

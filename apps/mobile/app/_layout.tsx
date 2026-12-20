@@ -1,0 +1,148 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
+import {
+  Literata_400Regular,
+  Literata_400Regular_Italic,
+  Literata_600SemiBold,
+} from '@expo-google-fonts/literata';
+import {
+  Lora_500Medium,
+  Lora_600SemiBold,
+  Lora_700Bold,
+} from '@expo-google-fonts/lora';
+import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { ActivityIndicator, AppState, Platform, View } from 'react-native';
+import 'react-native-reanimated';
+
+import { preloadSoundEffects } from '@/src/services/soundEffects';
+import { useAppStore } from '@/src/store/useAppStore';
+import { useAppTheme } from '@/src/theme/palette';
+
+export { ErrorBoundary } from 'expo-router';
+
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    Lora_500Medium,
+    Lora_600SemiBold,
+    Lora_700Bold,
+    Literata_400Regular,
+    Literata_400Regular_Italic,
+    Literata_600SemiBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  const bootstrap = useAppStore((s) => s.bootstrap);
+  const initialized = useAppStore((s) => s.initialized);
+
+  useEffect(() => {
+    bootstrap();
+    preloadSoundEffects();
+  }, [bootstrap]);
+
+  // Oculta a barra de navegação do Android (reaparece apenas com deslize da borda)
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    NavigationBar.setHidden(true);
+
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        NavigationBar.setHidden(true);
+      }
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (fontError) throw fontError;
+  }, [fontError]);
+
+  useEffect(() => {
+    if (fontsLoaded && initialized) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, initialized]);
+
+  if (!fontsLoaded || !initialized) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="large" color="#6E4730" />
+      </View>
+    );
+  }
+
+  return <RootLayoutNav />;
+}
+
+function RootLayoutNav() {
+  const theme = useAppTheme();
+  const router = useRouter();
+  const segments = useSegments();
+  const onboardingCompleted = useAppStore((s) => s.settings.onboarding_completed);
+
+  useEffect(() => {
+    const inOnboarding = segments[0] === 'onboarding';
+    if (!onboardingCompleted && !inOnboarding) {
+      router.replace('/onboarding');
+    } else if (onboardingCompleted && inOnboarding) {
+      router.replace('/(tabs)');
+    }
+  }, [onboardingCompleted, segments, router]);
+
+  const navTheme = theme.isDark
+    ? {
+        ...DarkTheme,
+        colors: {
+          ...DarkTheme.colors,
+          background: theme.colors.bg,
+          card: theme.colors.surface,
+          text: theme.colors.text,
+          border: theme.colors.border,
+          primary: theme.colors.primary,
+        },
+      }
+    : {
+        ...DefaultTheme,
+        colors: {
+          ...DefaultTheme.colors,
+          background: theme.colors.bg,
+          card: theme.colors.surface,
+          text: theme.colors.text,
+          border: theme.colors.border,
+          primary: theme.colors.primary,
+        },
+      };
+
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+      {Platform.OS === 'android' && (
+        <NavigationBar hidden style={theme.isDark ? 'light' : 'dark'} />
+      )}
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="lesson/[trailId]/[lessonId]/read" />
+        <Stack.Screen name="lesson/[trailId]/[lessonId]/quiz" />
+        <Stack.Screen name="lesson/[trailId]/[lessonId]/complete" />
+      </Stack>
+    </ThemeProvider>
+  );
+}

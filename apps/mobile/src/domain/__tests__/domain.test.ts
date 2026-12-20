@@ -1,0 +1,532 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  cleanVerseDisplayText,
+  diffLocalDates,
+  isSeasonActive,
+} from '../dateUtils';
+import {
+  INITIAL_STREAK_FREEZES,
+  MAX_STREAK_FREEZES,
+  reconcileStreakOnOpen,
+  recordLessonCompletionForStreak,
+} from '../streakEngine';
+import { calculateLessonXp, getLevelProgress } from '../xpEngine';
+import {
+  advanceQuizSession,
+  createQuizSession,
+  getCurrentQuestionId,
+  getFirstTryCorrectCount,
+  submitQuizAnswer,
+} from '../quizEngine';
+import {
+  buildNotificationSchedule,
+  getRiskAlertTime,
+  shiftTimeMinutes,
+} from '../notificationEngine';
+import {
+  compareSemver,
+  computeTrailsToDownload,
+  isCompatibleWithApp,
+  isValidTrailBundle,
+  mergeTrailCatalogs,
+} from '../contentSyncEngine';
+import type { Question, TrailBundle, UserProfile } from '../types';
+
+function makeProfile(overrides: Partial<UserProfile> = {}): UserProfile {
+  return {
+    id: 'profile-1',
+    remote_user_id: null,
+    current_streak: 0,
+    longest_streak: 0,
+    streak_freezes: INITIAL_STREAK_FREEZES,
+    days_toward_next_freeze: 0,
+    total_xp: 0,
+    last_completed_local_date: null,
+    streak_anchor_local_date: null,
+    last_completed_at_utc: null,
+    updated_at: '2026-12-01T10:00:00.000Z',
+    synced_at: null,
+    ...overrides,
+  };
+}
+
+test('streakEngine: primeira lição inicia ofensiva em 1 e 2ª lição no mesmo dia não duplica', () => {
+  const initial = makeProfile();
+
+  const first = recordLessonCompletionForStreak(
+    initial,
+    '2026-12-01',
+    '2026-12-01T12:00:00.000Z',
+    'main_path'
+  );
+  assert.equal(first.streakIncremented, true);
+  assert.equal(first.profile.current_streak, 1);
+  assert.equal(first.profile.longest_streak, 1);
+  assert.equal(first.profile.days_toward_next_freeze, 1);
+
+  // Conclui uma trilha sazonal no mesmo dia: não soma +1 novamente
+  const sameDay = recordLessonCompletionForStreak(
+    first.profile,
+    '2026-12-01',
+    '2026-12-01T18:00:00.000Z',
+    'seasonal'
+  );
+  assert.equal(sameDay.streakIncremented, false);
+  assert.equal(sameDay.profile.current_streak, 1);
+});
+
+test('streakEngine: trilha sazonal no dia seguinte conta normalmente (+1 dia)', () => {
+  const day1 = recordLessonCompletionForStreak(
+    makeProfile(),
+    '2026-12-01',
+    '2026-12-01T12:00:00.000Z',
+    'main_path'
+  );
+  const day2 = recordLessonCompletionForStreak(
+    day1.profile,
+    '2026-12-02',
+    '2026-12-02T12:00:00.000Z',
+    'seasonal'
+  );
+
+  assert.equal(day2.streakIncremented, true);
+  assert.equal(day2.profile.current_streak, 2);
+  assert.equal(day2.profile.longest_streak, 2);
+  assert.equal(day2.events[0]?.source_trail_category, 'seasonal');
+});
+
+test('streakEngine: pular 1 dia consome freeze automaticamente e reabrir no mesmo dia não quebra a ofensiva', () => {
+  const day1 = recordLessonCompletionForStreak(
+    makeProfile({ streak_freezes: 1 }),
+    '2026-12-10',
+    '2026-12-10T12:00:00.000Z',
+    'main_path'
+  );
+
+  // Pulou 2026-12-11, abriu app na manhã de 2026-12-12
+  const morningOpen = reconcileStreakOnOpen(
+    day1.profile,
+    '2026-12-12',
+    '2026-12-12T09:00:00.000Z'
+  );
+  assert.equal(morningOpen.status, 'freeze_used');
+  assert.equal(morningOpen.freezesConsumed, 1);
+  assert.equal(morningOpen.profile.current_streak, 1);
+  assert.equal(morningOpen.profile.streak_freezes, 0);
+  assert.equal(morningOpen.profile.streak_anchor_local_date, '2026-12-11');
+
+  // Reabriu à tarde no mesmo dia 2026-12-12 antes de concluir -> NÃO deve resetar!
+  const afternoonOpen = reconcileStreakOnOpen(
+    morningOpen.profile,
+    '2026-12-12',
+    '2026-12-12T15:00:00.000Z'
+  );
+  assert.equal(afternoonOpen.status, 'unchanged');
+  assert.equal(afternoonOpen.profile.current_streak, 1);
+
+  // Concluiu a leitura em 2026-12-12 -> ofensiva sobe para 2
+  const completedDec12 = recordLessonCompletionForStreak(
+    afternoonOpen.profile,
+    '2026-12-12',
+    '2026-12-12T20:00:00.000Z',
+    'main_path'
+  );
+  assert.equal(completedDec12.streakIncremented, true);
+  assert.equal(completedDec12.profile.current_streak, 2);
+});
+
+test('streakEngine: falhar mais dias que congelamentos disponíveis reinicia ofensiva preservando recorde', () => {
+  const profile = makeProfile({
+    current_streak: 5,
+    longest_streak: 5,
+    streak_freezes: 1,
+    last_completed_local_date: '2026-12-01',
+    streak_anchor_local_date: '2026-12-01',
+    last_completed_at_utc: '2026-12-01T12:00:00.000Z',
+  });
+
+  // Pulou 02 e 03 (2 dias) tendo apenas 1 freeze -> reset
+  const opened = reconcileStreakOnOpen(
+    profile,
+    '2026-12-04',
+    '2026-12-04T10:00:00.000Z'
+  );
+  assert.equal(opened.status, 'streak_reset');
+  assert.equal(opened.profile.current_streak, 0);
+  assert.equal(opened.profile.longest_streak, 5);
+  assert.equal(opened.profile.streak_freezes, 1); // não desperdiça freeze se não cobre tudo
+});
+
+test('streakEngine: 7 dias consecutivos reais concedem +1 freeze até o máximo de 2', () => {
+  let profile = makeProfile({ streak_freezes: 1 });
+  let earnedOnDay7 = false;
+
+  for (let d = 1; d <= 7; d++) {
+    const dateStr = `2026-12-0${d}`;
+    const res = recordLessonCompletionForStreak(
+      profile,
+      dateStr,
+      `${dateStr}T12:00:00.000Z`,
+      'main_path'
+    );
+    profile = res.profile;
+    if (d === 7) earnedOnDay7 = res.earnedNewFreeze;
+  }
+
+  assert.equal(earnedOnDay7, true);
+  assert.equal(profile.current_streak, 7);
+  assert.equal(profile.streak_freezes, MAX_STREAK_FREEZES);
+  assert.equal(profile.days_toward_next_freeze, 0);
+});
+
+test('streakEngine: bloqueia retrocesso manual do relógio sem corromper ofensiva', () => {
+  const day5 = makeProfile({
+    current_streak: 4,
+    longest_streak: 4,
+    last_completed_local_date: '2026-12-05',
+    streak_anchor_local_date: '2026-12-05',
+    last_completed_at_utc: '2026-12-05T15:00:00.000Z',
+  });
+
+  const rollback = recordLessonCompletionForStreak(
+    day5,
+    '2026-12-04',
+    '2026-12-04T15:00:00.000Z',
+    'main_path'
+  );
+  assert.equal(rollback.clockRollbackBlocked, true);
+  assert.equal(rollback.streakIncremented, false);
+  assert.equal(rollback.profile.current_streak, 4);
+});
+
+test('xpEngine: calcula XP de lição nova, precisão, revisão e progressão de níveis', () => {
+  const perfectFirst = calculateLessonXp({
+    isFirstCompletion: true,
+    isFirstLessonToday: true,
+    firstTryCorrectCount: 10,
+    totalQuestions: 10,
+    alreadyReviewedToday: false,
+  });
+  assert.equal(perfectFirst.totalXp, 50); // 30 base + 10 diário + 10 precisão
+
+  const secondSameDay = calculateLessonXp({
+    isFirstCompletion: true,
+    isFirstLessonToday: false,
+    firstTryCorrectCount: 8,
+    totalQuestions: 10,
+    alreadyReviewedToday: false,
+  });
+  assert.equal(secondSameDay.totalXp, 35); // 30 base + 5 precisão
+
+  const reviewFirst = calculateLessonXp({
+    isFirstCompletion: false,
+    isFirstLessonToday: false,
+    firstTryCorrectCount: 10,
+    totalQuestions: 10,
+    alreadyReviewedToday: false,
+  });
+  assert.equal(reviewFirst.totalXp, 5);
+
+  const reviewAgain = calculateLessonXp({
+    isFirstCompletion: false,
+    isFirstLessonToday: false,
+    firstTryCorrectCount: 10,
+    totalQuestions: 10,
+    alreadyReviewedToday: true,
+  });
+  assert.equal(reviewAgain.totalXp, 0);
+
+  // Níveis: L1->L2 = 60, L2->L3 = 120 (total 180)
+  const lvl1 = getLevelProgress(50);
+  assert.equal(lvl1.level, 1);
+  assert.equal(lvl1.xpForNextLevel, 60);
+
+  const lvl2 = getLevelProgress(60);
+  assert.equal(lvl2.level, 2);
+  assert.equal(lvl2.currentLevelXp, 0);
+  assert.equal(lvl2.xpForNextLevel, 120);
+
+  const lvl3 = getLevelProgress(185);
+  assert.equal(lvl3.level, 3);
+  assert.equal(lvl3.currentLevelXp, 5);
+});
+
+test('quizEngine: 10 perguntas sem vidas, repete apenas os erros na rodada 2 e calcula acertos de 1ª', () => {
+  const questions: Question[] = Array.from({ length: 10 }, (_, idx) => ({
+    id: `q${idx + 1}`,
+    type: idx < 7 ? 'multiple_choice' : 'true_false',
+    prompt: `Pergunta ${idx + 1}?`,
+    options:
+      idx < 7 ? ['A', 'B', 'C', 'D'] : (['Verdadeiro', 'Falso'] as ['Verdadeiro', 'Falso']),
+    correct_index: 0,
+    verse_reference: `João 1:${idx + 1}`,
+    explanation: 'Explicação baseada no texto.',
+  }));
+
+  const byId = Object.fromEntries(questions.map((q) => [q.id, q]));
+  let session = createQuizSession(questions);
+
+  // Rodada 1: erra q2 e q9, acerta as outras 8
+  for (let i = 0; i < 10; i++) {
+    const qId = getCurrentQuestionId(session);
+    assert.ok(qId);
+    const chooseWrong = qId === 'q2' || qId === 'q9';
+    const res = submitQuizAnswer(session, chooseWrong ? 1 : 0, byId);
+    assert.equal(res.isCorrect, !chooseWrong);
+    assert.equal(res.willRepeatLater, chooseWrong);
+    session = advanceQuizSession(res.nextState);
+  }
+
+  // Deve entrar na rodada 2 apenas com q2 e q9
+  assert.equal(session.isFinished, false);
+  assert.equal(session.roundNumber, 2);
+  assert.deepEqual(session.activeQueue, ['q2', 'q9']);
+  assert.equal(session.resolvedIds.length, 8);
+
+  // Acerta q2 e q9 na revisão
+  for (let i = 0; i < 2; i++) {
+    const res = submitQuizAnswer(session, 0, byId);
+    assert.equal(res.isCorrect, true);
+    session = advanceQuizSession(res.nextState);
+  }
+
+  assert.equal(session.isFinished, true);
+  assert.equal(session.resolvedIds.length, 10);
+  assert.equal(getFirstTryCorrectCount(session), 8);
+});
+
+test('dateUtils: temporadas com virada de ano e limpeza de colchetes BLIVRE', () => {
+  assert.equal(diffLocalDates('2026-12-17', '2026-12-15'), 2);
+  assert.equal(isSeasonActive('11-25', '12-31', '2026-12-17'), true);
+  assert.equal(isSeasonActive('11-25', '01-06', '2027-01-02'), true);
+  assert.equal(isSeasonActive('03-15', '04-30', '2026-12-17'), false);
+  assert.equal(
+    cleanVerseDisplayText('Ele não era a Luz; mas [veio ] para dar testemunho [da Luz ] .'),
+    'Ele não era a Luz; mas veio para dar testemunho da Luz.'
+  );
+});
+
+test('notificationEngine: suprime imediatamente notificações de hoje se já leu e agenda até Dia +7', () => {
+  const now = new Date(2026, 11, 17, 10, 0, 0); // 17/12/2026 10:00
+  const schedule = buildNotificationSchedule({
+    now,
+    completedToday: true,
+    currentStreak: 4,
+    streakFreezes: 1,
+    reminderEnabled: true,
+    reminderTime: '20:30',
+    riskAlertEnabled: true,
+    nextLesson: { title: 'O primeiro sinal', referenceLabel: 'João 2:1-25' },
+  });
+
+  // Nenhuma notificação para hoje (dayOffset 0)
+  assert.equal(schedule.some((n) => n.dayOffset === 0), false);
+  // Amanhã: convite (20:30) + resgate (22:00 porque lembrete >= 20:00)
+  const day1 = schedule.filter((n) => n.dayOffset === 1);
+  assert.equal(day1.length, 2);
+  assert.equal(day1[0].fireAt.getHours(), 20);
+  assert.equal(day1[0].fireAt.getMinutes(), 30);
+  assert.equal(day1[1].kind, 'streak_rescue');
+  assert.equal(day1[1].fireAt.getHours(), 22);
+  assert.equal(day1[1].fireAt.getMinutes(), 0);
+  // Reengajamento gentil em +2, +4 e +7 (nada após +7!)
+  assert.deepEqual(
+    schedule.filter((n) => n.dayOffset >= 2).map((n) => n.dayOffset),
+    [2, 4, 7]
+  );
+  assert.ok(schedule[0].title.includes('João 2:1-25'));
+});
+
+test('notificationEngine: agenda convite e resgate de hoje se ainda não leu e tem ofensiva ativa', () => {
+  const now = new Date(2026, 11, 17, 7, 0, 0); // 07:00
+  const schedule = buildNotificationSchedule({
+    now,
+    completedToday: false,
+    currentStreak: 3,
+    streakFreezes: 0,
+    reminderEnabled: true,
+    reminderTime: '07:30',
+    riskAlertEnabled: true,
+    nextLesson: { title: 'Nascer de novo', referenceLabel: 'João 3:1-36' },
+  });
+
+  const today = schedule.filter((n) => n.dayOffset === 0);
+  assert.equal(today.length, 2);
+  assert.equal(today[0].kind, 'daily_invite');
+  assert.equal(today[1].kind, 'streak_rescue');
+  assert.equal(today[1].fireAt.getHours(), 21);
+  assert.equal(today[1].fireAt.getMinutes(), 30);
+  assert.ok(today[1].title.includes('meia-noite'));
+});
+
+test('notificationEngine: desabilitado retorna lista vazia e horários de resgate/shift funcionam', () => {
+  const empty = buildNotificationSchedule({
+    now: new Date(2026, 11, 17, 9, 0, 0),
+    completedToday: false,
+    currentStreak: 5,
+    streakFreezes: 1,
+    reminderEnabled: false,
+    reminderTime: '07:30',
+    riskAlertEnabled: true,
+    nextLesson: null,
+  });
+  assert.equal(empty.length, 0);
+  assert.deepEqual(getRiskAlertTime(7, 30), { hour: 21, minute: 30 });
+  assert.deepEqual(getRiskAlertTime(20, 30), { hour: 22, minute: 0 });
+  assert.equal(getRiskAlertTime(21, 30), null);
+  assert.equal(shiftTimeMinutes('20:30', 30), '21:00');
+  assert.equal(shiftTimeMinutes('00:00', -30), '23:30');
+});
+
+test('notificationEngine: usa mensagens pré-geradas sob medida da lição quando presentes', () => {
+  const schedule = buildNotificationSchedule({
+    now: new Date(2026, 11, 17, 10, 0, 0),
+    completedToday: false,
+    currentStreak: 2,
+    streakFreezes: 1,
+    reminderEnabled: true,
+    reminderTime: '20:30',
+    riskAlertEnabled: true,
+    nextLesson: {
+      title: 'O primeiro sinal e o verdadeiro Templo',
+      referenceLabel: 'João 2:1-25',
+      notifications: {
+        daily_title: '📖 Água transformada em Caná',
+        daily_body: 'Descubra o primeiro sinal de Jesus em João 2.',
+        reengage_title: '✝️ O que é o verdadeiro Templo?',
+        reengage_body: 'Volte para João 2 em 10 minutinhos.',
+      },
+    },
+  });
+
+  const todayInvite = schedule.find((n) => n.id === 'daily-0');
+  const day4 = schedule.find((n) => n.id === 'reengage-4');
+  assert.equal(todayInvite?.title, '📖 Água transformada em Caná');
+  assert.equal(todayInvite?.body, 'Descubra o primeiro sinal de Jesus em João 2.');
+  assert.equal(day4?.title, '✝️ O que é o verdadeiro Templo?');
+  assert.equal(day4?.body, 'Volte para João 2 em 10 minutinhos.');
+});
+
+test('contentSyncEngine: compara semver e filtra trilhas por versão e min_app_version', () => {
+  assert.ok(compareSemver('1.2.0', '1.0.0') > 0);
+  assert.equal(compareSemver('1.0.0', '1.0.0'), 0);
+  assert.ok(compareSemver('1.0.0', '2.0.0') < 0);
+
+  assert.equal(isCompatibleWithApp('1.0.0', '1.0.0'), true);
+  assert.equal(isCompatibleWithApp('1.1.0', '1.0.0'), false);
+
+  const toDownload = computeTrailsToDownload(
+    [
+      {
+        id: 'quem-e-jesus-joao',
+        version: 1,
+        min_app_version: '1.0.0',
+        file: 'quem-e-jesus-joao.json',
+        category: 'main_path',
+        order_in_main_path: 1,
+        title: 'Quem é Jesus?',
+        subtitle: 'João 1-7',
+        season_start_mmdd: null,
+        season_end_mmdd: null,
+        theme_color: '#6E4730',
+        lesson_count: 7,
+      },
+      {
+        id: 'quem-e-jesus-joao-p2',
+        version: 1,
+        min_app_version: '1.0.0',
+        file: 'quem-e-jesus-joao-p2.json',
+        category: 'main_path',
+        order_in_main_path: 2,
+        title: 'Quem é Jesus? (Parte 2)',
+        subtitle: 'João 8-14',
+        season_start_mmdd: null,
+        season_end_mmdd: null,
+        theme_color: '#6E4730',
+        lesson_count: 7,
+      },
+      {
+        id: 'trilha-futura-v2',
+        version: 1,
+        min_app_version: '2.0.0',
+        file: 'trilha-futura-v2.json',
+        category: 'seasonal',
+        order_in_main_path: null,
+        title: 'Só no app v2',
+        subtitle: 'Requer recursos v2',
+        season_start_mmdd: null,
+        season_end_mmdd: null,
+        theme_color: '#6E4730',
+        lesson_count: 5,
+      },
+    ],
+    { 'quem-e-jesus-joao': 1 },
+    '1.0.0'
+  );
+
+  // Ignora quem-e-jesus-joao (já v1) e trilha-futura-v2 (min_app_version 2.0.0)
+  assert.deepEqual(
+    toDownload.map((t) => t.id),
+    ['quem-e-jesus-joao-p2']
+  );
+});
+
+test('contentSyncEngine: mergeTrailCatalogs prioriza versão maior e rejeita bundle draft/inválido', () => {
+  const makeTrail = (id: string, version: number, order: number): TrailBundle => ({
+    id,
+    version,
+    category: 'main_path',
+    order_in_main_path: order,
+    title: `Trilha ${id} v${version}`,
+    subtitle: 'Subtítulo',
+    season_start_mmdd: null,
+    season_end_mmdd: null,
+    theme_color: '#6E4730',
+    review_status: 'approved',
+    lessons: [
+      {
+        id: `${id}-d1`,
+        day_number: 1,
+        title: 'Dia 1',
+        estimated_minutes: 10,
+        context_intro: 'Introdução',
+        christ_connection: 'Conexão com Cristo',
+        passage: {
+          translation_id: 'blivre',
+          reference_label: 'João 1:1-1',
+          book_code: 'JHN',
+          chapter: 1,
+          verse_start: 1,
+          verse_end: 1,
+          verses: [{ number: 1, text: 'No princípio era a Palavra.' }],
+        },
+        questions: [
+          {
+            id: `${id}-d1-q1`,
+            type: 'true_false',
+            prompt: 'Teste?',
+            options: ['Verdadeiro', 'Falso'],
+            correct_index: 0,
+            verse_reference: 'João 1:1',
+            explanation: 'Explicação',
+          },
+        ],
+      },
+    ],
+  });
+
+  const bundled = [makeTrail('t1', 1, 1)];
+  const cached = [makeTrail('t1', 2, 1), makeTrail('t2', 1, 2)];
+
+  const merged = mergeTrailCatalogs(bundled, cached);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].id, 't1');
+  assert.equal(merged[0].version, 2);
+  assert.equal(merged[1].id, 't2');
+
+  assert.equal(isValidTrailBundle(merged[0]), true);
+  assert.equal(isValidTrailBundle({ ...merged[0], review_status: 'draft' }), false);
+  assert.equal(isValidTrailBundle({ id: 'quebrado' }), false);
+});

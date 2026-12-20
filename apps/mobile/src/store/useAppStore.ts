@@ -1,0 +1,310 @@
+import { create } from 'zustand';
+import {
+  DEFAULT_SETTINGS,
+  loadAppSnapshot,
+  persistProfileAndEvents,
+  resetLocalData,
+  saveSetting,
+} from '@/src/db/repository';
+import { generateUuid } from '@/src/db/uuid';
+import { toLocalDateString } from '@/src/domain/dateUtils';
+import {
+  reconcileStreakOnOpen,
+  recordLessonCompletionForStreak,
+} from '@/src/domain/streakEngine';
+import { calculateLessonXp, type LessonXpBreakdown } from '@/src/domain/xpEngine';
+import type {
+  AppSettings,
+  LessonCompletion,
+  StreakEvent,
+  TrailBundle,
+  TrailCategory,
+  UserProfile,
+} from '@/src/domain/types';
+import { getAllTrails } from '@/src/services/contentService';
+import {
+  loadLocalTrailCatalog,
+  syncRemoteTrailCatalog,
+  type ContentSyncResult,
+} from '@/src/services/contentSyncService';
+import {
+  configureNotificationHandler,
+  syncLocalNotifications,
+} from '@/src/services/notifications';
+
+export interface StreakNotice {
+  type: 'freeze_used' | 'streak_reset';
+  title: string;
+  message: string;
+}
+
+export interface LastCompletionSummary {
+  trailId: string;
+  lessonId: string;
+  firstTryCorrectCount: number;
+  totalQuestions: number;
+  xpBreakdown: LessonXpBreakdown;
+  streakIncremented: boolean;
+  newStreak: number;
+  earnedNewFreeze: boolean;
+  isFirstCompletion: boolean;
+}
+
+interface AppStoreState {
+  initialized: boolean;
+  loading: boolean;
+  profile: UserProfile | null;
+  completions: LessonCompletion[];
+  streakEvents: StreakEvent[];
+  settings: AppSettings;
+  trails: TrailBundle[];
+  contentSyncing: boolean;
+  lastContentSyncResult: ContentSyncResult | null;
+  contentUpdateBanner: string | null;
+  streakNotice: StreakNotice | null;
+  lastCompletionSummary: LastCompletionSummary | null;
+
+  bootstrap: () => Promise<void>;
+  checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
+  dismissContentUpdateBanner: () => void;
+  completeLesson: (params: {
+    trailId: string;
+    trailCategory: TrailCategory;
+    lessonId: string;
+    firstTryCorrectCount: number;
+    totalQuestions: number;
+  }) => Promise<LastCompletionSummary>;
+  updateSetting: <K extends keyof AppSettings>(
+    key: K,
+    value: AppSettings[K]
+  ) => Promise<void>;
+  dismissStreakNotice: () => void;
+  resetAllProgress: () => Promise<void>;
+}
+
+export const useAppStore = create<AppStoreState>((set, get) => ({
+  initialized: false,
+  loading: false,
+  profile: null,
+  completions: [],
+  streakEvents: [],
+  settings: { ...DEFAULT_SETTINGS },
+  trails: getAllTrails(),
+  contentSyncing: false,
+  lastContentSyncResult: null,
+  contentUpdateBanner: null,
+  streakNotice: null,
+  lastCompletionSummary: null,
+
+  bootstrap: async () => {
+    if (get().initialized || get().loading) return;
+    set({ loading: true });
+
+    const [snap, localTrails] = await Promise.all([
+      loadAppSnapshot(),
+      loadLocalTrailCatalog(),
+    ]);
+    const todayLocal = toLocalDateString();
+    const nowUtcIso = new Date().toISOString();
+
+    const reconciled = reconcileStreakOnOpen(snap.profile, todayLocal, nowUtcIso);
+    let finalProfile = snap.profile;
+    let finalEvents = snap.streakEvents;
+    let notice: StreakNotice | null = null;
+
+    if (reconciled.status === 'freeze_used' || reconciled.status === 'streak_reset') {
+      const createdEvents = await persistProfileAndEvents(
+        reconciled.profile,
+        reconciled.events,
+        nowUtcIso
+      );
+      finalProfile = reconciled.profile;
+      finalEvents = [...createdEvents, ...snap.streakEvents];
+
+      if (reconciled.status === 'freeze_used') {
+        notice = {
+          type: 'freeze_used',
+          title: 'Congelamento de ofensiva usado!',
+          message:
+            reconciled.freezesConsumed === 1
+              ? `Sua sequência de ${reconciled.profile.current_streak} dia(s) foi protegida ontem. Leia hoje para continuar crescendo!`
+              : `Foram usados ${reconciled.freezesConsumed} congelamentos para proteger sua sequência de ${reconciled.profile.current_streak} dias.`,
+        };
+      } else if (reconciled.previousStreak > 0) {
+        notice = {
+          type: 'streak_reset',
+          title: 'Hora de recomeçar!',
+          message: `Sua ofensiva anterior de ${reconciled.previousStreak} dia(s) foi reiniciada, mas seu recorde continua salvo. Faça a leitura de hoje para iniciar uma nova sequência!`,
+        };
+      }
+    }
+
+    set({
+      initialized: true,
+      loading: false,
+      profile: finalProfile,
+      completions: snap.completions,
+      streakEvents: finalEvents,
+      settings: snap.settings,
+      trails: localTrails,
+      streakNotice: notice,
+    });
+
+    configureNotificationHandler();
+    syncLocalNotifications(finalProfile, snap.completions, snap.settings).catch(() => {});
+    // Sincronização remota silenciosa em segundo plano (nunca trava o app offline)
+    get().checkForNewTrails(true).catch(() => {});
+  },
+
+  checkForNewTrails: async (silent = false) => {
+    set({ contentSyncing: true });
+    try {
+      const result = await syncRemoteTrailCatalog(get().trails);
+      const nextBanner =
+        result.status === 'updated' && result.downloadedCount > 0
+          ? result.downloadedCount === 1
+            ? '1 trilha nova ou atualizada já está disponível offline!'
+            : `${result.downloadedCount} trilhas novas ou atualizadas já estão disponíveis offline!`
+          : get().contentUpdateBanner;
+
+      set({
+        trails: result.trails,
+        contentSyncing: false,
+        lastContentSyncResult: result,
+        contentUpdateBanner: silent && result.status !== 'updated' ? get().contentUpdateBanner : nextBanner,
+      });
+
+      if (result.status === 'updated') {
+        syncLocalNotifications(get().profile, get().completions, get().settings).catch(() => {});
+      }
+      return result;
+    } finally {
+      set({ contentSyncing: false });
+    }
+  },
+
+  dismissContentUpdateBanner: () => set({ contentUpdateBanner: null }),
+
+  completeLesson: async ({
+    trailId,
+    trailCategory,
+    lessonId,
+    firstTryCorrectCount,
+    totalQuestions,
+  }) => {
+    const state = get();
+    if (!state.profile) {
+      throw new Error('Perfil não carregado.');
+    }
+
+    const todayLocal = toLocalDateString();
+    const nowUtcIso = new Date().toISOString();
+
+    const priorForLesson = state.completions.filter(
+      (c) => c.trail_id === trailId && c.lesson_id === lessonId
+    );
+    const isFirstCompletion = priorForLesson.length === 0;
+    const alreadyReviewedToday = priorForLesson.some(
+      (c) => !c.is_first_completion && c.completed_local_date === todayLocal
+    );
+    const isFirstLessonToday = state.profile.last_completed_local_date !== todayLocal;
+
+    const xpBreakdown = calculateLessonXp({
+      isFirstCompletion,
+      isFirstLessonToday,
+      firstTryCorrectCount,
+      totalQuestions,
+      alreadyReviewedToday,
+    });
+
+    const streakResult = recordLessonCompletionForStreak(
+      state.profile,
+      todayLocal,
+      nowUtcIso,
+      trailCategory
+    );
+
+    const updatedProfile: UserProfile = {
+      ...streakResult.profile,
+      total_xp: streakResult.profile.total_xp + xpBreakdown.totalXp,
+      updated_at: nowUtcIso,
+    };
+
+    const newCompletion: LessonCompletion = {
+      id: generateUuid(),
+      trail_id: trailId,
+      trail_category: trailCategory,
+      lesson_id: lessonId,
+      completed_local_date: todayLocal,
+      completed_at_utc: nowUtcIso,
+      first_try_correct_count: firstTryCorrectCount,
+      xp_earned: xpBreakdown.totalXp,
+      is_first_completion: isFirstCompletion,
+      synced_at: null,
+    };
+
+    const createdEvents = await persistProfileAndEvents(
+      updatedProfile,
+      streakResult.events,
+      nowUtcIso,
+      newCompletion
+    );
+
+    const summary: LastCompletionSummary = {
+      trailId,
+      lessonId,
+      firstTryCorrectCount,
+      totalQuestions,
+      xpBreakdown,
+      streakIncremented: streakResult.streakIncremented,
+      newStreak: updatedProfile.current_streak,
+      earnedNewFreeze: streakResult.earnedNewFreeze,
+      isFirstCompletion,
+    };
+
+    const nextCompletions = [newCompletion, ...state.completions];
+    set({
+      profile: updatedProfile,
+      completions: nextCompletions,
+      streakEvents: [...createdEvents, ...state.streakEvents],
+      lastCompletionSummary: summary,
+      streakNotice: null,
+    });
+
+    // Supressão imediata das notificações restantes de hoje + reagendamento para amanhã
+    syncLocalNotifications(updatedProfile, nextCompletions, state.settings).catch(() => {});
+
+    return summary;
+  },
+
+  updateSetting: async (key, value) => {
+    await saveSetting(key, value);
+    const nextSettings: AppSettings = {
+      ...get().settings,
+      [key]: value,
+    };
+    set({ settings: nextSettings });
+
+    if (
+      key === 'reminder_enabled' ||
+      key === 'reminder_time' ||
+      key === 'risk_alert_enabled'
+    ) {
+      syncLocalNotifications(get().profile, get().completions, nextSettings).catch(() => {});
+    }
+  },
+
+  dismissStreakNotice: () => set({ streakNotice: null }),
+
+  resetAllProgress: async () => {
+    const snap = await resetLocalData();
+    set({
+      profile: snap.profile,
+      completions: snap.completions,
+      streakEvents: snap.streakEvents,
+      settings: snap.settings,
+      streakNotice: null,
+      lastCompletionSummary: null,
+    });
+  },
+}));

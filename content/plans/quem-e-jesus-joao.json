@@ -1,0 +1,104 @@
+{
+  "id": "quem-e-jesus-joao",
+  "version": 1,
+  "category": "main_path",
+  "order_in_main_path": 1,
+  "title": "Quem é Jesus?",
+  "subtitle": "Conheça quem Cristo é desde o princípio através do Evangelho de João (Parte 1: João 1–7)",
+  "season_start_mmdd": null,
+  "season_end_mmdd": null,
+  "theme_color": "#2563EB",
+  "lessons": [
+    {
+      "id": "joao-d1",
+      "day_number": 1,
+      "title": "O Verbo eterno e o Cordeiro de Deus",
+      "estimated_minutes": 12,
+      "context_intro": "Começamos nossa jornada no Evangelho de João descobrindo que Jesus não começou a existir em Belém: Ele é o Verbo eterno que estava com Deus desde o princípio e veio habitar entre nós.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 1,
+        "verse_start": 1,
+        "verse_end": 51
+      }
+    },
+    {
+      "id": "joao-d2",
+      "day_number": 2,
+      "title": "O primeiro sinal e o verdadeiro Templo",
+      "estimated_minutes": 10,
+      "context_intro": "Depois de chamar seus primeiros discípulos, Jesus realiza seu primeiro sinal em Caná e revela em Jerusalém que o seu próprio corpo é o verdadeiro Templo.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 2,
+        "verse_start": 1,
+        "verse_end": 25
+      }
+    },
+    {
+      "id": "joao-d3",
+      "day_number": 3,
+      "title": "Nascer de novo e o amor de Deus",
+      "estimated_minutes": 11,
+      "context_intro": "Um mestre religioso chamado Nicodemos procura Jesus à noite e ouve que entrar no Reino de Deus exige um novo nascimento — possível apenas pela fé no Filho enviado por amor.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 3,
+        "verse_start": 1,
+        "verse_end": 36
+      }
+    },
+    {
+      "id": "joao-d4",
+      "day_number": 4,
+      "title": "A água viva e a verdadeira adoração",
+      "estimated_minutes": 14,
+      "context_intro": "Ao atravessar Samaria, Jesus quebra barreiras culturais e religiosas para oferecer água viva a uma mulher junto ao poço, revelando abertamente que Ele é o Messias.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 4,
+        "verse_start": 1,
+        "verse_end": 54
+      }
+    },
+    {
+      "id": "joao-d5",
+      "day_number": 5,
+      "title": "As Escrituras testemunham de Cristo",
+      "estimated_minutes": 13,
+      "context_intro": "Após curar um paralítico no sábado, Jesus responde às acusações mostrando sua unidade com o Pai e afirmando algo central para todo o nosso estudo: todas as Escrituras dão testemunho dEle.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 5,
+        "verse_start": 1,
+        "verse_end": 47
+      }
+    },
+    {
+      "id": "joao-d6",
+      "day_number": 6,
+      "title": "Jesus, o Pão da Vida",
+      "estimated_minutes": 15,
+      "context_intro": "Depois de multiplicar pães e peixes para uma multidão, Jesus aponta além do alimento físico e declara: 'Eu sou o pão da vida' — desafiando quem O segue apenas por benefícios temporários.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 6,
+        "verse_start": 1,
+        "verse_end": 71
+      }
+    },
+    {
+      "id": "joao-d7",
+      "day_number": 7,
+      "title": "Rios de água viva e a divisão sobre quem Ele é",
+      "estimated_minutes": 14,
+      "context_intro": "Durante a Festa dos Tabernáculos em Jerusalém, a multidão se divide sobre a identidade de Jesus, enquanto Ele convida todos os sedentos a virem a Ele e beberem.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 7,
+        "verse_start": 1,
+        "verse_end": 53
+      }
+    }
+  ]
+}
