@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioLingo · Painel Editorial Privado</title>
+  <style>
+    :root {
+      --bg: #F7F2E8;
+      --surface: #FBF8F2;
+      --subtle: #EFE7D8;
+      --border: #D8CCBA;
+      --text: #2C221B;
+      --muted: #615043;
+      --primary: #6E4730;
+      --primary-on: #FBF8F2;
+      --primary-soft: #EFE3D4;
+      --success: #4D5E3C;
+      --success-soft: #E5ECDC;
+      --warning: #8F651D;
+      --warning-soft: #F5EBD3;
+      --error: #943F2C;
+      --error-soft: #F4E4DF;
+      --gold: #C89B54;
+      --shadow: rgba(44, 34, 27, 0.08);
+    }
+    html.dark {
+      --bg: #1A1512;
+      --surface: #251E19;
+      --subtle: #14100D;
+      --border: #3A3028;
+      --text: #EAE1D3;
+      --muted: #B6A695;
+      --primary: #C99D6F;
+      --primary-on: #1A1512;
+      --primary-soft: #2E241C;
+      --success: #99B37D;
+      --success-soft: #222A1C;
+      --warning: #E0B467;
+      --warning-soft: #302617;
+      --error: #E0917B;
+      --error-soft: #33201B;
+      --gold: #D8B06E;
+      --shadow: rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    header {
+      height: 58px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--gold);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-on);
+      border-color: var(--primary);
+    }
+    .btn-success {
+      background: var(--success);
+      color: var(--primary-on);
+      border-color: var(--success);
+    }
+    .btn-soft {
+      background: var(--subtle);
+      color: var(--text);
+    }
+    .btn-warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Main 3-column layout */
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 270px 270px 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 230px 220px 1fr; }
+    }
+
+    .col-trails, .col-lessons {
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .col-lessons {
+      background: var(--bg);
+    }
+    .col-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .col-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+    .scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Trail card in sidebar */
+    .trail-item {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    .trail-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .trail-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .pill-approved { background: var(--success-soft); color: var(--success); }
+    .pill-draft { background: var(--warning-soft); color: var(--warning); }
+    .pill-meta { background: var(--subtle); color: var(--muted); }
+
+    .trail-name { font-size: 14px; font-weight: 800; line-height: 1.25; }
+    .trail-meta { font-size: 11.5px; color: var(--muted); }
+    .progress-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Lesson item in middle column */
+    .lesson-item {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .lesson-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .lesson-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .lesson-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .lesson-done { color: var(--success); }
+
+    /* Main editorial workspace */
+    .col-main {
+      overflow-y: auto;
+      padding: 22px 28px 60px;
+      min-height: 0;
+    }
+    .main-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    .trail-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-left: 4px solid var(--primary);
+    }
+    .trail-banner h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+    }
+    .trail-banner p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .trail-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Lesson header & passage drawer */
+    .lesson-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .lesson-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .lesson-title {
+      margin: 4px 0 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+    }
+
+    .passage-box {
+      margin-top: 14px;
+      padding: 16px 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15.5px;
+      line-height: 1.72;
+    }
+    .verse-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .verse-num {
+      min-width: 26px;
+      text-align: right;
+      font-family: Inter, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 4px;
+      user-select: none;
+    }
+
+    /* Editable fields */
+    .field-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    textarea { resize: vertical; min-height: 62px; }
+    input:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Filter tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .filter-group {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .filter-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border-radius: 7px;
+    }
+    .filter-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px var(--shadow);
+    }
+
+    /* Question cards */
+    .q-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .q-card.approved {
+      border-color: var(--success);
+    }
+    .q-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .q-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .q-prompt {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .q-options {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .q-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .q-opt.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      font-weight: 700;
+    }
+    .q-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--subtle);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .q-opt.correct .q-letter {
+      background: var(--success);
+      color: var(--primary-on);
+    }
+    .q-explanation {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--subtle);
+      border-left: 3px solid var(--gold);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .q-edit-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-edit-opt-row input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    /* Footer nav */
+    .lesson-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    /* Sidebar footer */
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 420px;
+      z-index: 99;
+      white-space: pre-line;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    }
+    .modal pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      max-height: 280px;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary);
+      user-select: none;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>BiblioLingo Studio</span>
+      <span class="brand-badge">Privado · Localhost</span>
+    </div>
+    <div class="header-actions">
+      <button id="btn-reload" class="btn-soft btn-sm">Atualizar arquivos</button>
+      <button id="btn-theme" class="btn-soft btn-sm">Modo Vigília</button>
+      <button id="btn-build" class="btn-primary">Empacotar Aprovadas</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Coluna 1: Trilhas -->
+    <aside class="col-trails">
+      <div class="col-header">
+        <span class="col-title">Trilhas</span>
+        <span id="trails-count" class="pill pill-meta">0</span>
+      </div>
+      <div id="trails-list" class="scroll"></div>
+      <div class="sidebar-footer">
+        <span style="font-size: 11px; color: var(--muted); line-height: 1.4;">
+          Rascunhos ficam em <code>content/drafts/</code> (fora do Git). Ao aprovar, movem automaticamente para <code>content/generated/</code>.
+        </span>
+      </div>
+    </aside>
+
+    <!-- Coluna 2: Lições da trilha -->
+    <aside class="col-lessons">
+      <div class="col-header">
+        <span class="col-title">Capítulos / Dias</span>
+        <span id="lessons-count" class="pill pill-meta">0</span>
+      </div>
+      <div id="lessons-list" class="scroll"></div>
+    </aside>
+
+    <!-- Coluna 3: Revisão da lição e perguntas -->
+    <main class="col-main">
+      <div id="main-inner" class="main-inner">
+        <div class="card">Carregando trilhas...</div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="build-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modal-title" style="margin: 0; font-size: 18px;">Resultado do Empacotamento</h2>
+      <pre id="modal-log"></pre>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button id="modal-close" class="btn-primary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      trails: [],
+      progress: { approvedQuestions: {} },
+      selectedTrailId: null,
+      selectedLessonId: null,
+      questionFilter: 'all', // all | pending | approved
+      showPassage: false,
+      editingQuestionId: null,
+      dark: localStorage.getItem('bl-studio-dark') === '1',
+    };
+
+    if (state.dark) document.documentElement.classList.add('dark');
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function qKey(trailId, questionId) {
+      return `${trailId}::${questionId}`;
+    }
+
+    function isQApproved(trailId, questionId) {
+      return Boolean(state.progress.approvedQuestions[qKey(trailId, questionId)]);
+    }
+
+    function getTrailStats(trail) {
+      let total = 0;
+      let reviewed = 0;
+      for (const lesson of trail.lessons) {
+        for (const q of lesson.questions) {
+          total++;
+          if (isQApproved(trail.id, q.id)) reviewed++;
+        }
+      }
+      return { total, reviewed };
+    }
+
+    function getLessonStats(trailId, lesson) {
+      const total = lesson.questions.length;
+      const reviewed = lesson.questions.filter((q) => isQApproved(trailId, q.id)).length;
+      return { total, reviewed };
+    }
+
+    function getSelectedTrail() {
+      return state.trails.find((t) => t.id === state.selectedTrailId) || state.trails[0] || null;
+    }
+
+    function getSelectedLesson(trail) {
+      if (!trail) return null;
+      return trail.lessons.find((l) => l.id === state.selectedLessonId) || trail.lessons[0] || null;
+    }
+
+    async function fetchTrails(preserveSelection = true) {
+      const res = await fetch('/api/trails');
+      const data = await res.json();
+      state.trails = data.trails || [];
+      state.progress = data.progress || { approvedQuestions: {} };
+
+      if (!preserveSelection || !state.trails.some((t) => t.id === state.selectedTrailId)) {
+        state.selectedTrailId = state.trails[0]?.id || null;
+      }
+      const trail = getSelectedTrail();
+      if (trail && !trail.lessons.some((l) => l.id === state.selectedLessonId)) {
+        state.selectedLessonId = trail.lessons[0]?.id || null;
+      }
+      render();
+    }
+
+    async function saveTrail(trail, successMsg = 'Trilha salva com sucesso!') {
+      const res = await fetch(`/api/trails/${encodeURIComponent(trail.id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(trail),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const details = Array.isArray(data.details) ? '\n' + data.details.join('\n') : '';
+        alert(`Erro ao salvar: ${data.error || 'Erro desconhecido'}${details}`);
+        return false;
+      }
+      const idx = state.trails.findIndex((t) => t.id === trail.id);
+      if (idx !== -1) state.trails[idx] = data.trail;
+      showToast(successMsg);
+      render();
+      return true;
+    }
+
+    async function updateProgress(updates) {
+      const res = await fetch('/api/review-progress', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updates }),
+      });
+      const data = await res.json();
+      if (res.ok && data.progress) {
+        state.progress = data.progress;
+        render();
+      }
+    }
+
+    function renderTrailsList() {
+      const container = document.getElementById('trails-list');
+      document.getElementById('trails-count').textContent = state.trails.length;
+
+      container.innerHTML = state.trails.map((trail) => {
+        const active = trail.id === state.selectedTrailId;
+        const stats = getTrailStats(trail);
+        const pct = stats.total ? Math.round((stats.reviewed / stats.total) * 100) : 0;
+        const statusPill = trail.review_status === 'approved'
+          ? '<span class="pill pill-approved">Aprovada</span>'
+          : '<span class="pill pill-draft">Rascunho</span>';
+        const catLabel = trail.category === 'main_path' ? 'Mapa Principal' : 'Sazonal';
+        const scheduleLabel = trail.available_from_date
+          ? ` · Libera ${trail.available_from_date.split('-').reverse().join('/')}`
+          : '';
+
+        return `
+          <button class="trail-item ${active ? 'active' : ''}" data-trail="${escapeHtml(trail.id)}">
+            <div class="trail-item-top">
+              ${statusPill}
+              <span class="pill pill-meta">v${trail.version}</span>
+            </div>
+            <div class="trail-name">${escapeHtml(trail.title)}</div>
+            <div class="trail-meta">${catLabel} · ${trail.lessons.length} dias${scheduleLabel}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="trail-meta">${stats.reviewed}/${stats.total} perguntas revisadas (${pct}%)</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-trail]').forEach((btn) => {
+        btn.onclick = () => {
+          state.selectedTrailId = btn.dataset.trail;
+          const t = getSelectedTrail();
+          state.selectedLessonId = t?.lessons[0]?.id || null;
+          state.editingQuestionId = null;
+          state.showPassage = false;
+          render();
+        };
+      });
+    }
+
+    function renderLessonsList(trail) {
+      const container = document.getElementById('lessons-list');
+      if (!trail) {
+        document.getElementById('lessons-count').textContent = '0';
+        container.innerHTML = '';
+        return;
+      }
+      document.getElementById('lessons-count').textContent = trail.lessons.length;
+
+      container.innerHTML = trail.lessons.map((lesson) => {
+        const active = lesson.id === state.selectedLessonId;
+        const st = getLessonStats(trail.id, lesson);
+        const allDone = st.total > 0 && st.reviewed === st.total;
+        return `
+          <button class="lesson-item ${active ? 'active' : ''}" data-lesson="${escapeHtml(lesson.id)}">
+            <div class="lesson-item-top">
+              <span>DIA ${lesson.day_number} · ${escapeHtml(lesson.passage.reference_label)}</span>
+              <span class="${allDone ? 'lesson-done' : ''}">${st.reviewed}/${st.total}${allDone ? ' ✓' : ''}</span>
+            </div>
+            <div class="lesson-item-title">${escapeHtml(lesson.title)}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-lesson]').forEach((btn) => {
+        btn.onclick = () => {
+          state.selectedLessonId = btn.dataset.lesson;
+          state.editingQuestionId = null;
+          render();
+          document.querySelector('.col-main').scrollTop = 0;
+        };
+      });
+    }
+
+    function renderMain(trail, lesson) {
+      const main = document.getElementById('main-inner');
+      if (!trail || !lesson) {
+        main.innerHTML = '<div class="card">Nenhuma trilha encontrada em <code>content/generated/</code>.</div>';
+        return;
+      }
+
+      const trailStats = getTrailStats(trail);
+      const lessonStats = getLessonStats(trail.id, lesson);
+      const lessonIdx = trail.lessons.findIndex((l) => l.id === lesson.id);
+      const prevLesson = lessonIdx > 0 ? trail.lessons[lessonIdx - 1] : null;
+      const nextLesson = lessonIdx < trail.lessons.length - 1 ? trail.lessons[lessonIdx + 1] : null;
+
+      const filteredQuestions = lesson.questions.filter((q) => {
+        const approved = isQApproved(trail.id, q.id);
+        if (state.questionFilter === 'pending') return !approved;
+        if (state.questionFilter === 'approved') return approved;
+        return true;
+      });
+
+      const isApprovedTrail = trail.review_status === 'approved';
+      const notif = lesson.notifications || {
+        daily_title: '',
+        daily_body: '',
+        reengage_title: '',
+        reengage_body: '',
+      };
+
+      const seasonInfo = trail.category === 'seasonal'
+        ? ` · Janela: ${trail.season_start_mmdd || '—'} até ${trail.season_end_mmdd || '—'}${trail.available_from_date ? ` · Libera em ${trail.available_from_date.split('-').reverse().join('/')}` : ''}`
+        : ` · Mapa Principal #${trail.order_in_main_path ?? 1}`;
+
+      main.innerHTML = `
+        <!-- Banner da Trilha -->
+        <section class="card trail-banner">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <span class="pill ${isApprovedTrail ? 'pill-approved' : 'pill-draft'}">
+                ${isApprovedTrail ? 'Trilha Aprovada para Empacotar' : 'Trilha em Rascunho'}
+              </span>
+              <span class="pill pill-meta">v${trail.version}</span>
+              <span class="pill pill-meta">${trailStats.reviewed}/${trailStats.total} perguntas revisadas</span>
+            </div>
+            <h1>${escapeHtml(trail.title)}</h1>
+            <p>${escapeHtml(trail.subtitle)}${escapeHtml(seasonInfo)}</p>
+          </div>
+          <div class="trail-controls">
+            <button id="btn-bump-version" class="btn-soft btn-sm" title="Aumente a versão se editou uma trilha já publicada no app para que os celulares baixem a correção">+1 Versão (v${trail.version + 1})</button>
+            <button id="btn-toggle-trail-status" class="${isApprovedTrail ? 'btn-warning' : 'btn-success'}">
+              ${isApprovedTrail ? 'Voltar para Rascunho' : '✓ Aprovar Trilha'}
+            </button>
+          </div>
+        </section>
+
+        <!-- Detalhes da Lição & Texto Bíblico -->
+        <section class="card">
+          <div class="lesson-header">
+            <div>
+              <div class="lesson-kicker">DIA ${lesson.day_number} DE ${trail.lessons.length} · ${escapeHtml(lesson.passage.reference_label)} · ~${lesson.estimated_minutes} MIN</div>
+              <h2 class="lesson-title">${escapeHtml(lesson.title)}</h2>
+            </div>
+            <button id="btn-toggle-passage" class="btn-soft">
+              ${state.showPassage ? 'Ocultar texto bíblico' : `Ler passagem (${lesson.passage.verses.length} versículos)`}
+            </button>
+          </div>
+
+          ${state.showPassage ? `
+            <div class="passage-box">
+              ${lesson.passage.verses.map((v) => `
+                <div class="verse-row">
+                  <span class="verse-num">${v.number}</span>
+                  <span>${escapeHtml(v.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <details style="margin-top: 12px;">
+            <summary>Editar título, contexto, nota cristocêntrica e notificações desta lição</summary>
+            <div class="field-grid">
+              <div>
+                <label class="field-label">Título da lição</label>
+                <input id="edit-lesson-title" type="text" value="${escapeHtml(lesson.title)}" />
+              </div>
+              <div>
+                <label class="field-label">Contexto introdutório ("Na leitura de hoje")</label>
+                <textarea id="edit-lesson-context">${escapeHtml(lesson.context_intro)}</textarea>
+              </div>
+              <div>
+                <label class="field-label">Nota cristocêntrica ("Cristo nesta leitura")</label>
+                <textarea id="edit-lesson-christ">${escapeHtml(lesson.christ_connection)}</textarea>
+              </div>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label class="field-label">Notificação diária · Título</label>
+                  <input id="edit-notif-daily-title" type="text" value="${escapeHtml(notif.daily_title)}" />
+                </div>
+                <div>
+                  <label class="field-label">Notificação diária · Corpo</label>
+                  <input id="edit-notif-daily-body" type="text" value="${escapeHtml(notif.daily_body)}" />
+                </div>
+                <div>
+                  <label class="field-label">Reengajamento · Título</label>
+                  <input id="edit-notif-reengage-title" type="text" value="${escapeHtml(notif.reengage_title)}" />
+                </div>
+                <div>
+                  <label class="field-label">Reengajamento · Corpo</label>
+                  <input id="edit-notif-reengage-body" type="text" value="${escapeHtml(notif.reengage_body)}" />
+                </div>
+              </div>
+              <div>
+                <button id="btn-save-lesson-meta" class="btn-primary">Salvar textos da lição</button>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Barra de filtros e ações das perguntas -->
+        <div class="filter-bar">
+          <div class="filter-group">
+            <button class="filter-btn ${state.questionFilter === 'all' ? 'active' : ''}" data-filter="all">Todas (${lesson.questions.length})</button>
+            <button class="filter-btn ${state.questionFilter === 'pending' ? 'active' : ''}" data-filter="pending">Pendentes (${lessonStats.total - lessonStats.reviewed})</button>
+            <button class="filter-btn ${state.questionFilter === 'approved' ? 'active' : ''}" data-filter="approved">Revisadas (${lessonStats.reviewed})</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="btn-approve-lesson-all" class="btn-success btn-sm">✓ Marcar todas as ${lesson.questions.length} como revisadas</button>
+          </div>
+        </div>
+
+        <!-- Lista de Perguntas -->
+        ${filteredQuestions.length === 0 ? `
+          <div class="card" style="text-align:center; color: var(--muted);">
+            Nenhuma pergunta neste filtro.
+          </div>
+        ` : filteredQuestions.map((q) => {
+          const realIdx = lesson.questions.findIndex((item) => item.id === q.id);
+          const approved = isQApproved(trail.id, q.id);
+          const isEditing = state.editingQuestionId === q.id;
+          const typeLabel = q.type === 'true_false' ? 'Verdadeiro ou Falso' : 'Múltipla Escolha';
+
+          if (isEditing) {
+            return `
+              <article class="q-card" data-edit-card="${escapeHtml(q.id)}">
+                <div class="q-top">
+                  <div class="q-badges">
+                    <span class="pill pill-meta">Editando Pergunta ${realIdx + 1}/${lesson.questions.length}</span>
+                    <span class="pill pill-meta">${typeLabel}</span>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button class="btn-soft btn-sm" data-cancel-edit>Cancelar</button>
+                    <button class="btn-primary btn-sm" data-save-edit="${escapeHtml(q.id)}">Salvar pergunta</button>
+                  </div>
+                </div>
+                <div class="field-grid" style="margin-top:0;">
+                  <div>
+                    <label class="field-label">Enunciado</label>
+                    <textarea data-edit-prompt>${escapeHtml(q.prompt)}</textarea>
+                  </div>
+                  <div>
+                    <label class="field-label">Alternativas (marque a correta à esquerda)</label>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      ${q.options.map((opt, oIdx) => `
+                        <div class="q-edit-opt-row">
+                          <input type="radio" name="correct-${escapeHtml(q.id)}" value="${oIdx}" ${oIdx === q.correct_index ? 'checked' : ''} />
+                          <input type="text" data-edit-opt="${oIdx}" value="${escapeHtml(opt)}" ${q.type === 'true_false' ? 'readonly' : ''} />
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div style="display:grid; grid-template-columns: 180px 1fr; gap:10px;">
+                    <div>
+                      <label class="field-label">Referência</label>
+                      <input type="text" data-edit-ref value="${escapeHtml(q.verse_reference)}" />
+                    </div>
+                    <div>
+                      <label class="field-label">Explicação (exibida após responder)</label>
+                      <textarea data-edit-exp style="min-height:48px;">${escapeHtml(q.explanation)}</textarea>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }
+
+          return `
+            <article class="q-card ${approved ? 'approved' : ''}">
+              <div class="q-top">
+                <div class="q-badges">
+                  <span class="pill pill-meta">Pergunta ${realIdx + 1}/${lesson.questions.length}</span>
+                  <span class="pill pill-meta">${typeLabel}</span>
+                  <span class="pill pill-meta">${escapeHtml(q.verse_reference)}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-soft btn-sm" data-edit-q="${escapeHtml(q.id)}">Editar</button>
+                  <button class="btn-sm ${approved ? 'btn-success' : 'btn-soft'}" data-toggle-q="${escapeHtml(q.id)}">
+                    ${approved ? '✓ Revisada' : 'Aprovar pergunta'}
+                  </button>
+                </div>
+              </div>
+              <div class="q-prompt">${escapeHtml(q.prompt)}</div>
+              <div class="q-options">
+                ${q.options.map((opt, oIdx) => {
+                  const isCorrect = oIdx === q.correct_index;
+                  const letter = q.type === 'true_false'
+                    ? (oIdx === 0 ? 'V' : 'F')
+                    : String.fromCharCode(65 + oIdx);
+                  return `
+                    <div class="q-opt ${isCorrect ? 'correct' : ''}">
+                      <span class="q-letter">${letter}</span>
+                      <span style="flex:1;">${escapeHtml(opt)}</span>
+                      ${isCorrect ? '<span style="font-size:12px; color:var(--success);">✓ Correta</span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="q-explanation">
+                <strong>Explicação:</strong> ${escapeHtml(q.explanation)}
+              </div>
+            </article>
+          `;
+        }).join('')}
+
+        <!-- Navegação entre dias -->
+        <div class="lesson-nav">
+          <button id="btn-prev-lesson" class="btn-soft" ${!prevLesson ? 'disabled' : ''}>
+            ← ${prevLesson ? `Dia ${prevLesson.day_number}` : 'Início'}
+          </button>
+          <span style="font-size:12.5px; color: var(--muted); font-weight:700;">
+            Dia ${lesson.day_number} de ${trail.lessons.length} · ${lessonStats.reviewed}/${lessonStats.total} revisadas
+          </span>
+          <button id="btn-next-lesson" class="btn-primary" ${!nextLesson ? 'disabled' : ''}>
+            ${nextLesson ? `Próximo: Dia ${nextLesson.day_number} →` : 'Fim da trilha'}
+          </button>
+        </div>
+      `;
+
+      // Bind events
+      document.getElementById('btn-toggle-passage').onclick = () => {
+        state.showPassage = !state.showPassage;
+        render();
+      };
+
+      document.getElementById('btn-bump-version').onclick = async () => {
+        const clone = structuredClone(trail);
+        clone.version += 1;
+        await saveTrail(clone, `Versão atualizada para v${clone.version}!`);
+      };
+
+      document.getElementById('btn-toggle-trail-status').onclick = async () => {
+        const nextStatus = isApprovedTrail ? 'draft' : 'approved';
+        if (nextStatus === 'approved' && trailStats.reviewed < trailStats.total) {
+          const proceed = confirm(
+            `Esta trilha ainda tem ${trailStats.total - trailStats.reviewed} pergunta(s) não marcadas como revisadas.\n\nDeseja aprovar a trilha mesmo assim para empacotamento?`
+          );
+          if (!proceed) return;
+        }
+        const clone = structuredClone(trail);
+        clone.review_status = nextStatus;
+        await saveTrail(
+          clone,
+          nextStatus === 'approved'
+            ? `Trilha "${trail.title}" aprovada! Clique em "Empacotar Aprovadas" quando estiver pronto.`
+            : `Trilha "${trail.title}" voltou para Rascunho.`
+        );
+      };
+
+      document.getElementById('btn-save-lesson-meta').onclick = async () => {
+        const clone = structuredClone(trail);
+        const target = clone.lessons.find((l) => l.id === lesson.id);
+        target.title = document.getElementById('edit-lesson-title').value.trim();
+        target.context_intro = document.getElementById('edit-lesson-context').value.trim();
+        target.christ_connection = document.getElementById('edit-lesson-christ').value.trim();
+
+        const dt = document.getElementById('edit-notif-daily-title').value.trim();
+        const db = document.getElementById('edit-notif-daily-body').value.trim();
+        const rt = document.getElementById('edit-notif-reengage-title').value.trim();
+        const rb = document.getElementById('edit-notif-reengage-body').value.trim();
+        if (dt || db || rt || rb) {
+          target.notifications = {
+            daily_title: dt,
+            daily_body: db,
+            reengage_title: rt,
+            reengage_body: rb,
+          };
+        }
+        await saveTrail(clone, `Textos do Dia ${lesson.day_number} salvos!`);
+      };
+
+      document.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.onclick = () => {
+          state.questionFilter = btn.dataset.filter;
+          render();
+        };
+      });
+
+      document.getElementById('btn-approve-lesson-all').onclick = async () => {
+        const updates = {};
+        for (const q of lesson.questions) {
+          updates[qKey(trail.id, q.id)] = true;
+        }
+        await updateProgress(updates);
+        showToast(`Todas as ${lesson.questions.length} perguntas do Dia ${lesson.day_number} marcadas como revisadas!`);
+      };
+
+      document.querySelectorAll('[data-toggle-q]').forEach((btn) => {
+        btn.onclick = async () => {
+          const qId = btn.dataset.toggleQ;
+          const next = !isQApproved(trail.id, qId);
+          await updateProgress({ [qKey(trail.id, qId)]: next });
+        };
+      });
+
+      document.querySelectorAll('[data-edit-q]').forEach((btn) => {
+        btn.onclick = () => {
+          state.editingQuestionId = btn.dataset.editQ;
+          render();
+        };
+      });
+
+      const cancelBtn = document.querySelector('[data-cancel-edit]');
+      if (cancelBtn) {
+        cancelBtn.onclick = () => {
+          state.editingQuestionId = null;
+          render();
+        };
+      }
+
+      const saveEditBtn = document.querySelector('[data-save-edit]');
+      if (saveEditBtn) {
+        saveEditBtn.onclick = async () => {
+          const qId = saveEditBtn.dataset.saveEdit;
+          const card = document.querySelector(`[data-edit-card="${qId}"]`);
+          const clone = structuredClone(trail);
+          const targetLesson = clone.lessons.find((l) => l.id === lesson.id);
+          const targetQ = targetLesson.questions.find((item) => item.id === qId);
+
+          targetQ.prompt = card.querySelector('[data-edit-prompt]').value.trim();
+          targetQ.verse_reference = card.querySelector('[data-edit-ref]').value.trim();
+          targetQ.explanation = card.querySelector('[data-edit-exp]').value.trim();
+
+          const checkedRadio = card.querySelector(`input[name="correct-${qId}"]:checked`);
+          if (checkedRadio) {
+            targetQ.correct_index = Number(checkedRadio.value);
+          }
+          if (targetQ.type === 'multiple_choice') {
+            targetQ.options = Array.from(card.querySelectorAll('[data-edit-opt]')).map((inp) =>
+              inp.value.trim()
+            );
+          }
+
+          const ok = await saveTrail(clone, 'Pergunta atualizada e validada com Zod!');
+          if (ok) {
+            state.editingQuestionId = null;
+            await updateProgress({ [qKey(trail.id, qId)]: true });
+          }
+        };
+      }
+
+      if (prevLesson) {
+        document.getElementById('btn-prev-lesson').onclick = () => {
+          state.selectedLessonId = prevLesson.id;
+          state.editingQuestionId = null;
+          render();
+          document.querySelector('.col-main').scrollTop = 0;
+        };
+      }
+      if (nextLesson) {
+        document.getElementById('btn-next-lesson').onclick = () => {
+          state.selectedLessonId = nextLesson.id;
+          state.editingQuestionId = null;
+          render();
+          document.querySelector('.col-main').scrollTop = 0;
+        };
+      }
+    }
+
+    function render() {
+      const themeBtn = document.getElementById('btn-theme');
+      themeBtn.textContent = state.dark ? 'Modo Pergaminho' : 'Modo Vigília';
+      const trail = getSelectedTrail();
+      const lesson = getSelectedLesson(trail);
+      renderTrailsList();
+      renderLessonsList(trail);
+      renderMain(trail, lesson);
+    }
+
+    document.getElementById('btn-theme').onclick = () => {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark', state.dark);
+      localStorage.setItem('bl-studio-dark', state.dark ? '1' : '0');
+      render();
+    };
+
+    document.getElementById('btn-reload').onclick = async () => {
+      await fetchTrails(true);
+      showToast('Arquivos recarregados de content/generated/!');
+    };
+
+    document.getElementById('btn-build').onclick = async () => {
+      const btn = document.getElementById('btn-build');
+      btn.disabled = true;
+      btn.textContent = 'Empacotando...';
+      try {
+        const res = await fetch('/api/build-bundles', { method: 'POST' });
+        const data = await res.json();
+        document.getElementById('modal-title').textContent = data.ok
+          ? '✓ Empacotamento concluído!'
+          : 'Erro ao empacotar trilhas';
+        document.getElementById('modal-log').textContent =
+          (data.output || '') +
+          (data.ok
+            ? '\n\nPróximo passo: faça commit e git push para publicar no GitHub Pages!'
+            : '');
+        document.getElementById('build-modal').classList.add('open');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Empacotar Aprovadas';
+      }
+    };
+
+    document.getElementById('modal-close').onclick = () => {
+      document.getElementById('build-modal').classList.remove('open');
+    };
+
+    fetchTrails(false);
+  </script>
+</body>
+</html>

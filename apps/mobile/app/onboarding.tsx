@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
+import { filterMainPathTrails } from '@/src/services/contentService';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
 
@@ -12,7 +13,9 @@ export default function OnboardingScreen() {
   const theme = useAppTheme();
   const palette = theme.colors;
   const router = useRouter();
+  const trails = useAppStore((s) => s.trails);
   const updateSetting = useAppStore((s) => s.updateSetting);
+  const firstMainTrailTitle = filterMainPathTrails(trails)[0]?.title ?? 'Quem é Jesus?';
 
   const handleStart = async () => {
     await updateSetting('onboarding_completed', true);
@@ -77,8 +80,8 @@ export default function OnboardingScreen() {
         >
           <FeatureRow
             icon="book"
-            title="Começando em 'Quem é Jesus?'"
-            description="Sua jornada principal inicia no Evangelho de João, acompanhando uma linha clara de raciocínio."
+            title={`Começando em '${firstMainTrailTitle}'`}
+            description="Sua jornada principal percorre as Escrituras acompanhando uma linha clara de raciocínio centrada em Cristo."
           />
           <FeatureRow
             icon="check_badge"

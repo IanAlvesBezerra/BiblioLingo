@@ -28,6 +28,7 @@ export default function CompleteLessonScreen() {
   const summary = useAppStore((s) => s.lastCompletionSummary);
   const profile = useAppStore((s) => s.profile);
   const settings = useAppStore((s) => s.settings);
+  const trails = useAppStore((s) => s.trails);
   const updateSetting = useAppStore((s) => s.updateSetting);
 
   const [chosenTime, setChosenTime] = useState(
@@ -36,8 +37,8 @@ export default function CompleteLessonScreen() {
   const [activatedTime, setActivatedTime] = useState<string | null>(null);
 
   const data = useMemo(
-    () => (trailId && lessonId ? getLessonByIds(trailId, lessonId) : undefined),
-    [trailId, lessonId]
+    () => (trailId && lessonId ? getLessonByIds(trailId, lessonId, trails) : undefined),
+    [trailId, lessonId, trails]
   );
 
   const levelInfo = getLevelProgress(profile?.total_xp ?? 0);

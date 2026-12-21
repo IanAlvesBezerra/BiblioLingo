@@ -1,0 +1,262 @@
+{
+  "id": "proverbios-sabedoria-diaria",
+  "version": 1,
+  "category": "seasonal",
+  "order_in_main_path": null,
+  "title": "Provérbios: Sabedoria para o Novo Ano",
+  "subtitle": "Um capítulo por dia em janeiro para começar o ano no temor do Senhor e enxergar Cristo, a verdadeira Sabedoria de Deus",
+  "season_start_mmdd": "01-01",
+  "season_end_mmdd": "01-31",
+  "available_from_date": "2027-01-01",
+  "theme_color": "#6A6242",
+  "lessons": [
+    {
+      "id": "proverbios-d1",
+      "day_number": 1,
+      "title": "O princípio da sabedoria",
+      "estimated_minutes": 10,
+      "context_intro": "Começamos o ano no livro de Provérbios descobrindo o alicerce de toda vida sábia: o temor do Senhor, que nos guarda das más companhias e nos ensina a ouvir a voz da sabedoria.",
+      "passage": { "book_code": "PRO", "chapter": 1, "verse_start": 1, "verse_end": 33 }
+    },
+    {
+      "id": "proverbios-d2",
+      "day_number": 2,
+      "title": "O tesouro escondido do discernimento",
+      "estimated_minutes": 8,
+      "context_intro": "A sabedoria não chega por acaso: este capítulo convida a buscá-la como prata e tesouros escondidos, prometendo que o próprio Senhor é quem dá conhecimento e proteção aos retos.",
+      "passage": { "book_code": "PRO", "chapter": 2, "verse_start": 1, "verse_end": 22 }
+    },
+    {
+      "id": "proverbios-d3",
+      "day_number": 3,
+      "title": "Confia no Senhor de todo o coração",
+      "estimated_minutes": 10,
+      "context_intro": "Um dos capítulos mais amados das Escrituras nos chama a descansar na direção de Deus em vez do próprio entendimento, honrando-O com gratidão, generosidade e paz.",
+      "passage": { "book_code": "PRO", "chapter": 3, "verse_start": 1, "verse_end": 35 }
+    },
+    {
+      "id": "proverbios-d4",
+      "day_number": 4,
+      "title": "Guarda o teu coração acima de tudo",
+      "estimated_minutes": 9,
+      "context_intro": "Como um pai que orienta o filho passo a passo, Provérbios 4 compara a vida a dois caminhos e lembra que é do coração guardado em Deus que procedem as fontes da vida.",
+      "passage": { "book_code": "PRO", "chapter": 4, "verse_start": 1, "verse_end": 27 }
+    },
+    {
+      "id": "proverbios-d5",
+      "day_number": 5,
+      "title": "Fidelidade e caminhos sob os olhos de Deus",
+      "estimated_minutes": 8,
+      "context_intro": "Com franqueza e cuidado, a Escritura alerta contra promessas sedutoras que conduzem à ruína e celebra a beleza da fidelidade e da pureza diante do Senhor que vê todos os passos.",
+      "passage": { "book_code": "PRO", "chapter": 5, "verse_start": 1, "verse_end": 23 }
+    },
+    {
+      "id": "proverbios-d6",
+      "day_number": 6,
+      "title": "Diligência, verdade e o que Deus abomina",
+      "estimated_minutes": 10,
+      "context_intro": "Da lição da pequena formiga à lista das sete coisas que o Senhor detesta, este capítulo trata de responsabilidade, integridade nas palavras e vigilância para proteger a alma.",
+      "passage": { "book_code": "PRO", "chapter": 6, "verse_start": 1, "verse_end": 35 }
+    },
+    {
+      "id": "proverbios-d7",
+      "day_number": 7,
+      "title": "Guardar a Palavra como a menina dos olhos",
+      "estimated_minutes": 9,
+      "context_intro": "Através de uma cena vívida nas ruas ao anoitecer, Provérbios 7 mostra como a falta de discernimento conduz a armadilhas e por que manter a Palavra de Deus próxima ao coração salva a vida.",
+      "passage": { "book_code": "PRO", "chapter": 7, "verse_start": 1, "verse_end": 27 }
+    },
+    {
+      "id": "proverbios-d8",
+      "day_number": 8,
+      "title": "A Sabedoria que estava com Deus na criação",
+      "estimated_minutes": 11,
+      "context_intro": "Neste capítulo impressionante, a própria Sabedoria clama em praça pública e afirma estar junto a Deus antes da fundação do mundo — uma imagem que ecoa diretamente em Cristo, o Verbo eterno.",
+      "passage": { "book_code": "PRO", "chapter": 8, "verse_start": 1, "verse_end": 36 }
+    },
+    {
+      "id": "proverbios-d9",
+      "day_number": 9,
+      "title": "Dois banquetes e uma escolha decisiva",
+      "estimated_minutes": 7,
+      "context_intro": "Fechando a grande introdução do livro, duas vozes preparam um convite à mesa: a Sabedoria, que oferece vida a quem aprende com humildade, e a Insensatez, cujo atalho leva à morte.",
+      "passage": { "book_code": "PRO", "chapter": 9, "verse_start": 1, "verse_end": 18 }
+    },
+    {
+      "id": "proverbios-d10",
+      "day_number": 10,
+      "title": "O contraste entre o justo e o perverso",
+      "estimated_minutes": 10,
+      "context_intro": "Iniciamos a coleção de provérbios curtos de Salomão, observando como o trabalho honesto, o domínio das palavras e o temor do Senhor constroem uma vida firme.",
+      "passage": { "book_code": "PRO", "chapter": 10, "verse_start": 1, "verse_end": 32 }
+    },
+    {
+      "id": "proverbios-d11",
+      "day_number": 11,
+      "title": "Integridade, generosidade e o fruto do justo",
+      "estimated_minutes": 10,
+      "context_intro": "Das balanças justas no comércio à alma generosa que prospera ao abençoar outros, Provérbios 11 mostra como a retidão de caráter reflete o coração de Deus no cotidiano.",
+      "passage": { "book_code": "PRO", "chapter": 11, "verse_start": 1, "verse_end": 31 }
+    },
+    {
+      "id": "proverbios-d12",
+      "day_number": 12,
+      "title": "Amar a correção e falar palavras que curam",
+      "estimated_minutes": 9,
+      "context_intro": "Quem aceita ser corrigido cresce em sabedoria; hoje refletimos sobre como a verdade, o trabalho cuidadoso e palavras gentis trazem cura em vez de feridas.",
+      "passage": { "book_code": "PRO", "chapter": 12, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "proverbios-d13",
+      "day_number": 13,
+      "title": "Conselhos sábios, esperança e boas companhias",
+      "estimated_minutes": 9,
+      "context_intro": "Andar com os sábios nos torna sábios: este capítulo trata de guardar a língua, lidar com a esperança adiada e construir uma vida guiada pela instrução de Deus.",
+      "passage": { "book_code": "PRO", "chapter": 13, "verse_start": 1, "verse_end": 25 }
+    },
+    {
+      "id": "proverbios-d14",
+      "day_number": 14,
+      "title": "Caminhos que parecem certos e o refúgio do temor",
+      "estimated_minutes": 11,
+      "context_intro": "Nem todo caminho que parece reto aos olhos humanos conduz à vida; Provérbios 14 contrasta a pressa impulsiva com a prudência, a compaixão pelos necessitados e a segurança no Senhor.",
+      "passage": { "book_code": "PRO", "chapter": 14, "verse_start": 1, "verse_end": 35 }
+    },
+    {
+      "id": "proverbios-d15",
+      "day_number": 15,
+      "title": "A resposta branda e a alegria do coração",
+      "estimated_minutes": 10,
+      "context_intro": "Uma resposta mansa desvia o furor, e os olhos do Senhor estão em todo lugar: hoje meditamos sobre mansidão nas conversas, humildade ao ouvir conselhos e paz verdadeira.",
+      "passage": { "book_code": "PRO", "chapter": 15, "verse_start": 1, "verse_end": 33 }
+    },
+    {
+      "id": "proverbios-d16",
+      "day_number": 16,
+      "title": "Planos humanos e a soberania do Senhor",
+      "estimated_minutes": 10,
+      "context_intro": "O ser humano faz planos no coração, mas a resposta certa e a direção dos passos vêm do Senhor — um convite profundo à humildade e à entrega dos nossos projetos a Deus.",
+      "passage": { "book_code": "PRO", "chapter": 16, "verse_start": 1, "verse_end": 33 }
+    },
+    {
+      "id": "proverbios-d17",
+      "day_number": 17,
+      "title": "Paz no lar, perdão e amizade fiel",
+      "estimated_minutes": 9,
+      "context_intro": "Mais vale um bocado seco com paz do que uma casa cheia de brigas; Provérbios 17 celebra o amigo que ama em todo tempo, o perdão que cobre ofensas e o coração alegre.",
+      "passage": { "book_code": "PRO", "chapter": 17, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "proverbios-d18",
+      "day_number": 18,
+      "title": "Torre forte e o poder da língua",
+      "estimated_minutes": 9,
+      "context_intro": "O nome do Senhor é torre forte para o justo, e a língua carrega poder de morte ou vida; hoje aprendemos a ouvir antes de responder e a valorizar amizades verdadeiras.",
+      "passage": { "book_code": "PRO", "chapter": 18, "verse_start": 1, "verse_end": 24 }
+    },
+    {
+      "id": "proverbios-d19",
+      "day_number": 19,
+      "title": "Paciência, misericórdia e o propósito de Deus",
+      "estimated_minutes": 9,
+      "context_intro": "A verdadeira prudência refreia a ira e sabe perdoar, enquanto cuidar do pobre é honrar o Criador — e acima de muitos planos humanos, é o propósito do Senhor que permanece.",
+      "passage": { "book_code": "PRO", "chapter": 19, "verse_start": 1, "verse_end": 29 }
+    },
+    {
+      "id": "proverbios-d20",
+      "day_number": 20,
+      "title": "Sobriedade, honestidade e confiar no Senhor",
+      "estimated_minutes": 10,
+      "context_intro": "Quem pode dizer que purificou sozinho o próprio coração? Este capítulo nos chama à sobriedade, à justiça nos negócios e a deixar a vingança nas mãos do Senhor que guia nossos passos.",
+      "passage": { "book_code": "PRO", "chapter": 20, "verse_start": 1, "verse_end": 30 }
+    },
+    {
+      "id": "proverbios-d21",
+      "day_number": 21,
+      "title": "Justiça acima de aparências e confiança na vitória",
+      "estimated_minutes": 10,
+      "context_intro": "O Senhor avalia não apenas os atos externos, mas o coração — preferindo justiça e retidão a sacrifícios vazios, e lembrando que a verdadeira segurança vem somente dEle.",
+      "passage": { "book_code": "PRO", "chapter": 21, "verse_start": 1, "verse_end": 31 }
+    },
+    {
+      "id": "proverbios-d22",
+      "day_number": 22,
+      "title": "Bom nome, humildade e palavras dos sábios",
+      "estimated_minutes": 9,
+      "context_intro": "Mais vale um bom nome do que grandes riquezas: Provérbios 22 lembra que ricos e pobres têm o mesmo Criador e inicia uma coleção especial de conselhos práticos para firmar a confiança no Senhor.",
+      "passage": { "book_code": "PRO", "chapter": 22, "verse_start": 1, "verse_end": 29 }
+    },
+    {
+      "id": "proverbios-d23",
+      "day_number": 23,
+      "title": "Filho meu, dá-me o teu coração",
+      "estimated_minutes": 11,
+      "context_intro": "Alertando contra a cobiça, a inveja e os excessos que escravizam, este capítulo traz um apelo terno e direto: entregar o coração à verdade e ao temor constante do Senhor.",
+      "passage": { "book_code": "PRO", "chapter": 23, "verse_start": 1, "verse_end": 35 }
+    },
+    {
+      "id": "proverbios-d24",
+      "day_number": 24,
+      "title": "Força na sabedoria e resgate de quem cambaleia",
+      "estimated_minutes": 11,
+      "context_intro": "A casa se edifica com sabedoria, e quem cai sob o cuidado de Deus torna a se levantar; hoje refletimos sobre coragem para defender os injustiçados e diligência no que Deus nos confia.",
+      "passage": { "book_code": "PRO", "chapter": 24, "verse_start": 1, "verse_end": 34 }
+    },
+    {
+      "id": "proverbios-d25",
+      "day_number": 25,
+      "title": "Domínio próprio e responder ao mal com o bem",
+      "estimated_minutes": 9,
+      "context_intro": "Como maçãs de ouro em salvas de prata é a palavra dita no tempo certo — e este capítulo antecipa o ensino de Jesus ao orientar que demos pão e água até ao nosso inimigo.",
+      "passage": { "book_code": "PRO", "chapter": 25, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "proverbios-d26",
+      "day_number": 26,
+      "title": "Fugir da insensatez, da preguiça e da fofoca",
+      "estimated_minutes": 9,
+      "context_intro": "Com comparações memoráveis e bem-humoradas, Provérbios 26 alerta contra o orgulho de ser sábio aos próprios olhos e mostra como a ausência de fofoca apaga o fogo da contenda.",
+      "passage": { "book_code": "PRO", "chapter": 26, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "proverbios-d27",
+      "day_number": 27,
+      "title": "Não te glories do amanhã e o ferro que afia o ferro",
+      "estimated_minutes": 9,
+      "context_intro": "Não sabemos o que o dia de amanhã trará; por isso, este capítulo ensina humildade diante do futuro, gratidão pelas feridas sinceras de um amigo e zelo constante no trabalho.",
+      "passage": { "book_code": "PRO", "chapter": 27, "verse_start": 1, "verse_end": 27 }
+    },
+    {
+      "id": "proverbios-d28",
+      "day_number": 28,
+      "title": "Confessar o erro e alcançar misericórdia",
+      "estimated_minutes": 9,
+      "context_intro": "Quem encobre suas transgressões não prospera, mas quem as confessa e deixa alcança misericórdia — uma verdade central que aponta diretamente para a graça perdoadora de Cristo.",
+      "passage": { "book_code": "PRO", "chapter": 28, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "proverbios-d29",
+      "day_number": 29,
+      "title": "Justiça, visão de Deus e segurança em quem confia",
+      "estimated_minutes": 9,
+      "context_intro": "O medo das pessoas arma laços, mas quem confia no Senhor está seguro; hoje meditamos sobre liderança justa, domínio da ira e humildade que conduz à honra.",
+      "passage": { "book_code": "PRO", "chapter": 29, "verse_start": 1, "verse_end": 27 }
+    },
+    {
+      "id": "proverbios-d30",
+      "day_number": 30,
+      "title": "As palavras de Agur: toda palavra de Deus é provada",
+      "estimated_minutes": 10,
+      "context_intro": "Com humildade surpreendente, Agur reconhece sua pequenez diante do Criador, pergunta 'qual é o nome do seu Filho?' e pede a Deus nem pobreza nem riqueza, mas o pão necessário de cada dia.",
+      "passage": { "book_code": "PRO", "chapter": 30, "verse_start": 1, "verse_end": 33 }
+    },
+    {
+      "id": "proverbios-d31",
+      "day_number": 31,
+      "title": "A sabedoria vivida na prática e o temor do Senhor",
+      "estimated_minutes": 10,
+      "context_intro": "Encerramos nossa jornada de janeiro com os conselhos da mãe do rei Lemuel — defendendo os fracos e retratando a sabedoria em ação na vida diária, onde o verdadeiro louvor pertence a quem teme ao Senhor.",
+      "passage": { "book_code": "PRO", "chapter": 31, "verse_start": 1, "verse_end": 31 }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { FootprintPathConnector } from '@/src/components/FootprintPathConnector'
 import { SwipeableToast } from '@/src/components/SwipeableToast';
 import { TactileButton } from '@/src/components/TactileButton';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
-import { formatSeasonEndDatePtBR, toLocalDateString } from '@/src/domain/dateUtils';
+import { formatSeasonEndDatePtBR } from '@/src/domain/dateUtils';
 import type { Lesson } from '@/src/domain/types';
 import {
   filterActiveSeasonalTrails,
@@ -24,8 +24,9 @@ import { useAppTheme } from '@/src/theme/palette';
 // Deslocamento horizontal formando um caminho fluido em S
 const NODE_OFFSETS = [0, -60, -16, 56, 20, -54, 0];
 
-// Exibe os toasts de boas-vindas apenas uma vez por abertura do app (não ao trocar de aba)
-let hasShownStartupOverlays = false;
+// Exibe os toasts de boas-vindas apenas uma vez por dia/abertura (e permite aparecer se sync baixar sazonal ativa)
+let lastDailyToastDate: string | null = null;
+let lastSeasonalToastDate: string | null = null;
 
 export default function MainMapScreen() {
   const theme = useAppTheme();
@@ -35,13 +36,13 @@ export default function MainMapScreen() {
   const profile = useAppStore((s) => s.profile);
   const completions = useAppStore((s) => s.completions);
   const trails = useAppStore((s) => s.trails);
+  const todayLocal = useAppStore((s) => s.todayLocal);
   const streakNotice = useAppStore((s) => s.streakNotice);
   const dismissStreakNotice = useAppStore((s) => s.dismissStreakNotice);
   const contentUpdateBanner = useAppStore((s) => s.contentUpdateBanner);
   const dismissContentUpdateBanner = useAppStore((s) => s.dismissContentUpdateBanner);
 
   const mainTrails = useMemo(() => filterMainPathTrails(trails), [trails]);
-  const todayLocal = toLocalDateString();
   const activeSeasonal = useMemo(
     () => filterActiveSeasonalTrails(trails, todayLocal),
     [trails, todayLocal]
@@ -97,13 +98,20 @@ export default function MainMapScreen() {
   );
 
   useEffect(() => {
-    if (hasShownStartupOverlays || mainTrails.length === 0) return;
-    hasShownStartupOverlays = true;
-    setShowDailyToast(true);
-    if (activeSeasonal.length > 0) {
+    if (mainTrails.length === 0) return;
+    if (lastDailyToastDate !== todayLocal) {
+      lastDailyToastDate = todayLocal;
+      setShowDailyToast(true);
+    }
+  }, [mainTrails.length, todayLocal]);
+
+  useEffect(() => {
+    if (!primarySeasonal) return;
+    if (lastSeasonalToastDate !== todayLocal) {
+      lastSeasonalToastDate = todayLocal;
       setShowSeasonalToast(true);
     }
-  }, [mainTrails.length, activeSeasonal.length]);
+  }, [primarySeasonal, todayLocal]);
 
   const toggleNodePopover = (lessonKey: string) => {
     playBubbleSound();

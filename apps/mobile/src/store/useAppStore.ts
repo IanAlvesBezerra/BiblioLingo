@@ -53,6 +53,7 @@ export interface LastCompletionSummary {
 interface AppStoreState {
   initialized: boolean;
   loading: boolean;
+  todayLocal: string;
   profile: UserProfile | null;
   completions: LessonCompletion[];
   streakEvents: StreakEvent[];
@@ -65,6 +66,7 @@ interface AppStoreState {
   lastCompletionSummary: LastCompletionSummary | null;
 
   bootstrap: () => Promise<void>;
+  refreshForForeground: () => Promise<void>;
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
   completeLesson: (params: {
@@ -85,6 +87,7 @@ interface AppStoreState {
 export const useAppStore = create<AppStoreState>((set, get) => ({
   initialized: false,
   loading: false,
+  todayLocal: toLocalDateString(),
   profile: null,
   completions: [],
   streakEvents: [],
@@ -142,6 +145,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({
       initialized: true,
       loading: false,
+      todayLocal,
       profile: finalProfile,
       completions: snap.completions,
       streakEvents: finalEvents,
@@ -153,6 +157,59 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     configureNotificationHandler();
     syncLocalNotifications(finalProfile, snap.completions, snap.settings).catch(() => {});
     // Sincronização remota silenciosa em segundo plano (nunca trava o app offline)
+    get().checkForNewTrails(true).catch(() => {});
+  },
+
+  refreshForForeground: async () => {
+    const state = get();
+    if (!state.initialized || !state.profile) return;
+
+    const currentDate = toLocalDateString();
+    if (currentDate === state.todayLocal) {
+      return;
+    }
+
+    const nowUtcIso = new Date().toISOString();
+    const reconciled = reconcileStreakOnOpen(state.profile, currentDate, nowUtcIso);
+    let finalProfile = state.profile;
+    let finalEvents = state.streakEvents;
+    let notice = state.streakNotice;
+
+    if (reconciled.status === 'freeze_used' || reconciled.status === 'streak_reset') {
+      const createdEvents = await persistProfileAndEvents(
+        reconciled.profile,
+        reconciled.events,
+        nowUtcIso
+      );
+      finalProfile = reconciled.profile;
+      finalEvents = [...createdEvents, ...state.streakEvents];
+
+      if (reconciled.status === 'freeze_used') {
+        notice = {
+          type: 'freeze_used',
+          title: 'Congelamento de ofensiva usado!',
+          message:
+            reconciled.freezesConsumed === 1
+              ? `Sua sequência de ${reconciled.profile.current_streak} dia(s) foi protegida ontem. Leia hoje para continuar crescendo!`
+              : `Foram usados ${reconciled.freezesConsumed} congelamentos para proteger sua sequência de ${reconciled.profile.current_streak} dias.`,
+        };
+      } else if (reconciled.previousStreak > 0) {
+        notice = {
+          type: 'streak_reset',
+          title: 'Hora de recomeçar!',
+          message: `Sua ofensiva anterior de ${reconciled.previousStreak} dia(s) foi reiniciada, mas seu recorde continua salvo. Faça a leitura de hoje para iniciar uma nova sequência!`,
+        };
+      }
+    }
+
+    set({
+      todayLocal: currentDate,
+      profile: finalProfile,
+      streakEvents: finalEvents,
+      streakNotice: notice,
+    });
+
+    syncLocalNotifications(finalProfile, state.completions, state.settings).catch(() => {});
     get().checkForNewTrails(true).catch(() => {});
   },
 

@@ -1,7 +1,7 @@
 import quemEJesusJoao from '@/assets/content/quem-e-jesus-joao.json';
 import adventoPromessaCumprida from '@/assets/content/advento-promessa-cumprida.json';
 import { mergeTrailCatalogs } from '@/src/domain/contentSyncEngine';
-import { isSeasonActive } from '@/src/domain/dateUtils';
+import { isSeasonActive, isTrailAvailableOnDate } from '@/src/domain/dateUtils';
 import type { Lesson, TrailBundle } from '@/src/domain/types';
 
 export const BLIVRE_ATTRIBUTION =
@@ -37,11 +37,20 @@ export function filterSeasonalTrails(trails: TrailBundle[]): TrailBundle[] {
   return trails.filter((t) => t.category === 'seasonal');
 }
 
-export function filterActiveSeasonalTrails(
+export function filterVisibleSeasonalTrails(
   trails: TrailBundle[],
   localDate: string
 ): TrailBundle[] {
   return filterSeasonalTrails(trails).filter((t) =>
+    isTrailAvailableOnDate(t.available_from_date, localDate)
+  );
+}
+
+export function filterActiveSeasonalTrails(
+  trails: TrailBundle[],
+  localDate: string
+): TrailBundle[] {
+  return filterVisibleSeasonalTrails(trails, localDate).filter((t) =>
     isSeasonActive(t.season_start_mmdd, t.season_end_mmdd, localDate)
   );
 }

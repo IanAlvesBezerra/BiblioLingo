@@ -50,6 +50,7 @@ export default function RootLayout() {
     Inter_700Bold,
   });
   const bootstrap = useAppStore((s) => s.bootstrap);
+  const refreshForForeground = useAppStore((s) => s.refreshForForeground);
   const initialized = useAppStore((s) => s.initialized);
 
   useEffect(() => {
@@ -57,18 +58,22 @@ export default function RootLayout() {
     preloadSoundEffects();
   }, [bootstrap]);
 
-  // Oculta a barra de navegação do Android (reaparece apenas com deslize da borda)
+  // Oculta a barra de navegação no Android e reconcilia virada de dia ao voltar do segundo plano
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    NavigationBar.setHidden(true);
+    if (Platform.OS === 'android') {
+      NavigationBar.setHidden(true);
+    }
 
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        NavigationBar.setHidden(true);
+        if (Platform.OS === 'android') {
+          NavigationBar.setHidden(true);
+        }
+        refreshForForeground().catch(() => {});
       }
     });
     return () => sub.remove();
-  }, []);
+  }, [refreshForForeground]);
 
   useEffect(() => {
     if (fontError) throw fontError;

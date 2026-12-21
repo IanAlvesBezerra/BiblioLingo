@@ -69,6 +69,7 @@ function main() {
       subtitle: t.subtitle,
       season_start_mmdd: t.season_start_mmdd,
       season_end_mmdd: t.season_end_mmdd,
+      available_from_date: t.available_from_date ?? null,
       theme_color: t.theme_color,
       lesson_count: t.lessons.length,
     })),

@@ -1,13 +1,14 @@
 {
   "id": "quem-e-jesus-joao",
-  "version": 1,
+  "version": 2,
   "category": "main_path",
   "order_in_main_path": 1,
   "title": "Quem é Jesus?",
-  "subtitle": "Conheça quem Cristo é desde o princípio através do Evangelho de João (Parte 1: João 1–7)",
+  "subtitle": "Conheça quem Cristo é do princípio ao fim através de todo o Evangelho de João (João 1–21)",
   "season_start_mmdd": null,
   "season_end_mmdd": null,
-  "theme_color": "#2563EB",
+  "available_from_date": null,
+  "theme_color": "#6E4730",
   "lessons": [
     {
       "id": "joao-d1",
@@ -98,6 +99,188 @@
         "chapter": 7,
         "verse_start": 1,
         "verse_end": 53
+      }
+    },
+    {
+      "id": "joao-d8",
+      "day_number": 8,
+      "title": "A Luz do mundo e a verdade que liberta",
+      "estimated_minutes": 15,
+      "context_intro": "Em meio a fortes confrontos no templo, Jesus demonstra misericórdia sem abrir mão da santidade, declara ser a Luz do mundo e revela sua eternidade com uma frase chocante: 'Antes que Abraão existisse, eu sou'.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 8,
+        "verse_start": 1,
+        "verse_end": 59
+      }
+    },
+    {
+      "id": "joao-d9",
+      "day_number": 9,
+      "title": "O cego de nascença e quem realmente vê",
+      "estimated_minutes": 13,
+      "context_intro": "Ao curar um homem cego desde o nascimento, Jesus expõe o contraste entre o humilde que ganha visão física e espiritual e os líderes religiosos que, afirmando ver, permanecem cegos.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 9,
+        "verse_start": 1,
+        "verse_end": 41
+      }
+    },
+    {
+      "id": "joao-d10",
+      "day_number": 10,
+      "title": "O Bom Pastor que dá a vida pelas ovelhas",
+      "estimated_minutes": 13,
+      "context_intro": "Contrastando com líderes que abandonam o rebanho, Jesus se apresenta como a Porta e o Bom Pastor que conhece suas ovelhas pelo nome e entrega voluntariamente a própria vida por elas.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 10,
+        "verse_start": 1,
+        "verse_end": 42
+      }
+    },
+    {
+      "id": "joao-d11",
+      "day_number": 11,
+      "title": "A Ressurreição e a Vida diante de Lázaro",
+      "estimated_minutes": 15,
+      "context_intro": "Diante da morte do amigo Lázaro, Jesus chora com quem sofre e mostra seu poder soberano sobre a própria morte — um sinal que desperta fé em muitos e acelera a trama contra sua vida.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 11,
+        "verse_start": 1,
+        "verse_end": 57
+      }
+    },
+    {
+      "id": "joao-d12",
+      "day_number": 12,
+      "title": "O perfume em Betânia e a entrada do Rei",
+      "estimated_minutes": 14,
+      "context_intro": "Poucos dias antes da Páscoa, Maria unge os pés de Jesus em devoção, a multidão O aclama como Rei em Jerusalém e Ele anuncia que chegou a hora de ser glorificado como o grão de trigo que morre para dar fruto.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 12,
+        "verse_start": 1,
+        "verse_end": 50
+      }
+    },
+    {
+      "id": "joao-d13",
+      "day_number": 13,
+      "title": "O Mestre que lava os pés e o novo mandamento",
+      "estimated_minutes": 12,
+      "context_intro": "Na última ceia com os discípulos, sabendo que a cruz está próxima, Jesus assume o lugar de servo ao lavar-lhes os pés e deixa o sinal visível de seus seguidores: amar uns aos outros como Ele amou.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 13,
+        "verse_start": 1,
+        "verse_end": 38
+      }
+    },
+    {
+      "id": "joao-d14",
+      "day_number": 14,
+      "title": "O Caminho, a Verdade e a Vida",
+      "estimated_minutes": 11,
+      "context_intro": "Com os corações dos discípulos perturbados pela despedida, Jesus os consola preparando lugar na casa do Pai, declara ser o único caminho até Deus e promete o envio do Espírito Santo.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 14,
+        "verse_start": 1,
+        "verse_end": 31
+      }
+    },
+    {
+      "id": "joao-d15",
+      "day_number": 15,
+      "title": "A Videira verdadeira e o fruto que permanece",
+      "estimated_minutes": 10,
+      "context_intro": "Usando a imagem da videira e dos ramos, Jesus ensina que a vida espiritual e o fruto duradouro nascem de permanecer ligados a Ele, em amor obediente e amizade verdadeira.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 15,
+        "verse_start": 1,
+        "verse_end": 27
+      }
+    },
+    {
+      "id": "joao-d16",
+      "day_number": 16,
+      "title": "O Consolador e a paz que vence o mundo",
+      "estimated_minutes": 12,
+      "context_intro": "Jesus prepara os discípulos para as aflições que virão, explica a obra do Espírito da verdade e garante que a tristeza da despedida se transformará em uma alegria que ninguém poderá tirar.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 16,
+        "verse_start": 1,
+        "verse_end": 33
+      }
+    },
+    {
+      "id": "joao-d17",
+      "day_number": 17,
+      "title": "A oração de Jesus pelos seus discípulos",
+      "estimated_minutes": 10,
+      "context_intro": "Antes de atravessar rumo ao jardim onde seria preso, Jesus ergue os olhos ao céu e ora ao Pai — por si mesmo, pelos discípulos presentes e por todos os que creriam nEle ao longo da história.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 17,
+        "verse_start": 1,
+        "verse_end": 26
+      }
+    },
+    {
+      "id": "joao-d18",
+      "day_number": 18,
+      "title": "A entrega no jardim e o Reino que não é deste mundo",
+      "estimated_minutes": 13,
+      "context_intro": "Na noite da traição, Jesus não foge nem resiste pela espada: entrega-se livremente para proteger os seus, enfrenta a negação de Pedro e afirma diante de Pilatos que veio dar testemunho da verdade.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 18,
+        "verse_start": 1,
+        "verse_end": 40
+      }
+    },
+    {
+      "id": "joao-d19",
+      "day_number": 19,
+      "title": "Está consumado: a cruz do Rei",
+      "estimated_minutes": 14,
+      "context_intro": "Acompanhamos o ponto mais alto do Evangelho de João: cada detalhe da crucificação cumpre as Escrituras, revelando o Cordeiro de Deus que consuma a obra da salvação até o último fôlego.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 19,
+        "verse_start": 1,
+        "verse_end": 42
+      }
+    },
+    {
+      "id": "joao-d20",
+      "day_number": 20,
+      "title": "O túmulo vazio: Meu Senhor e meu Deus",
+      "estimated_minutes": 11,
+      "context_intro": "Na manhã do primeiro dia da semana, o túmulo está vazio: Jesus ressuscitado chama Maria pelo nome, traz paz aos discípulos temerosos e conduz Tomé à confissão máxima de todo o livro.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 20,
+        "verse_start": 1,
+        "verse_end": 31
+      }
+    },
+    {
+      "id": "joao-d21",
+      "day_number": 21,
+      "title": "À beira do mar: restauração e chamado",
+      "estimated_minutes": 10,
+      "context_intro": "Encerramos o Evangelho de João à beira do mar de Tiberíades, onde Jesus prepara o pão para os discípulos, restaura Pedro com ternura após suas negações e renova o convite pessoal: 'Segue-me'.",
+      "passage": {
+        "book_code": "JHN",
+        "chapter": 21,
+        "verse_start": 1,
+        "verse_end": 25
       }
     }
   ]

@@ -41,7 +41,10 @@ export function ThemeToggleButton({ showLabel = false }: ThemeToggleButtonProps)
         },
       ]}
     >
-      <AppIcon name={theme.isDark ? 'sun' : 'moon'} size={20} />
+      <AppIcon
+        name={showLabel ? (theme.isDark ? 'moon' : 'sun') : theme.isDark ? 'sun' : 'moon'}
+        size={20}
+      />
       {showLabel && (
         <Text
           maxFontSizeMultiplier={1.2}
@@ -53,7 +56,7 @@ export function ThemeToggleButton({ showLabel = false }: ThemeToggleButtonProps)
             },
           ]}
         >
-          {theme.isDark ? 'Vigília' : 'Pergaminho'}
+          {theme.isDark ? 'Vigília · Tema escuro' : 'Pergaminho · Tema claro'}
         </Text>
       )}
     </Pressable>

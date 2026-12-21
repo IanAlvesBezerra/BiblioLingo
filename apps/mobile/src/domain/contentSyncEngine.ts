@@ -11,6 +11,7 @@ export interface RemoteTrailManifestEntry {
   subtitle: string;
   season_start_mmdd: string | null;
   season_end_mmdd: string | null;
+  available_from_date?: string | null;
   theme_color: string;
   lesson_count: number;
 }

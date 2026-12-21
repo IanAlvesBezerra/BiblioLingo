@@ -28,6 +28,7 @@ export const TrailPlanSchema = z.object({
   subtitle: z.string().min(5),
   season_start_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
   season_end_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
+  available_from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   theme_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   lessons: z.array(TrailPlanLessonSchema).min(1),
 });
@@ -96,6 +97,7 @@ export const TrailBundleSchema = z.object({
   subtitle: z.string().min(5),
   season_start_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
   season_end_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
+  available_from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   theme_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
   review_status: z.enum(["draft", "approved"]),
   lessons: z.array(GeneratedLessonSchema).min(1),

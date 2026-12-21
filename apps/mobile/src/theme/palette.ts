@@ -184,8 +184,19 @@ const TRAIL_THEMES: Record<string, { light: string; dark: string }> = {
   'atos-e-epistolas': { light: '#475D66', dark: '#8EB0BD' },
   'pascoa-7-dias': { light: '#7D3530', dark: '#D4827C' },
   'advento-promessa-cumprida': { light: '#3F523D', dark: '#8BA687' },
+  'proverbios-sabedoria-diaria': { light: '#6A6242', dark: '#C4BA8A' },
   'ano-novo': { light: '#6A6242', dark: '#C4BA8A' },
 };
+
+function isDarkHexColor(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance < 0.48;
+}
 
 export function useAppTheme(): AppTheme {
   const systemScheme = useColorScheme();
@@ -201,8 +212,11 @@ export function useAppTheme(): AppTheme {
     fonts: THEME_FONTS,
     getTrailAccent: (trailId: string, fallback?: string) => {
       const mapped = TRAIL_THEMES[trailId];
-      if (!mapped) return fallback ?? colors.primary;
-      return isDark ? mapped.dark : mapped.light;
+      if (mapped) return isDark ? mapped.dark : mapped.light;
+      if (fallback && isDark && isDarkHexColor(fallback)) {
+        return colors.primary;
+      }
+      return fallback ?? colors.primary;
     },
   };
 }

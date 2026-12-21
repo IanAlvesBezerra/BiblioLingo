@@ -5,8 +5,8 @@ import { useRouter } from 'expo-router';
 import { AppIcon } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
-import { isSeasonActive, toLocalDateString } from '@/src/domain/dateUtils';
-import { filterSeasonalTrails } from '@/src/services/contentService';
+import { isSeasonActive } from '@/src/domain/dateUtils';
+import { filterVisibleSeasonalTrails } from '@/src/services/contentService';
 import { playStartReadingSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
@@ -17,9 +17,7 @@ export default function SeasonalTrailsScreen() {
   const router = useRouter();
   const completions = useAppStore((s) => s.completions);
   const trails = useAppStore((s) => s.trails);
-
-  const todayLocal = toLocalDateString();
-  const seasonalTrails = useMemo(() => filterSeasonalTrails(trails), [trails]);
+  const todayLocal = useAppStore((s) => s.todayLocal);
 
   const completedSet = useMemo(() => {
     const s = new Set<string>();
@@ -28,6 +26,21 @@ export default function SeasonalTrailsScreen() {
     }
     return s;
   }, [completions]);
+
+  const seasonalTrails = useMemo(() => {
+    const visible = filterVisibleSeasonalTrails(trails, todayLocal);
+    return [...visible].sort((a, b) => {
+      const aActive = isSeasonActive(a.season_start_mmdd, a.season_end_mmdd, todayLocal) ? 1 : 0;
+      const bActive = isSeasonActive(b.season_start_mmdd, b.season_end_mmdd, todayLocal) ? 1 : 0;
+      if (aActive !== bActive) return bActive - aActive;
+
+      const aStarted = a.lessons.some((l) => completedSet.has(`${a.id}:${l.id}`)) ? 1 : 0;
+      const bStarted = b.lessons.some((l) => completedSet.has(`${b.id}:${l.id}`)) ? 1 : 0;
+      if (aStarted !== bStarted) return bStarted - aStarted;
+
+      return a.title.localeCompare(b.title);
+    });
+  }, [trails, todayLocal, completedSet]);
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: palette.bg }]} edges={['top']}>
@@ -170,7 +183,7 @@ export default function SeasonalTrailsScreen() {
                             { color: palette.textMuted, fontFamily: theme.fonts.ui },
                           ]}
                         >
-                          ~{lesson.estimated_minutes} min · 10 perguntas
+                          ~{lesson.estimated_minutes} min · {lesson.questions.length} perguntas
                         </Text>
                       </View>
 

@@ -18,6 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 const BIBLE_PATH = path.join(REPO_ROOT, "content", "bible", "blivre.json");
 const PLANS_DIR = path.join(REPO_ROOT, "content", "plans");
+const DRAFTS_DIR = path.join(REPO_ROOT, "content", "drafts");
 const GENERATED_DIR = path.join(REPO_ROOT, "content", "generated");
 
 function sleep(ms: number) {
@@ -65,23 +66,50 @@ function isRetryableApiError(err: unknown): boolean {
   );
 }
 
-async function withRetry<T>(label: string, fn: () => Promise<T>): Promise<T> {
-  const backoffMs = [5000, 15000, 30000, 60000];
-  for (let attempt = 0; attempt <= backoffMs.length; attempt++) {
-    try {
-      return await fn();
-    } catch (err) {
-      if (!isRetryableApiError(err) || attempt === backoffMs.length) {
-        throw err;
+function isFallbackEligibleError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  const status = (err as { status?: number })?.status;
+  return isRetryableApiError(err) || status === 404 || msg.includes("NOT_FOUND");
+}
+
+async function withRetryAndFallback<T>(
+  label: string,
+  models: string[],
+  fn: (model: string) => Promise<T>
+): Promise<T> {
+  const backoffMs = [4000, 10000, 20000];
+  let lastErr: unknown;
+
+  for (let mIdx = 0; mIdx < models.length; mIdx++) {
+    const activeModel = models[mIdx];
+    for (let attempt = 0; attempt <= backoffMs.length; attempt++) {
+      try {
+        return await fn(activeModel);
+      } catch (err) {
+        lastErr = err;
+        if (!isFallbackEligibleError(err)) {
+          throw err;
+        }
+        const isNotFound =
+          (err as { status?: number })?.status === 404 ||
+          (err instanceof Error && err.message.includes("NOT_FOUND"));
+        if (isNotFound || attempt === backoffMs.length) {
+          if (mIdx < models.length - 1) {
+            console.warn(
+              `  [Fallback] ${activeModel} indisponível em ${label}. Tentando ${models[mIdx + 1]}...`
+            );
+          }
+          break;
+        }
+        const wait = backoffMs[attempt];
+        console.warn(
+          `  [Retry ${attempt + 1}/${backoffMs.length}] ${activeModel} ocupada (503/429) em ${label}. Aguardando ${wait / 1000}s...`
+        );
+        await sleep(wait);
       }
-      const wait = backoffMs[attempt];
-      console.warn(
-        `  [Retry ${attempt + 1}/${backoffMs.length}] API ocupada (503/429) em ${label}. Aguardando ${wait / 1000}s...`
-      );
-      await sleep(wait);
     }
   }
-  throw new Error("Retry exaurido.");
+  throw lastErr ?? new Error("Retry exaurido.");
 }
 
 function extractVerses(
@@ -260,13 +288,19 @@ async function main() {
   const bible = JSON.parse(fs.readFileSync(BIBLE_PATH, "utf8")) as BibleDatabase;
   const plan = TrailPlanSchema.parse(JSON.parse(fs.readFileSync(planPath, "utf8")));
 
-  fs.mkdirSync(GENERATED_DIR, { recursive: true });
-  const outputPath = path.join(GENERATED_DIR, `${trailId}.json`);
+  fs.mkdirSync(DRAFTS_DIR, { recursive: true });
+  const outputPath = path.join(DRAFTS_DIR, `${trailId}.json`);
+  const approvedFallbackPath = path.join(GENERATED_DIR, `${trailId}.json`);
 
-  // Preserva lições já geradas se estiver usando --day N
+  // Preserva lições já geradas (lê primeiro de content/drafts e, se não existir, de content/generated)
   let existingLessonsById = new Map<string, GeneratedLesson>();
-  if (fs.existsSync(outputPath)) {
-    const existingRaw = JSON.parse(fs.readFileSync(outputPath, "utf8")) as Partial<TrailBundle>;
+  const existingSourcePath = fs.existsSync(outputPath)
+    ? outputPath
+    : fs.existsSync(approvedFallbackPath)
+    ? approvedFallbackPath
+    : null;
+  if (existingSourcePath) {
+    const existingRaw = JSON.parse(fs.readFileSync(existingSourcePath, "utf8")) as Partial<TrailBundle>;
     if (Array.isArray(existingRaw.lessons)) {
       for (const l of existingRaw.lessons) {
         if (l && l.id) existingLessonsById.set(l.id, l);
@@ -275,8 +309,19 @@ async function main() {
   }
 
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const delayMs = Number.parseInt(process.env.RATE_LIMIT_DELAY_MS || "4500", 10);
+  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const modelCandidates = Array.from(
+    new Set([
+      primaryModel,
+      "gemini-3.5-flash",
+      "gemini-3.1-flash-lite",
+      primaryModel,
+    ])
+  );
+  // Permite tentar o modelo principal novamente após fallback caso o pico de 503 tenha passado
+  const fallbackChain = [primaryModel, "gemini-3.5-flash", "gemini-3.1-flash-lite", primaryModel];
+  void modelCandidates;
+  const delayMs = Number.parseInt(process.env.RATE_LIMIT_DELAY_MS || "5500", 10);
 
   const lessonsToProcess = plan.lessons.filter((l) => {
     if (dayFilter !== null && l.day_number !== dayFilter) return false;
@@ -293,7 +338,7 @@ async function main() {
   }
 
   console.log(
-    `Gerando ${lessonsToProcess.length} lição(ões) para "${plan.title}" usando ${model}...`
+    `Gerando ${lessonsToProcess.length} lição(ões) para "${plan.title}" usando ${primaryModel} (fallback: ${modelCandidates.slice(1).join(", ")})...`
   );
 
   const persistProgress = () => {
@@ -310,6 +355,7 @@ async function main() {
       subtitle: plan.subtitle,
       season_start_mmdd: plan.season_start_mmdd,
       season_end_mmdd: plan.season_end_mmdd,
+      available_from_date: plan.available_from_date ?? null,
       theme_color: plan.theme_color,
       review_status: "draft",
       lessons: orderedLessons,
@@ -327,16 +373,19 @@ async function main() {
       `[Dia ${lessonPlan.day_number}] ${lessonPlan.title} (${referenceLabel} — ${verses.length} versículos)...`
     );
 
-    const generated = await withRetry(`Dia ${lessonPlan.day_number}`, () =>
-      generateLessonQuiz(
-        ai,
-        model,
-        plan.title,
-        lessonPlan.title,
-        lessonPlan.context_intro,
-        referenceLabel,
-        verses
-      )
+    const generated = await withRetryAndFallback(
+      `Dia ${lessonPlan.day_number}`,
+      fallbackChain,
+      (activeModel) =>
+        generateLessonQuiz(
+          ai,
+          activeModel,
+          plan.title,
+          lessonPlan.title,
+          lessonPlan.context_intro,
+          referenceLabel,
+          verses
+        )
     );
 
     const normalizedQuestions: Question[] = generated.questions.map((q, idx) => {
@@ -399,7 +448,7 @@ async function main() {
 
   console.log(`\nRascunho completo salvo e validado com Zod em:\n${outputPath}`);
   console.log(
-    `Revise as perguntas e altere "review_status" para "approved" antes de rodar npm run build-bundles.`
+    `Revise e aprove pelo painel (npm run review) — ao aprovar, o arquivo é movido para content/generated/ pronto para build-bundles e git commit.`
   );
 }
 

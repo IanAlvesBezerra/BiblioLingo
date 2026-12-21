@@ -1,20 +1,21 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T21:03:53.899Z",
+  "generated_at": "2026-12-21T17:17:16.453Z",
   "trails": [
     {
       "id": "quem-e-jesus-joao",
-      "version": 1,
+      "version": 2,
       "min_app_version": "1.0.0",
       "file": "quem-e-jesus-joao.json",
       "category": "main_path",
       "order_in_main_path": 1,
       "title": "Quem é Jesus?",
-      "subtitle": "Conheça quem Cristo é desde o princípio através do Evangelho de João (Parte 1: João 1–7)",
+      "subtitle": "Conheça quem Cristo é do princípio ao fim através de todo o Evangelho de João (João 1–21)",
       "season_start_mmdd": null,
       "season_end_mmdd": null,
-      "theme_color": "#2563EB",
-      "lesson_count": 7
+      "available_from_date": null,
+      "theme_color": "#6E4730",
+      "lesson_count": 21
     },
     {
       "id": "advento-promessa-cumprida",
@@ -27,6 +28,7 @@
       "subtitle": "De Gênesis a Belém: como toda a Bíblia preparou a chegada de Cristo",
       "season_start_mmdd": "11-25",
       "season_end_mmdd": "12-31",
+      "available_from_date": null,
       "theme_color": "#B45309",
       "lesson_count": 7
     }

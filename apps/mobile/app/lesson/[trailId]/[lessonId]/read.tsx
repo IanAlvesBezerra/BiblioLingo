@@ -31,11 +31,12 @@ export default function ReadLessonScreen() {
   }>();
 
   const fontScale = useAppStore((s) => s.settings.font_scale);
+  const trails = useAppStore((s) => s.trails);
   const updateSetting = useAppStore((s) => s.updateSetting);
 
   const data = useMemo(
-    () => (trailId && lessonId ? getLessonByIds(trailId, lessonId) : undefined),
-    [trailId, lessonId]
+    () => (trailId && lessonId ? getLessonByIds(trailId, lessonId, trails) : undefined),
+    [trailId, lessonId, trails]
   );
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);

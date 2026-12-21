@@ -6,6 +6,7 @@ import {
   diffLocalDates,
   formatSeasonEndDatePtBR,
   isSeasonActive,
+  isTrailAvailableOnDate,
 } from '../dateUtils';
 import {
   INITIAL_STREAK_FREEZES,
@@ -307,6 +308,9 @@ test('dateUtils: temporadas com virada de ano e limpeza de colchetes BLIVRE', ()
   assert.equal(formatSeasonEndDatePtBR('11-25', '01-06', '2026-12-21'), '06/01/2027');
   assert.equal(formatSeasonEndDatePtBR('11-25', '01-06', '2027-01-02'), '06/01/2027');
   assert.equal(formatSeasonEndDatePtBR(null, null, '2026-12-21'), null);
+  assert.equal(isTrailAvailableOnDate(null, '2026-12-21'), true);
+  assert.equal(isTrailAvailableOnDate('2027-01-01', '2026-12-21'), false);
+  assert.equal(isTrailAvailableOnDate('2027-01-01', '2027-01-01'), true);
   assert.equal(
     cleanVerseDisplayText('Ele não era a Luz; mas [veio ] para dar testemunho [da Luz ] .'),
     'Ele não era a Luz; mas veio para dar testemunho da Luz.'

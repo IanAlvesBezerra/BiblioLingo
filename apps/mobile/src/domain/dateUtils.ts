@@ -33,6 +33,18 @@ export function addDaysToLocalDate(yyyyMmDd: string, days: number): string {
 }
 
 /**
+ * Verifica se uma trilha já atingiu sua data programada de liberação (YYYY-MM-DD).
+ * Quando `availableFromDate` não é informado, a trilha está liberada imediatamente.
+ */
+export function isTrailAvailableOnDate(
+  availableFromDate: string | null | undefined,
+  localDate: string
+): boolean {
+  if (!availableFromDate) return true;
+  return localDate >= availableFromDate;
+}
+
+/**
  * Verifica se uma trilha sazonal está dentro da sua janela de destaque (MM-DD).
  * Suporta janelas que viram o ano (ex.: 11-25 até 01-06).
  */

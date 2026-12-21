@@ -50,11 +50,12 @@ export default function QuizLessonScreen() {
   }>();
 
   const fontScale = useAppStore((s) => s.settings.font_scale);
+  const trails = useAppStore((s) => s.trails);
   const completeLesson = useAppStore((s) => s.completeLesson);
 
   const data = useMemo(
-    () => (trailId && lessonId ? getLessonByIds(trailId, lessonId) : undefined),
-    [trailId, lessonId]
+    () => (trailId && lessonId ? getLessonByIds(trailId, lessonId, trails) : undefined),
+    [trailId, lessonId, trails]
   );
 
   const questionsById = useMemo(() => {
