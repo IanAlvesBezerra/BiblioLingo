@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { AppIcon } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
 import { isSeasonActive, toLocalDateString } from '@/src/domain/dateUtils';
@@ -90,6 +91,7 @@ export default function SeasonalTrailsScreen() {
                     },
                   ]}
                 >
+                  {activeNow && <AppIcon name="sparkles" size={17} />}
                   <Text
                     style={[
                       styles.badgeText,
@@ -99,7 +101,7 @@ export default function SeasonalTrailsScreen() {
                       },
                     ]}
                   >
-                    {activeNow ? '✨ TEMPORADA ATIVA' : 'FORA DE TEMPORADA'}
+                    {activeNow ? 'TEMPORADA ATIVA' : 'FORA DE TEMPORADA'}
                   </Text>
                 </View>
                 <Text
@@ -217,6 +219,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,

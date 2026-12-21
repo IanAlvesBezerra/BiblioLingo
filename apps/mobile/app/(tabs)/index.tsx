@@ -1,12 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { AppIcon } from '@/src/components/AppIcon';
 import { FootprintPathConnector } from '@/src/components/FootprintPathConnector';
+import { SwipeableToast } from '@/src/components/SwipeableToast';
 import { TactileButton } from '@/src/components/TactileButton';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
-import { toLocalDateString } from '@/src/domain/dateUtils';
+import { formatSeasonEndDatePtBR, toLocalDateString } from '@/src/domain/dateUtils';
 import type { Lesson } from '@/src/domain/types';
 import {
   filterActiveSeasonalTrails,
@@ -21,6 +23,9 @@ import { useAppTheme } from '@/src/theme/palette';
 
 // Deslocamento horizontal formando um caminho fluido em S
 const NODE_OFFSETS = [0, -60, -16, 56, 20, -54, 0];
+
+// Exibe os toasts de boas-vindas apenas uma vez por abertura do app (não ao trocar de aba)
+let hasShownStartupOverlays = false;
 
 export default function MainMapScreen() {
   const theme = useAppTheme();
@@ -74,7 +79,31 @@ export default function MainMapScreen() {
   }, [mainTrails, completedLessonKeys]);
 
   const [openLessonKey, setOpenLessonKey] = useState<string | null>(null);
+  const [showDailyToast, setShowDailyToast] = useState(false);
+  const [showSeasonalToast, setShowSeasonalToast] = useState(false);
   const completedToday = profile?.last_completed_local_date === todayLocal;
+
+  const primarySeasonal = activeSeasonal[0] ?? null;
+  const seasonalEndDate = useMemo(
+    () =>
+      primarySeasonal
+        ? formatSeasonEndDatePtBR(
+            primarySeasonal.season_start_mmdd,
+            primarySeasonal.season_end_mmdd,
+            todayLocal
+          )
+        : null,
+    [primarySeasonal, todayLocal]
+  );
+
+  useEffect(() => {
+    if (hasShownStartupOverlays || mainTrails.length === 0) return;
+    hasShownStartupOverlays = true;
+    setShowDailyToast(true);
+    if (activeSeasonal.length > 0) {
+      setShowSeasonalToast(true);
+    }
+  }, [mainTrails.length, activeSeasonal.length]);
 
   const toggleNodePopover = (lessonKey: string) => {
     playBubbleSound();
@@ -109,177 +138,108 @@ export default function MainMapScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: palette.bg }]} edges={['top']}>
       <TopStatsBar />
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Aviso de novas trilhas baixadas em segundo plano */}
-        {contentUpdateBanner && (
-          <View
-            style={[
-              styles.noticeCard,
-              {
-                borderRadius: 16,
-                backgroundColor: palette.successSoft,
-                borderColor: palette.success,
-              },
-            ]}
-          >
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text
-                style={[
-                  styles.noticeTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                ]}
-              >
-                ✨ Novidades no catálogo
-              </Text>
-              <Text
-                style={[
-                  styles.noticeBody,
-                  { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                ]}
-              >
-                {contentUpdateBanner}
-              </Text>
-            </View>
-            <Pressable onPress={dismissContentUpdateBanner} style={styles.dismissBtn}>
-              <Text
-                style={[
-                  styles.dismissText,
-                  { color: palette.text, fontFamily: theme.fonts.uiBold },
-                ]}
-              >
-                OK
-              </Text>
-            </Pressable>
-          </View>
-        )}
-
-        {/* Aviso de Freeze ou Reset de Ofensiva */}
-        {streakNotice && (
-          <View
-            style={[
-              styles.noticeCard,
-              {
-                borderRadius: 16,
-                backgroundColor:
-                  streakNotice.type === 'freeze_used'
-                    ? palette.freezeSoft
-                    : palette.warningSoft,
-                borderColor:
-                  streakNotice.type === 'freeze_used' ? palette.freeze : palette.warning,
-              },
-            ]}
-          >
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text
-                style={[
-                  styles.noticeTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                ]}
-              >
-                {streakNotice.type === 'freeze_used' ? '🧊 ' : '🔥 '}
-                {streakNotice.title}
-              </Text>
-              <Text
-                style={[
-                  styles.noticeBody,
-                  { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                ]}
-              >
-                {streakNotice.message}
-              </Text>
-            </View>
-            <Pressable onPress={dismissStreakNotice} style={styles.dismissBtn}>
-              <Text
-                style={[
-                  styles.dismissText,
-                  { color: palette.text, fontFamily: theme.fonts.uiBold },
-                ]}
-              >
-                OK
-              </Text>
-            </Pressable>
-          </View>
-        )}
-
-        {/* Status Diário */}
-        <View
-          style={[
-            styles.dailyCard,
-            {
-              borderRadius: 16,
-              borderWidth: 1,
-              backgroundColor: completedToday ? palette.successSoft : palette.surface,
-              borderColor: completedToday ? palette.success : palette.border,
-            },
-          ]}
-        >
-          <Text style={styles.dailyEmoji}>{completedToday ? '✅' : '📖'}</Text>
-          <View style={{ flex: 1 }}>
-            <Text
+      <View style={styles.bodyWrap}>
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Aviso de novas trilhas baixadas em segundo plano */}
+          {contentUpdateBanner && (
+            <View
               style={[
-                styles.dailyTitle,
-                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                styles.noticeCard,
+                {
+                  borderRadius: 16,
+                  backgroundColor: palette.successSoft,
+                  borderColor: palette.success,
+                },
               ]}
             >
-              {completedToday
-                ? 'Leitura de hoje concluída!'
-                : 'Sua leitura diária está te esperando'}
-            </Text>
-            <Text
+              <View style={{ flex: 1, gap: 2 }}>
+                <View style={styles.inlineTitleRow}>
+                  <AppIcon name="sparkles" size={22} />
+                  <Text
+                    style={[
+                      styles.noticeTitle,
+                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                    ]}
+                  >
+                    Novidades no catálogo
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.noticeBody,
+                    { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                  ]}
+                >
+                  {contentUpdateBanner}
+                </Text>
+              </View>
+              <Pressable onPress={dismissContentUpdateBanner} style={styles.dismissBtn}>
+                <Text
+                  style={[
+                    styles.dismissText,
+                    { color: palette.text, fontFamily: theme.fonts.uiBold },
+                  ]}
+                >
+                  OK
+                </Text>
+              </Pressable>
+            </View>
+          )}
+
+          {/* Aviso de Freeze ou Reset de Ofensiva */}
+          {streakNotice && (
+            <View
               style={[
-                styles.dailySub,
-                { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                styles.noticeCard,
+                {
+                  borderRadius: 16,
+                  backgroundColor:
+                    streakNotice.type === 'freeze_used'
+                      ? palette.freezeSoft
+                      : palette.warningSoft,
+                  borderColor:
+                    streakNotice.type === 'freeze_used' ? palette.freeze : palette.warning,
+                },
               ]}
             >
-              {completedToday
-                ? 'Ofensiva garantida hoje. Você ainda pode avançar na trilha ou explorar uma sazonal.'
-                : 'Complete uma leitura hoje (aqui ou nas Sazonais) para somar +1 dia na ofensiva.'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Atalho discreto para Trilha Sazonal ativa (Opcional) */}
-        {activeSeasonal.length > 0 && (
-          <Pressable
-            onPress={() => {
-              playBubbleSound();
-              router.push('/(tabs)/seasonal');
-            }}
-            style={[
-              styles.seasonalBanner,
-              {
-                borderRadius: 14,
-                borderWidth: 1,
-                borderStyle: 'dashed',
-                backgroundColor: palette.seasonalSoft,
-                borderColor: palette.gold,
-              },
-            ]}
-          >
-            <Text style={styles.seasonalEmoji}>✨</Text>
-            <View style={{ flex: 1 }}>
-              <Text
-                style={[
-                  styles.seasonalKicker,
-                  { color: palette.seasonal, fontFamily: theme.fonts.uiBold },
-                ]}
-              >
-                OPCIONAL · CONTA PARA A OFENSIVA
-              </Text>
-              <Text
-                style={[
-                  styles.seasonalTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                ]}
-              >
-                {activeSeasonal[0].title}
-              </Text>
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={styles.inlineTitleRow}>
+                  <AppIcon
+                    name={streakNotice.type === 'freeze_used' ? 'freeze' : 'flame'}
+                    size={22}
+                  />
+                  <Text
+                    style={[
+                      styles.noticeTitle,
+                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                    ]}
+                  >
+                    {streakNotice.title}
+                  </Text>
+                </View>
+                <Text
+                  style={[
+                    styles.noticeBody,
+                    { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                  ]}
+                >
+                  {streakNotice.message}
+                </Text>
+              </View>
+              <Pressable onPress={dismissStreakNotice} style={styles.dismissBtn}>
+                <Text
+                  style={[
+                    styles.dismissText,
+                    { color: palette.text, fontFamily: theme.fonts.uiBold },
+                  ]}
+                >
+                  OK
+                </Text>
+              </Pressable>
             </View>
-            <Text style={[styles.seasonalArrow, { color: palette.seasonal }]}>→</Text>
-          </Pressable>
-        )}
+          )}
 
-        {/* Renderização sequencial de TODAS as trilhas do Mapa Principal */}
+          {/* Renderização sequencial de TODAS as trilhas do Mapa Principal */}
         {mainTrails.map((trail, trailIdx) => {
           const completedCount = trail.lessons.filter((l) =>
             completedLessonKeys.has(`${trail.id}:${l.id}`)
@@ -443,21 +403,33 @@ export default function MainMapScreen() {
                                     },
                                   ]}
                                 >
-                                  <Text
-                                    style={[
-                                      styles.nodeIcon,
-                                      {
-                                        color: nodeTextColor,
-                                        fontFamily: theme.fonts.uiBold,
-                                      },
-                                    ]}
-                                  >
-                                    {isCompleted
-                                      ? '✓'
-                                      : isUnlocked
-                                      ? `${lesson.day_number}`
-                                      : '🔒'}
-                                  </Text>
+                                  {isCompleted ? (
+                                    <Text
+                                      style={[
+                                        styles.nodeIcon,
+                                        {
+                                          color: nodeTextColor,
+                                          fontFamily: theme.fonts.uiBold,
+                                        },
+                                      ]}
+                                    >
+                                      ✓
+                                    </Text>
+                                  ) : isUnlocked ? (
+                                    <Text
+                                      style={[
+                                        styles.nodeIcon,
+                                        {
+                                          color: nodeTextColor,
+                                          fontFamily: theme.fonts.uiBold,
+                                        },
+                                      ]}
+                                    >
+                                      {lesson.day_number}
+                                    </Text>
+                                  ) : (
+                                    <AppIcon name="lock" size={28} />
+                                  )}
                                 </View>
                               </View>
                             )}
@@ -597,13 +569,112 @@ export default function MainMapScreen() {
             </View>
           );
         })}
-      </ScrollView>
+        </ScrollView>
+
+        {/* Notificações flutuantes em sobreposição ao abrir o app */}
+        {(showDailyToast || (showSeasonalToast && primarySeasonal)) && (
+          <View pointerEvents="box-none" style={styles.toastOverlay}>
+            {showDailyToast && (
+              <SwipeableToast
+                durationMs={5000}
+                entryDelayMs={140}
+                accentColor={completedToday ? palette.success : palette.primary}
+                cardStyle={{
+                  backgroundColor: completedToday ? palette.successSoft : palette.surface,
+                  borderColor: completedToday ? palette.success : palette.border,
+                  shadowColor: palette.shadowColor,
+                }}
+                onDismiss={() => setShowDailyToast(false)}
+              >
+                <AppIcon name={completedToday ? 'check_badge' : 'book'} size={30} />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      styles.dailyTitle,
+                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                    ]}
+                  >
+                    {completedToday
+                      ? 'Leitura de hoje concluída!'
+                      : 'Sua leitura diária está te esperando'}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.dailySub,
+                      { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {completedToday
+                      ? 'Ofensiva garantida hoje. Você pode seguir na trilha ou ver uma sazonal.'
+                      : 'Conclua uma leitura hoje para somar +1 dia na sua ofensiva.'}
+                  </Text>
+                </View>
+              </SwipeableToast>
+            )}
+
+            {showSeasonalToast && primarySeasonal && (
+              <SwipeableToast
+                durationMs={7000}
+                entryDelayMs={320}
+                accentColor={palette.gold}
+                cardStyle={{
+                  backgroundColor: palette.seasonalSoft,
+                  borderColor: palette.gold,
+                  shadowColor: palette.shadowColor,
+                }}
+                onPress={() => {
+                  playBubbleSound();
+                  router.push('/(tabs)/seasonal');
+                }}
+                onDismiss={() => setShowSeasonalToast(false)}
+              >
+                <AppIcon name="sparkles" size={28} />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    style={[
+                      styles.seasonalKicker,
+                      { color: palette.seasonal, fontFamily: theme.fonts.uiSemiBold },
+                    ]}
+                  >
+                    {seasonalEndDate
+                      ? `Trilha Sazonal disponível até ${seasonalEndDate}`
+                      : 'Trilha Sazonal disponível'}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.seasonalTitle,
+                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {primarySeasonal.title}
+                  </Text>
+                </View>
+                <Text style={[styles.seasonalArrow, { color: palette.seasonal }]}>→</Text>
+              </SwipeableToast>
+            )}
+          </View>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  bodyWrap: {
+    flex: 1,
+    position: 'relative',
+  },
+  toastOverlay: {
+    position: 'absolute',
+    top: 10,
+    left: 16,
+    right: 16,
+    zIndex: 20,
+    gap: 8,
+  },
   scrollContent: {
     paddingHorizontal: 20,
     paddingVertical: 16,
@@ -620,27 +691,18 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     gap: 12,
   },
-  noticeTitle: { fontSize: 15, fontWeight: '800' },
+  inlineTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  noticeTitle: { fontSize: 15, fontWeight: '800', flexShrink: 1 },
   noticeBody: { fontSize: 13, lineHeight: 19 },
   dismissBtn: { paddingHorizontal: 10, paddingVertical: 6 },
   dismissText: { fontWeight: '800', fontSize: 13 },
-  dailyCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    gap: 12,
-  },
-  dailyEmoji: { fontSize: 22 },
-  dailyTitle: { fontSize: 15, fontWeight: '800' },
-  dailySub: { fontSize: 13, lineHeight: 19, marginTop: 2 },
-  seasonalBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    gap: 12,
-  },
-  seasonalEmoji: { fontSize: 20 },
-  seasonalKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
+  dailyTitle: { fontSize: 14.5, fontWeight: '800' },
+  dailySub: { fontSize: 12.5, lineHeight: 17.5, marginTop: 2 },
+  seasonalKicker: { fontSize: 12, fontWeight: '700' },
   seasonalTitle: { fontSize: 15, fontWeight: '700', marginTop: 2 },
   seasonalArrow: { fontSize: 20, fontWeight: '800' },
   trailHeader: {

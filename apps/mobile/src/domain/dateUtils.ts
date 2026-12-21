@@ -51,6 +51,28 @@ export function isSeasonActive(
 }
 
 /**
+ * Retorna a data de encerramento de uma trilha sazonal ativa formatada em DD/MM/AAAA.
+ * Se a janela vira o ano (ex.: 11-25 até 01-06) e hoje está antes da virada, usa o ano seguinte.
+ */
+export function formatSeasonEndDatePtBR(
+  startMmDd: string | null,
+  endMmDd: string | null,
+  localDate: string
+): string | null {
+  if (!endMmDd || !/^\d{2}-\d{2}$/.test(endMmDd)) return null;
+  const currentYear = Number(localDate.slice(0, 4));
+  const currentMmDd = localDate.slice(5, 10);
+  const [endMonth, endDay] = endMmDd.split('-');
+
+  let endYear = currentYear;
+  if (startMmDd && startMmDd > endMmDd && currentMmDd >= startMmDd) {
+    endYear = currentYear + 1;
+  }
+
+  return `${endDay}/${endMonth}/${endYear}`;
+}
+
+/**
  * Limpa artefatos de colchetes do VPL da BLIVRE (ex.: "[veio ]" -> "veio") para leitura fluida.
  */
 export function cleanVerseDisplayText(text: string): string {

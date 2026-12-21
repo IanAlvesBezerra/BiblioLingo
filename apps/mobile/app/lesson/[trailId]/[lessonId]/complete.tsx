@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AppIcon } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import {
   DEFAULT_REMINDER_TIME,
@@ -91,7 +92,7 @@ export default function CompleteLessonScreen() {
               },
             ]}
           >
-            <Text style={styles.heroEmoji}>🌿</Text>
+            <AppIcon name="olive" size={58} />
           </View>
           <Text
             style={[
@@ -127,18 +128,20 @@ export default function CompleteLessonScreen() {
               },
             ]}
           >
-            <Text
-              style={[
-                styles.christKicker,
-                {
-                  color: palette.christAccent,
-                  fontFamily: theme.fonts.uiBold,
-                  textAlign: 'center',
-                },
-              ]}
-            >
-              ✝️ CRISTO NESTA LEITURA
-            </Text>
+            <View style={styles.christKickerRow}>
+              <AppIcon name="cross" size={18} />
+              <Text
+                style={[
+                  styles.christKicker,
+                  {
+                    color: palette.christAccent,
+                    fontFamily: theme.fonts.uiBold,
+                  },
+                ]}
+              >
+                CRISTO NESTA LEITURA
+              </Text>
+            </View>
             <Text
               style={[
                 styles.christBody,
@@ -171,7 +174,7 @@ export default function CompleteLessonScreen() {
                 },
               ]}
             >
-              <Text style={styles.statEmoji}>🔥</Text>
+              <AppIcon name="flame" size={34} />
               <Text
                 style={[
                   styles.statValue,
@@ -200,7 +203,7 @@ export default function CompleteLessonScreen() {
                 },
               ]}
             >
-              <Text style={styles.statEmoji}>⚡</Text>
+              <AppIcon name="xp" size={34} />
               <Text
                 style={[
                   styles.statValue,
@@ -228,13 +231,14 @@ export default function CompleteLessonScreen() {
               { backgroundColor: palette.freezeSoft, borderColor: palette.freeze },
             ]}
           >
+            <AppIcon name="freeze" size={28} />
             <Text
               style={[
                 styles.freezeRewardText,
                 { color: palette.freeze, fontFamily: theme.fonts.uiSemiBold },
               ]}
             >
-              🧊 Parabéns! Você completou 7 dias seguidos e ganhou +1 Congelamento de
+              Parabéns! Você completou 7 dias seguidos e ganhou +1 Congelamento de
               Ofensiva!
             </Text>
           </View>
@@ -292,14 +296,17 @@ export default function CompleteLessonScreen() {
               { backgroundColor: palette.surface, borderColor: palette.border },
             ]}
           >
-            <Text
-              style={[
-                styles.reminderTitle,
-                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-              ]}
-            >
-              🔔 Proteja sua ofensiva
-            </Text>
+            <View style={styles.reminderTitleRow}>
+              <AppIcon name="bell" size={23} />
+              <Text
+                style={[
+                  styles.reminderTitle,
+                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                ]}
+              >
+                Proteja sua ofensiva
+              </Text>
+            </View>
             <Text
               style={[
                 styles.reminderSub,
@@ -330,7 +337,7 @@ export default function CompleteLessonScreen() {
                       },
                     ]}
                   >
-                    <Text style={styles.presetEmoji}>{p.emoji}</Text>
+                    <AppIcon name={p.icon} size={28} />
                     <Text
                       style={[
                         styles.presetTime,
@@ -423,6 +430,12 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 8,
   },
+  christKickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   christKicker: { fontSize: 11.5, fontWeight: '800', letterSpacing: 0.8 },
   christBody: { lineHeight: 25 },
   statsRow: { flexDirection: 'row', gap: 12 },
@@ -437,11 +450,14 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 22, fontWeight: '900', fontVariant: ['tabular-nums'] },
   statLabel: { fontSize: 12, fontWeight: '600', textAlign: 'center', fontVariant: ['tabular-nums'] },
   freezeReward: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     borderRadius: 14,
     borderWidth: 1.5,
     padding: 14,
   },
-  freezeRewardText: { fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  freezeRewardText: { flex: 1, fontSize: 14, fontWeight: '700' },
   levelCard: {
     padding: 16,
     gap: 10,
@@ -456,6 +472,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
     gap: 12,
+  },
+  reminderTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
   },
   reminderTitle: { fontSize: 17, fontWeight: '800', textAlign: 'center' },
   reminderSub: { fontSize: 13, lineHeight: 19, textAlign: 'center' },

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   cleanVerseDisplayText,
   diffLocalDates,
+  formatSeasonEndDatePtBR,
   isSeasonActive,
 } from '../dateUtils';
 import {
@@ -302,6 +303,10 @@ test('dateUtils: temporadas com virada de ano e limpeza de colchetes BLIVRE', ()
   assert.equal(isSeasonActive('11-25', '12-31', '2026-12-17'), true);
   assert.equal(isSeasonActive('11-25', '01-06', '2027-01-02'), true);
   assert.equal(isSeasonActive('03-15', '04-30', '2026-12-17'), false);
+  assert.equal(formatSeasonEndDatePtBR('11-25', '12-31', '2026-12-21'), '31/12/2026');
+  assert.equal(formatSeasonEndDatePtBR('11-25', '01-06', '2026-12-21'), '06/01/2027');
+  assert.equal(formatSeasonEndDatePtBR('11-25', '01-06', '2027-01-02'), '06/01/2027');
+  assert.equal(formatSeasonEndDatePtBR(null, null, '2026-12-21'), null);
   assert.equal(
     cleanVerseDisplayText('Ele não era a Luz; mas [veio ] para dar testemunho [da Luz ] .'),
     'Ele não era a Luz; mas veio para dar testemunho da Luz.'

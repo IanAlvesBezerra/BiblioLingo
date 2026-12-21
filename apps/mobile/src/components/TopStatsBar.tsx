@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { AppIcon } from '@/src/components/AppIcon';
 import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
 import { getLevelProgress } from '@/src/domain/xpEngine';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -23,7 +24,7 @@ export function TopStatsBar() {
     >
       <View style={styles.pillsGroup}>
         <View style={[styles.pill, { backgroundColor: palette.streakSoft }]}>
-          <Text style={styles.emoji}>🔥</Text>
+          <AppIcon name="flame" size={19} />
           <Text
             maxFontSizeMultiplier={1.2}
             style={[
@@ -36,7 +37,7 @@ export function TopStatsBar() {
         </View>
 
         <View style={[styles.pill, { backgroundColor: palette.freezeSoft }]}>
-          <Text style={styles.emoji}>🧊</Text>
+          <AppIcon name="freeze" size={19} />
           <Text
             maxFontSizeMultiplier={1.2}
             style={[
@@ -49,7 +50,7 @@ export function TopStatsBar() {
         </View>
 
         <View style={[styles.pill, { backgroundColor: palette.xpSoft }]}>
-          <Text style={styles.emoji}>⚡</Text>
+          <AppIcon name="xp" size={19} />
           <Text
             maxFontSizeMultiplier={1.2}
             style={[

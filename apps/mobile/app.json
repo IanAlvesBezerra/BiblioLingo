@@ -8,16 +8,25 @@
     "scheme": "bibliolingo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ianalvesbezerra.bibliolingo"
     },
     "android": {
+      "package": "com.ianalvesbezerra.bibliolingo",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#6E4730",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -38,13 +47,31 @@
         }
       ],
       "expo-sqlite",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#6E4730",
+          "defaultChannel": "daily-reminders",
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "extra": {
-      "contentBaseUrl": "https://ianalvesbezerra.github.io/BiblioLingo/content"
+      "contentBaseUrl": "https://ianalvesbezerra.github.io/BiblioLingo/content",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c3fde7d2-a4ae-464b-b42d-5ab632ee7b03"
+      }
     },
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "owner": "ianalvesbezerra"
   }
 }

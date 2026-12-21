@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
 import { DAYS_PER_NEW_FREEZE, MAX_STREAK_FREEZES } from '@/src/domain/streakEngine';
 import {
@@ -214,24 +215,24 @@ export default function ProfileScreen() {
         <View style={styles.statsGrid2x2}>
           <View style={styles.statsRow}>
             <StatBox
-              emoji="🔥"
+              icon="flame"
               value={String(profile?.current_streak ?? 0)}
               label="Ofensiva atual"
             />
             <StatBox
-              emoji="🏆"
+              icon="trophy"
               value={String(profile?.longest_streak ?? 0)}
               label="Maior ofensiva"
             />
           </View>
           <View style={styles.statsRow}>
             <StatBox
-              emoji="📖"
+              icon="book"
               value={String(uniqueLessonsCount)}
               label="Leituras feitas"
             />
             <StatBox
-              emoji="⚡"
+              icon="xp"
               value={String(levelInfo.totalXp)}
               label="XP acumulado"
             />
@@ -246,14 +247,17 @@ export default function ProfileScreen() {
           ]}
         >
           <View style={styles.rowBetween}>
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-              ]}
-            >
-              🧊 Congelamento de Ofensiva
-            </Text>
+            <View style={styles.titleIconRow}>
+              <AppIcon name="freeze" size={23} />
+              <Text
+                style={[
+                  styles.cardTitle,
+                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                ]}
+              >
+                Congelamento de Ofensiva
+              </Text>
+            </View>
             <Text
               style={[
                 styles.freezeCount,
@@ -278,7 +282,7 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <Text style={{ fontSize: 16, opacity: filled ? 1 : 0.35 }}>🧊</Text>
+                  <AppIcon name="freeze" size={22} opacity={filled ? 1 : 0.32} />
                   <Text
                     style={[
                       styles.freezeSlotLabel,
@@ -337,14 +341,17 @@ export default function ProfileScreen() {
         >
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, paddingRight: 12 }}>
-              <Text
-                style={[
-                  styles.cardTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                ]}
-              >
-                🔔 Lembretes diários
-              </Text>
+              <View style={styles.titleIconRow}>
+                <AppIcon name="bell" size={23} />
+                <Text
+                  style={[
+                    styles.cardTitle,
+                    { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                  ]}
+                >
+                  Lembretes diários
+                </Text>
+              </View>
               <Text
                 style={[
                   styles.mutedSmall,
@@ -384,7 +391,7 @@ export default function ProfileScreen() {
                         },
                       ]}
                     >
-                      <Text style={styles.themeEmoji}>{p.emoji}</Text>
+                      <AppIcon name={p.icon} size={28} />
                       <Text
                         style={[
                           styles.themeName,
@@ -469,14 +476,17 @@ export default function ProfileScreen() {
               {/* Resgate noturno de ofensiva */}
               <View style={[styles.riskRow, { borderTopColor: palette.border }]}>
                 <View style={{ flex: 1, paddingRight: 10 }}>
-                  <Text
-                    style={[
-                      styles.riskTitle,
-                      { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
-                    ]}
-                  >
-                    🔥 Resgate de ofensiva à noite
-                  </Text>
+                  <View style={styles.titleIconRow}>
+                    <AppIcon name="flame" size={20} />
+                    <Text
+                      style={[
+                        styles.riskTitle,
+                        { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+                      ]}
+                    >
+                      Resgate de ofensiva à noite
+                    </Text>
+                  </View>
                   <Text
                     style={[
                       styles.mutedSmall,
@@ -526,14 +536,17 @@ export default function ProfileScreen() {
         >
           <View style={styles.rowBetween}>
             <View style={{ flex: 1, paddingRight: 12 }}>
-              <Text
-                style={[
-                  styles.cardTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                ]}
-              >
-                🔊 Efeitos sonoros
-              </Text>
+              <View style={styles.titleIconRow}>
+                <AppIcon name="sound" size={23} />
+                <Text
+                  style={[
+                    styles.cardTitle,
+                    { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                  ]}
+                >
+                  Efeitos sonoros
+                </Text>
+              </View>
               <Text
                 style={[
                   styles.mutedSmall,
@@ -612,14 +625,17 @@ export default function ProfileScreen() {
           ]}
         >
           <View style={styles.rowBetween}>
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-              ]}
-            >
-              📦 Catálogo de trilhas
-            </Text>
+            <View style={styles.titleIconRow}>
+              <AppIcon name="catalog" size={23} />
+              <Text
+                style={[
+                  styles.cardTitle,
+                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                ]}
+              >
+                Catálogo de trilhas
+              </Text>
+            </View>
             <Text
               style={[
                 styles.mutedSmall,
@@ -707,11 +723,11 @@ export default function ProfileScreen() {
 }
 
 function StatBox({
-  emoji,
+  icon,
   value,
   label,
 }: {
-  emoji: string;
+  icon: AppIconName;
   value: string;
   label: string;
 }) {
@@ -724,7 +740,7 @@ function StatBox({
         { backgroundColor: palette.surface, borderColor: palette.border },
       ]}
     >
-      <Text style={styles.statEmoji}>{emoji}</Text>
+      <AppIcon name={icon} size={30} />
       <Text
         style={[
           styles.statValue,
@@ -759,6 +775,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  titleIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
   kicker: { fontSize: 12, fontWeight: '800', letterSpacing: 0.7 },
   levelTitle: { fontSize: 20, fontWeight: '800', marginTop: 2 },

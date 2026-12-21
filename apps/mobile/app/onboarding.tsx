@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -75,17 +76,17 @@ export default function OnboardingScreen() {
           ]}
         >
           <FeatureRow
-            emoji="📖"
+            icon="book"
             title="Começando em 'Quem é Jesus?'"
             description="Sua jornada principal inicia no Evangelho de João, acompanhando uma linha clara de raciocínio."
           />
           <FeatureRow
-            emoji="✅"
+            icon="check_badge"
             title="10 perguntas de compreensão"
             description="Fixe o que leu com explicação imediata, consulta ao texto e revisão dos erros no final."
           />
           <FeatureRow
-            emoji="🔥"
+            icon="flame"
             title="Ofensiva diária com proteção"
             description="Cada leitura diária soma +1 dia (inclusive nas trilhas sazonais opcionais). Você já começa com 1 congelamento."
           />
@@ -108,11 +109,11 @@ export default function OnboardingScreen() {
 }
 
 function FeatureRow({
-  emoji,
+  icon,
   title,
   description,
 }: {
-  emoji: string;
+  icon: AppIconName;
   title: string;
   description: string;
 }) {
@@ -120,7 +121,9 @@ function FeatureRow({
   const palette = theme.colors;
   return (
     <View style={styles.featureRow}>
-      <Text style={styles.featureEmoji}>{emoji}</Text>
+      <View style={styles.featureIconWrap}>
+        <AppIcon name={icon} size={32} />
+      </View>
       <View style={styles.featureText}>
         <Text
           style={[
@@ -187,8 +190,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 14,
   },
-  featureEmoji: {
-    fontSize: 24,
+  featureIconWrap: {
     marginTop: 2,
   },
   featureText: {

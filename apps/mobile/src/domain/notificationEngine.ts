@@ -7,9 +7,12 @@ export type PlannedNotificationKind =
   | 'reengage_day4'
   | 'reengage_day7';
 
+export type ReminderPresetIcon = 'morning' | 'lunch' | 'moon';
+
 export interface ReminderPreset {
   time: string;
   emoji: string;
+  icon: ReminderPresetIcon;
   label: string;
   subtitle: string;
 }
@@ -20,18 +23,21 @@ export const REMINDER_PRESETS: ReminderPreset[] = [
   {
     time: '07:30',
     emoji: '☕',
+    icon: 'morning',
     label: 'Manhã',
     subtitle: 'Começar na Palavra',
   },
   {
     time: '12:30',
     emoji: '🍽️',
+    icon: 'lunch',
     label: 'Almoço',
     subtitle: 'Pausa no dia',
   },
   {
     time: '20:30',
     emoji: '🌙',
+    icon: 'moon',
     label: 'Noite',
     subtitle: 'Encerrar com calma',
   },

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import { AppIcon } from '@/src/components/AppIcon';
 import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
@@ -40,7 +41,7 @@ export function ThemeToggleButton({ showLabel = false }: ThemeToggleButtonProps)
         },
       ]}
     >
-      <Text style={styles.icon}>{theme.isDark ? '☀️' : '🌙'}</Text>
+      <AppIcon name={theme.isDark ? 'sun' : 'moon'} size={20} />
       {showLabel && (
         <Text
           maxFontSizeMultiplier={1.2}

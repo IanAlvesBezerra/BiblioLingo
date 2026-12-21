@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AppIcon } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import { VerseList } from '@/src/components/VerseList';
 import {
@@ -248,6 +249,7 @@ export default function QuizLessonScreen() {
             },
           ]}
         >
+          <AppIcon name="book" size={19} />
           <Text
             maxFontSizeMultiplier={1.2}
             style={[
@@ -255,7 +257,7 @@ export default function QuizLessonScreen() {
               { color: palette.primary, fontFamily: theme.fonts.uiBold },
             ]}
           >
-            📖 Rever texto
+            Rever texto
           </Text>
         </Pressable>
       </View>
@@ -571,7 +573,7 @@ export default function QuizLessonScreen() {
               },
             ]}
           >
-            <Text style={styles.exitEmoji}>📖</Text>
+            <AppIcon name="book" size={54} style={styles.exitIcon} />
             <Text
               style={[
                 styles.exitTitle,
@@ -643,6 +645,9 @@ const styles = StyleSheet.create({
   progressTrack: { height: 8, borderRadius: 999, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 999 },
   reviewTextBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderWidth: 1,
@@ -752,7 +757,7 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 8,
   },
-  exitEmoji: { fontSize: 38, marginBottom: 2 },
+  exitIcon: { marginBottom: 4 },
   exitTitle: { fontSize: 21, fontWeight: '800', textAlign: 'center' },
   exitBody: { fontSize: 14, lineHeight: 21, textAlign: 'center', marginBottom: 6 },
   exitActions: { width: '100%', gap: 10, marginTop: 4 },
