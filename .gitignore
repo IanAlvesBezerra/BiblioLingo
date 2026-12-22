@@ -27,6 +27,7 @@ content/bible/*.zip
 content/bible/raw/
 content/drafts/
 content/.review-progress.json
+content/.audit-report.json
 
 # OS & Logs
 .DS_Store

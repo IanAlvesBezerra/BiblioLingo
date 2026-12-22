@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T17:17:16.453Z",
+  "generated_at": "2026-12-22T15:00:32.062Z",
   "trails": [
     {
       "id": "quem-e-jesus-joao",
@@ -16,6 +16,21 @@
       "available_from_date": null,
       "theme_color": "#6E4730",
       "lesson_count": 21
+    },
+    {
+      "id": "atos-jesus-na-igreja",
+      "version": 1,
+      "min_app_version": "1.0.0",
+      "file": "atos-jesus-na-igreja.json",
+      "category": "main_path",
+      "order_in_main_path": 2,
+      "title": "Como Jesus continua agindo pela Igreja",
+      "subtitle": "Percorra todo o livro de Atos dos Apóstolos e veja como o Cristo ressurreto edifica e envia sua Igreja pelo poder do Espírito Santo (Atos 1–28)",
+      "season_start_mmdd": null,
+      "season_end_mmdd": null,
+      "available_from_date": null,
+      "theme_color": "#475D66",
+      "lesson_count": 28
     },
     {
       "id": "advento-promessa-cumprida",

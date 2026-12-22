@@ -1,0 +1,238 @@
+{
+  "id": "atos-jesus-na-igreja",
+  "version": 1,
+  "category": "main_path",
+  "order_in_main_path": 2,
+  "title": "Como Jesus continua agindo pela Igreja",
+  "subtitle": "Percorra todo o livro de Atos dos Apóstolos e veja como o Cristo ressurreto edifica e envia sua Igreja pelo poder do Espírito Santo (Atos 1–28)",
+  "season_start_mmdd": null,
+  "season_end_mmdd": null,
+  "available_from_date": null,
+  "theme_color": "#475D66",
+  "lessons": [
+    {
+      "id": "atos-d1",
+      "day_number": 1,
+      "title": "A promessa do Espírito e a ascensão do Rei",
+      "estimated_minutes": 10,
+      "context_intro": "Lucas abre o livro de Atos lembrando tudo o que Jesus começou a fazer e ensinar — agora o Cristo ressurreto sobe aos céus prometendo poder do alto para que seus discípulos sejam testemunhas até os confins da terra.",
+      "passage": { "book_code": "ACT", "chapter": 1, "verse_start": 1, "verse_end": 26 }
+    },
+    {
+      "id": "atos-d2",
+      "day_number": 2,
+      "title": "Pentecostes: o Espírito desce e a Igreja nasce",
+      "estimated_minutes": 14,
+      "context_intro": "No dia de Pentecostes, a promessa de Jesus se cumpre com vento e línguas de fogo: Pedro proclama que o crucificado foi feito Senhor e Cristo, e milhares nascem para uma nova comunidade de comunhão e oração.",
+      "passage": { "book_code": "ACT", "chapter": 2, "verse_start": 1, "verse_end": 47 }
+    },
+    {
+      "id": "atos-d3",
+      "day_number": 3,
+      "title": "Em nome de Jesus: o coxo anda na porta Formosa",
+      "estimated_minutes": 10,
+      "context_intro": "Sem prata nem ouro, Pedro e João oferecem o que têm de mais precioso — o nome de Jesus Cristo de Nazaré — e explicam à multidão admirada que o Autor da vida continua curando e chamando ao arrependimento.",
+      "passage": { "book_code": "ACT", "chapter": 3, "verse_start": 1, "verse_end": 26 }
+    },
+    {
+      "id": "atos-d4",
+      "day_number": 4,
+      "title": "Coragem diante das ameaças e a pedra angular",
+      "estimated_minutes": 12,
+      "context_intro": "Diante das autoridades que tentam calar a mensagem da ressurreição, os apóstolos anunciam que não há salvação em nenhum outro nome, e a Igreja reunida ora pedindo ousadia para continuar falando de Cristo.",
+      "passage": { "book_code": "ACT", "chapter": 4, "verse_start": 1, "verse_end": 37 }
+    },
+    {
+      "id": "atos-d5",
+      "day_number": 5,
+      "title": "Santidade na Igreja e alegria ao sofrer por Cristo",
+      "estimated_minutes": 13,
+      "context_intro": "Atos 5 mostra que o Senhor zela pela sinceridade dentro da comunidade, liberta seus servos da prisão e sustenta os apóstolos que saem do Sinédrio alegres por serem dignos de sofrer pelo nome de Jesus.",
+      "passage": { "book_code": "ACT", "chapter": 5, "verse_start": 1, "verse_end": 42 }
+    },
+    {
+      "id": "atos-d6",
+      "day_number": 6,
+      "title": "Servos cheios do Espírito e o testemunho de Estêvão",
+      "estimated_minutes": 8,
+      "context_intro": "À medida que o número de discípulos cresce, a Igreja se organiza escolhendo sete homens cheios do Espírito para servir às mesas — entre eles Estêvão, cujo rosto brilha como o de um anjo diante de falsas acusações.",
+      "passage": { "book_code": "ACT", "chapter": 6, "verse_start": 1, "verse_end": 15 }
+    },
+    {
+      "id": "atos-d7",
+      "day_number": 7,
+      "title": "Estêvão: toda a história aponta para o Justo",
+      "estimated_minutes": 15,
+      "context_intro": "Em seu discurso memorável de Abraão até Moisés e o templo, Estêvão mostra que Deus nunca esteve preso a um edifício — e ao morrer perdoando seus agressores, vê Jesus em pé à direita de Deus.",
+      "passage": { "book_code": "ACT", "chapter": 7, "verse_start": 1, "verse_end": 60 }
+    },
+    {
+      "id": "atos-d8",
+      "day_number": 8,
+      "title": "A perseguição espalha a Palavra até Samaria e Etiópia",
+      "estimated_minutes": 13,
+      "context_intro": "O que parecia derrota se transforma em avanço missionário: espalhados pela perseguição, os cristãos anunciam Cristo em Samaria, e Filipe explica a um oficial etíope como Isaías 53 fala de Jesus.",
+      "passage": { "book_code": "ACT", "chapter": 8, "verse_start": 1, "verse_end": 40 }
+    },
+    {
+      "id": "atos-d9",
+      "day_number": 9,
+      "title": "No caminho de Damasco: o perseguidor encontra Cristo",
+      "estimated_minutes": 14,
+      "context_intro": "Saulo parte respirando ameaças contra a Igreja, mas o próprio Jesus ressurreto o intercepta com uma luz do céu e transforma seu maior perseguidor em instrumento escolhido para levar seu nome às nações.",
+      "passage": { "book_code": "ACT", "chapter": 9, "verse_start": 1, "verse_end": 43 }
+    },
+    {
+      "id": "atos-d10",
+      "day_number": 10,
+      "title": "A porta aberta aos gentios na casa de Cornélio",
+      "estimated_minutes": 14,
+      "context_intro": "Através de visões simultâneas a Cornélio e a Pedro, o Senhor derruba barreiras seculares e derrama o Espírito Santo sobre os gentios, comprovando que Jesus é Senhor de todos os povos.",
+      "passage": { "book_code": "ACT", "chapter": 10, "verse_start": 1, "verse_end": 48 }
+    },
+    {
+      "id": "atos-d11",
+      "day_number": 11,
+      "title": "A Igreja em Antioquia: chamados cristãos pela primeira vez",
+      "estimated_minutes": 11,
+      "context_intro": "Pedro relata à igreja em Jerusalém o que Deus fez entre os gentios, enquanto em Antioquia nasce uma igreja vibrante e generosa onde, pela primeira vez na história, os discípulos passam a ser chamados cristãos.",
+      "passage": { "book_code": "ACT", "chapter": 11, "verse_start": 1, "verse_end": 30 }
+    },
+    {
+      "id": "atos-d12",
+      "day_number": 12,
+      "title": "A Igreja ora e Deus liberta Pedro da prisão",
+      "estimated_minutes": 10,
+      "context_intro": "Mesmo quando o rei Herodes levanta a espada contra os apóstolos e prende Pedro sob forte escolta, a Igreja persevera em oração, um anjo abre as grades e a Palavra de Deus continua crescendo.",
+      "passage": { "book_code": "ACT", "chapter": 12, "verse_start": 1, "verse_end": 25 }
+    },
+    {
+      "id": "atos-d13",
+      "day_number": 13,
+      "title": "A primeira viagem missionária e a graça que justifica",
+      "estimated_minutes": 15,
+      "context_intro": "O Espírito Santo separa Barnabé e Paulo em Antioquia para levarem o evangelho além-mar; em Antioquia da Pisídia, Paulo prega que em Jesus se anuncia o perdão de pecados que a Lei jamais pôde alcançar.",
+      "passage": { "book_code": "ACT", "chapter": 13, "verse_start": 1, "verse_end": 52 }
+    },
+    {
+      "id": "atos-d14",
+      "day_number": 14,
+      "title": "Sinais, pedradas e igrejas firmadas na fé",
+      "estimated_minutes": 10,
+      "context_intro": "Em Icônio, Listra e Derbe, Paulo e Barnabé recusam ser tratados como deuses, enfrentam oposição violenta e ainda assim retornam para encorajar cada nova igreja antes de celebrar em Antioquia o que Deus fez.",
+      "passage": { "book_code": "ACT", "chapter": 14, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "atos-d15",
+      "day_number": 15,
+      "title": "O Concílio de Jerusalém: salvos pela graça de Jesus",
+      "estimated_minutes": 13,
+      "context_intro": "Diante de uma crise que ameaçava dividir a Igreja sobre exigir ritos da Lei aos gentios, os líderes se reúnem em Jerusalém e confirmam a verdade do evangelho: todos são salvos pela graça do Senhor Jesus.",
+      "passage": { "book_code": "ACT", "chapter": 15, "verse_start": 1, "verse_end": 41 }
+    },
+    {
+      "id": "atos-d16",
+      "day_number": 16,
+      "title": "O evangelho chega à Europa: Lídia e o carcereiro de Filipos",
+      "estimated_minutes": 13,
+      "context_intro": "Guiados pelo Espírito até a Macedônia, Paulo e Silas veem Deus abrir o coração de Lídia e, mesmo açoitados e presos em Filipos, cantam louvores à meia-noite até o carcereiro perguntar como ser salvo.",
+      "passage": { "book_code": "ACT", "chapter": 16, "verse_start": 1, "verse_end": 40 }
+    },
+    {
+      "id": "atos-d17",
+      "day_number": 17,
+      "title": "De Tessalônica e Bereia ao Areópago de Atenas",
+      "estimated_minutes": 12,
+      "context_intro": "Enquanto os bereanos examinam diariamente as Escrituras para conferir a pregação sobre Cristo, Paulo anuncia aos filósofos de Atenas o Deus vivo que não habita em templos feitos por mãos humanas e ressuscitou Jesus.",
+      "passage": { "book_code": "ACT", "chapter": 17, "verse_start": 1, "verse_end": 34 }
+    },
+    {
+      "id": "atos-d18",
+      "day_number": 18,
+      "title": "Não temas, porque Eu estou contigo: a igreja em Corinto",
+      "estimated_minutes": 10,
+      "context_intro": "Trabalhando com Áquila e Priscila em Corinto, Paulo ouve o próprio Senhor encorajá-lo numa visão noturna, enquanto o eloquente Apolo aprende com mais exatidão o caminho de Deus.",
+      "passage": { "book_code": "ACT", "chapter": 18, "verse_start": 1, "verse_end": 28 }
+    },
+    {
+      "id": "atos-d19",
+      "day_number": 19,
+      "title": "O poder do nome de Jesus transforma Éfeso",
+      "estimated_minutes": 13,
+      "context_intro": "Durante mais de dois anos em Éfeso, o evangelho alcança toda a província da Ásia, expõe a falsidade das práticas ocultistas e abala o comércio de ídolos ao exaltar o nome do Senhor Jesus.",
+      "passage": { "book_code": "ACT", "chapter": 19, "verse_start": 1, "verse_end": 41 }
+    },
+    {
+      "id": "atos-d20",
+      "day_number": 20,
+      "title": "A despedida de Paulo e o cuidado com o rebanho de Cristo",
+      "estimated_minutes": 12,
+      "context_intro": "A caminho de Jerusalém, Paulo se reúne em Mileto com os presbíteros de Éfeso e deixa uma exortação comovente: pastorear a Igreja que Deus comprou com o seu próprio sangue.",
+      "passage": { "book_code": "ACT", "chapter": 20, "verse_start": 1, "verse_end": 38 }
+    },
+    {
+      "id": "atos-d21",
+      "day_number": 21,
+      "title": "Pronto a sofrer em Jerusalém pelo nome do Senhor",
+      "estimated_minutes": 13,
+      "context_intro": "Mesmo avisado pelo profeta Ágabo de que seria preso em Jerusalém, Paulo segue firme por amor a Cristo — e um tumulto no templo acaba dando início à sua longa jornada de testemunho diante de governantes.",
+      "passage": { "book_code": "ACT", "chapter": 21, "verse_start": 1, "verse_end": 40 }
+    },
+    {
+      "id": "atos-d22",
+      "day_number": 22,
+      "title": "Paulo conta sua história à multidão em Jerusalém",
+      "estimated_minutes": 11,
+      "context_intro": "Das escadarias da fortaleza romana, preso mas sereno, Paulo fala em língua hebraica ao seu próprio povo e relata como o encontro com o Jesus vivo mudou radicalmente o rumo de sua vida.",
+      "passage": { "book_code": "ACT", "chapter": 22, "verse_start": 1, "verse_end": 30 }
+    },
+    {
+      "id": "atos-d23",
+      "day_number": 23,
+      "title": "Coragem: assim como em Jerusalém, darás testemunho em Roma",
+      "estimated_minutes": 12,
+      "context_intro": "No meio de uma conspiração mortal para assassiná-lo, o Senhor Jesus aparece de pé junto a Paulo durante a noite, renova sua coragem e usa providencialmente até a escolta romana para protegê-lo.",
+      "passage": { "book_code": "ACT", "chapter": 23, "verse_start": 1, "verse_end": 35 }
+    },
+    {
+      "id": "atos-d24",
+      "day_number": 24,
+      "title": "Diante de Félix: esperança na ressurreição e consciência limpa",
+      "estimated_minutes": 10,
+      "context_intro": "Levado ao tribunal do governador Félix em Cesareia, Paulo defende sua fé sem rancor e aproveita até o cativeiro para falar sobre justiça, domínio próprio e o juízo vindouro em Cristo.",
+      "passage": { "book_code": "ACT", "chapter": 24, "verse_start": 1, "verse_end": 27 }
+    },
+    {
+      "id": "atos-d25",
+      "day_number": 25,
+      "title": "Apelo para César: o evangelho rumo ao centro do império",
+      "estimated_minutes": 10,
+      "context_intro": "Dois anos depois, diante do novo governador Festo, Paulo exerce seu direito de cidadão romano e apela para César — um passo que Deus usa para conduzir a mensagem de Jesus até Roma.",
+      "passage": { "book_code": "ACT", "chapter": 25, "verse_start": 1, "verse_end": 27 }
+    },
+    {
+      "id": "atos-d26",
+      "day_number": 26,
+      "title": "Diante do rei Agripa: luz para judeus e gentios",
+      "estimated_minutes": 11,
+      "context_intro": "Na presença do rei Agripa e de autoridades ilustres, Paulo declara não ensinar nada além do que Moisés e os profetas anunciaram: que o Cristo sofreria, ressuscitaria primeiro e anunciaria luz a todos os povos.",
+      "passage": { "book_code": "ACT", "chapter": 26, "verse_start": 1, "verse_end": 32 }
+    },
+    {
+      "id": "atos-d27",
+      "day_number": 27,
+      "title": "Tempestade e naufrágio: o Deus fiel guarda cada vida",
+      "estimated_minutes": 14,
+      "context_intro": "Na travessia rumo a Roma, uma tempestade violenta tira a esperança de toda a tripulação, mas a promessa de Deus dada a Paulo sustenta sua calma, abençoa a todos a bordo e leva todos salvos até a ilha de Malta.",
+      "passage": { "book_code": "ACT", "chapter": 27, "verse_start": 1, "verse_end": 44 }
+    },
+    {
+      "id": "atos-d28",
+      "day_number": 28,
+      "title": "Em Roma: o Reino de Deus pregado sem impedimento",
+      "estimated_minutes": 11,
+      "context_intro": "Após sinais de misericórdia em Malta, Paulo finalmente chega a Roma; mesmo vigiado por um soldado, recebe a todos por dois anos ensinando sobre o Senhor Jesus Cristo — deixando em aberto a missão que continua hoje pela Igreja.",
+      "passage": { "book_code": "ACT", "chapter": 28, "verse_start": 1, "verse_end": 31 }
+    }
+  ]
+}

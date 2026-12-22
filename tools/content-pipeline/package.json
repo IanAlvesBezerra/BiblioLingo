@@ -6,6 +6,7 @@
   "scripts": {
     "fetch-blivre": "tsx src/fetch-blivre.ts",
     "generate": "tsx src/generate-trail.ts",
+    "audit": "tsx src/audit-questions.ts",
     "review": "tsx src/review-server.ts",
     "build-bundles": "tsx src/validate-and-build.ts",
     "typecheck": "tsc --noEmit"

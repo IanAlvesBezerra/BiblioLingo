@@ -181,6 +181,7 @@ const TRAIL_THEMES: Record<string, { light: string; dark: string }> = {
   'quem-e-jesus-joao': { light: '#6E4730', dark: '#C99D6F' },
   'antigo-testamento': { light: '#8A5E2E', dark: '#D4A46A' },
   'salmos-e-profetas': { light: '#535E45', dark: '#95A67E' },
+  'atos-jesus-na-igreja': { light: '#475D66', dark: '#8EB0BD' },
   'atos-e-epistolas': { light: '#475D66', dark: '#8EB0BD' },
   'pascoa-7-dias': { light: '#7D3530', dark: '#D4827C' },
   'advento-promessa-cumprida': { light: '#3F523D', dark: '#8BA687' },

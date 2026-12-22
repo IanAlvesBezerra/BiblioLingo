@@ -215,6 +215,10 @@
     .pill-approved { background: var(--success-soft); color: var(--success); }
     .pill-draft { background: var(--warning-soft); color: var(--warning); }
     .pill-meta { background: var(--subtle); color: var(--muted); }
+    .pill-audit-ok { background: var(--success-soft); color: var(--success); }
+    .pill-audit-warn { background: var(--warning-soft); color: var(--warning); }
+    .pill-audit-fail { background: var(--error-soft); color: var(--error); }
+    .pill-audit-stale { background: var(--subtle); color: var(--muted); border: 1px dashed var(--border); }
 
     .trail-name { font-size: 14px; font-weight: 800; line-height: 1.25; }
     .trail-meta { font-size: 11.5px; color: var(--muted); }
@@ -433,6 +437,80 @@
     }
     .q-card.approved {
       border-color: var(--success);
+    }
+    .q-card.audit-warn {
+      border-left: 4px solid var(--warning);
+    }
+    .q-card.audit-fail {
+      border-left: 4px solid var(--error);
+    }
+    .audit-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .audit-box.warn {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+    }
+    .audit-box.fail {
+      border-color: var(--error);
+      background: var(--error-soft);
+    }
+    .audit-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+    }
+    .audit-reason {
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .audit-diff {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .diff-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .diff-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+    .diff-old {
+      color: var(--error);
+      text-decoration: line-through;
+      opacity: 0.85;
+      font-size: 12.5px;
+    }
+    .diff-new {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .audit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
     .q-top {
       display: flex;
@@ -659,12 +737,24 @@
     const state = {
       trails: [],
       progress: { approvedQuestions: {} },
+      auditEntries: {},
+      auditUpdatedAt: null,
       selectedTrailId: null,
       selectedLessonId: null,
-      questionFilter: 'all', // all | pending | approved
+      questionFilter: 'all', // all | pending | approved | audit_alerts | audit_ok
       showPassage: false,
       editingQuestionId: null,
       dark: localStorage.getItem('bl-studio-dark') === '1',
+    };
+
+    const CRITERION_LABELS = {
+      factual_fidelity: 'Fidelidade ao texto',
+      translation_independence: 'Variação de tradução',
+      conciseness_focus: 'Excesso de informação',
+      options_clarity: 'Clareza / Alternativas',
+      reference_explanation: 'Referência / Explicação',
+      blind_student_mismatch: 'Aluno cego divergiu',
+      deterministic_check: 'Checagem automática',
     };
 
     if (state.dark) document.documentElement.classList.add('dark');
@@ -695,22 +785,75 @@
       return Boolean(state.progress.approvedQuestions[qKey(trailId, questionId)]);
     }
 
+    function getQAudit(trailId, questionId) {
+      return state.auditEntries[qKey(trailId, questionId)] || null;
+    }
+
+    function isQAuditOkFresh(trailId, questionId) {
+      const a = getQAudit(trailId, questionId);
+      return Boolean(a && !a.stale && a.status === 'ok');
+    }
+
+    function isQAuditAlertFresh(trailId, questionId) {
+      const a = getQAudit(trailId, questionId);
+      return Boolean(a && !a.stale && (a.status === 'warn' || a.status === 'fail'));
+    }
+
     function getTrailStats(trail) {
       let total = 0;
       let reviewed = 0;
+      let audited = 0;
+      let auditOk = 0;
+      let auditWarn = 0;
+      let auditFail = 0;
+      let unapprovedAuditOk = 0;
       for (const lesson of trail.lessons) {
         for (const q of lesson.questions) {
           total++;
-          if (isQApproved(trail.id, q.id)) reviewed++;
+          const approved = isQApproved(trail.id, q.id);
+          if (approved) reviewed++;
+          const a = getQAudit(trail.id, q.id);
+          if (a && !a.stale) {
+            audited++;
+            if (a.status === 'ok') {
+              auditOk++;
+              if (!approved) unapprovedAuditOk++;
+            } else if (a.status === 'warn') {
+              auditWarn++;
+            } else if (a.status === 'fail') {
+              auditFail++;
+            }
+          }
         }
       }
-      return { total, reviewed };
+      return { total, reviewed, audited, auditOk, auditWarn, auditFail, unapprovedAuditOk };
     }
 
     function getLessonStats(trailId, lesson) {
       const total = lesson.questions.length;
-      const reviewed = lesson.questions.filter((q) => isQApproved(trailId, q.id)).length;
-      return { total, reviewed };
+      let reviewed = 0;
+      let audited = 0;
+      let auditOk = 0;
+      let auditWarn = 0;
+      let auditFail = 0;
+      let unapprovedAuditOk = 0;
+      for (const q of lesson.questions) {
+        const approved = isQApproved(trailId, q.id);
+        if (approved) reviewed++;
+        const a = getQAudit(trailId, q.id);
+        if (a && !a.stale) {
+          audited++;
+          if (a.status === 'ok') {
+            auditOk++;
+            if (!approved) unapprovedAuditOk++;
+          } else if (a.status === 'warn') {
+            auditWarn++;
+          } else if (a.status === 'fail') {
+            auditFail++;
+          }
+        }
+      }
+      return { total, reviewed, audited, auditOk, auditWarn, auditFail, unapprovedAuditOk };
     }
 
     function getSelectedTrail() {
@@ -727,6 +870,8 @@
       const data = await res.json();
       state.trails = data.trails || [];
       state.progress = data.progress || { approvedQuestions: {} };
+      state.auditEntries = data.auditEntries || {};
+      state.auditUpdatedAt = data.auditUpdatedAt || null;
 
       if (!preserveSelection || !state.trails.some((t) => t.id === state.selectedTrailId)) {
         state.selectedTrailId = state.trails[0]?.id || null;
@@ -752,8 +897,8 @@
       }
       const idx = state.trails.findIndex((t) => t.id === trail.id);
       if (idx !== -1) state.trails[idx] = data.trail;
+      await fetchTrails(true);
       showToast(successMsg);
-      render();
       return true;
     }
 
@@ -796,6 +941,13 @@
             <div class="trail-meta">${catLabel} · ${trail.lessons.length} dias${scheduleLabel}</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
             <div class="trail-meta">${stats.reviewed}/${stats.total} perguntas revisadas (${pct}%)</div>
+            ${stats.audited > 0 ? `
+              <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:2px;">
+                <span class="pill pill-audit-ok">IA ${stats.auditOk} ✓</span>
+                ${stats.auditWarn > 0 ? `<span class="pill pill-audit-warn">${stats.auditWarn} ⚠</span>` : ''}
+                ${stats.auditFail > 0 ? `<span class="pill pill-audit-fail">${stats.auditFail} ✕</span>` : ''}
+              </div>
+            ` : ''}
           </button>
         `;
       }).join('');
@@ -825,11 +977,24 @@
         const active = lesson.id === state.selectedLessonId;
         const st = getLessonStats(trail.id, lesson);
         const allDone = st.total > 0 && st.reviewed === st.total;
+        let auditChip = '';
+        if (st.audited > 0) {
+          if (st.auditFail > 0) {
+            auditChip = `<span class="pill pill-audit-fail" style="padding:1px 6px; font-size:10px;">${st.auditFail} ✕</span>`;
+          } else if (st.auditWarn > 0) {
+            auditChip = `<span class="pill pill-audit-warn" style="padding:1px 6px; font-size:10px;">${st.auditWarn} ⚠</span>`;
+          } else if (st.auditOk === st.total) {
+            auditChip = `<span class="pill pill-audit-ok" style="padding:1px 6px; font-size:10px;">IA ✓</span>`;
+          }
+        }
         return `
           <button class="lesson-item ${active ? 'active' : ''}" data-lesson="${escapeHtml(lesson.id)}">
             <div class="lesson-item-top">
               <span>DIA ${lesson.day_number} · ${escapeHtml(lesson.passage.reference_label)}</span>
-              <span class="${allDone ? 'lesson-done' : ''}">${st.reviewed}/${st.total}${allDone ? ' ✓' : ''}</span>
+              <span style="display:flex; align-items:center; gap:4px;">
+                ${auditChip}
+                <span class="${allDone ? 'lesson-done' : ''}">${st.reviewed}/${st.total}${allDone ? ' ✓' : ''}</span>
+              </span>
             </div>
             <div class="lesson-item-title">${escapeHtml(lesson.title)}</div>
           </button>
@@ -863,6 +1028,8 @@
         const approved = isQApproved(trail.id, q.id);
         if (state.questionFilter === 'pending') return !approved;
         if (state.questionFilter === 'approved') return approved;
+        if (state.questionFilter === 'audit_alerts') return isQAuditAlertFresh(trail.id, q.id);
+        if (state.questionFilter === 'audit_ok') return isQAuditOkFresh(trail.id, q.id);
         return true;
       });
 
@@ -893,6 +1060,11 @@
             <p>${escapeHtml(trail.subtitle)}${escapeHtml(seasonInfo)}</p>
           </div>
           <div class="trail-controls">
+            ${trailStats.unapprovedAuditOk > 0 ? `
+              <button id="btn-approve-trail-audit-ok" class="btn-success btn-sm" title="Aprova automaticamente todas as perguntas desta trilha que passaram sem alertas em todas as camadas da auditoria por IA">
+                ✓ Aprovar ${trailStats.unapprovedAuditOk} OK da IA na trilha
+              </button>
+            ` : ''}
             <button id="btn-bump-version" class="btn-soft btn-sm" title="Aumente a versão se editou uma trilha já publicada no app para que os celulares baixem a correção">+1 Versão (v${trail.version + 1})</button>
             <button id="btn-toggle-trail-status" class="${isApprovedTrail ? 'btn-warning' : 'btn-success'}">
               ${isApprovedTrail ? 'Voltar para Rascunho' : '✓ Aprovar Trilha'}
@@ -969,9 +1141,16 @@
             <button class="filter-btn ${state.questionFilter === 'all' ? 'active' : ''}" data-filter="all">Todas (${lesson.questions.length})</button>
             <button class="filter-btn ${state.questionFilter === 'pending' ? 'active' : ''}" data-filter="pending">Pendentes (${lessonStats.total - lessonStats.reviewed})</button>
             <button class="filter-btn ${state.questionFilter === 'approved' ? 'active' : ''}" data-filter="approved">Revisadas (${lessonStats.reviewed})</button>
+            ${lessonStats.audited > 0 || trailStats.audited > 0 ? `
+              <button class="filter-btn ${state.questionFilter === 'audit_alerts' ? 'active' : ''}" data-filter="audit_alerts">Alertas IA (${lessonStats.auditWarn + lessonStats.auditFail})</button>
+              <button class="filter-btn ${state.questionFilter === 'audit_ok' ? 'active' : ''}" data-filter="audit_ok">OK IA (${lessonStats.auditOk})</button>
+            ` : ''}
           </div>
-          <div style="display:flex; gap:8px;">
-            <button id="btn-approve-lesson-all" class="btn-success btn-sm">✓ Marcar todas as ${lesson.questions.length} como revisadas</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${lessonStats.unapprovedAuditOk > 0 ? `
+              <button id="btn-approve-lesson-audit-ok" class="btn-success btn-sm">✓ Aprovar ${lessonStats.unapprovedAuditOk} OK da IA neste dia</button>
+            ` : ''}
+            <button id="btn-approve-lesson-all" class="btn-soft btn-sm">Marcar todas as ${lesson.questions.length} como revisadas</button>
           </div>
         </div>
 
@@ -1030,13 +1209,115 @@
             `;
           }
 
+          const audit = getQAudit(trail.id, q.id);
+          const auditCardClass = audit && !audit.stale
+            ? (audit.status === 'fail' ? 'audit-fail' : audit.status === 'warn' ? 'audit-warn' : '')
+            : '';
+
+          let auditBadgeHtml = '';
+          if (audit) {
+            if (audit.stale) {
+              auditBadgeHtml = '<span class="pill pill-audit-stale">IA: editada após auditoria</span>';
+            } else if (audit.status === 'ok') {
+              auditBadgeHtml = '<span class="pill pill-audit-ok">IA: ✓ OK</span>';
+            } else if (audit.status === 'warn') {
+              auditBadgeHtml = '<span class="pill pill-audit-warn">IA: ⚠ Aviso</span>';
+            } else if (audit.status === 'fail') {
+              auditBadgeHtml = '<span class="pill pill-audit-fail">IA: ✕ Falha</span>';
+            }
+          }
+
+          let auditBoxHtml = '';
+          if (audit && !audit.stale && audit.status !== 'ok') {
+            const criteriaPills = (audit.criteria_violated || [])
+              .map((c) => `<span class="pill pill-meta">${escapeHtml(CRITERION_LABELS[c] || c)}</span>`)
+              .join('');
+
+            const diffRows = [];
+            const s = audit.suggestion;
+            if (s) {
+              if (s.prompt) {
+                diffRows.push(`
+                  <div class="diff-item">
+                    <span class="diff-label">Enunciado sugerido</span>
+                    <span class="diff-old">${escapeHtml(q.prompt)}</span>
+                    <span class="diff-new">${escapeHtml(s.prompt)}</span>
+                  </div>
+                `);
+              }
+              if (Array.isArray(s.options)) {
+                s.options.forEach((newOpt, idx) => {
+                  if (newOpt !== q.options[idx]) {
+                    const letter = String.fromCharCode(65 + idx);
+                    diffRows.push(`
+                      <div class="diff-item">
+                        <span class="diff-label">Alternativa ${letter}</span>
+                        <span class="diff-old">${escapeHtml(q.options[idx])}</span>
+                        <span class="diff-new">${escapeHtml(newOpt)}</span>
+                      </div>
+                    `);
+                  }
+                });
+              }
+              if (typeof s.correct_index === 'number' && s.correct_index !== q.correct_index) {
+                const oldLabel = q.options[q.correct_index] || `#${q.correct_index}`;
+                const newLabel = (s.options || q.options)[s.correct_index] || `#${s.correct_index}`;
+                diffRows.push(`
+                  <div class="diff-item">
+                    <span class="diff-label">Gabarito sugerido</span>
+                    <span class="diff-old">${escapeHtml(oldLabel)}</span>
+                    <span class="diff-new">${escapeHtml(newLabel)}</span>
+                  </div>
+                `);
+              }
+              if (s.verse_reference) {
+                diffRows.push(`
+                  <div class="diff-item">
+                    <span class="diff-label">Referência sugerida</span>
+                    <span class="diff-old">${escapeHtml(q.verse_reference)}</span>
+                    <span class="diff-new">${escapeHtml(s.verse_reference)}</span>
+                  </div>
+                `);
+              }
+              if (s.explanation) {
+                diffRows.push(`
+                  <div class="diff-item">
+                    <span class="diff-label">Explicação sugerida</span>
+                    <span class="diff-old">${escapeHtml(q.explanation)}</span>
+                    <span class="diff-new">${escapeHtml(s.explanation)}</span>
+                  </div>
+                `);
+              }
+            }
+
+            auditBoxHtml = `
+              <div class="audit-box ${audit.status}">
+                <div class="audit-box-header">
+                  <span>${audit.status === 'fail' ? '✕ Alerta de Falha da Auditoria IA' : '⚠ Sugestão de Ajuste da Auditoria IA'}</span>
+                  <div style="display:flex; flex-wrap:wrap; gap:4px;">${criteriaPills}</div>
+                </div>
+                <div class="audit-reason">${escapeHtml(audit.reason || 'Problema apontado pela auditoria.')}</div>
+                ${diffRows.length > 0 ? `<div class="audit-diff">${diffRows.join('')}</div>` : ''}
+                <div class="audit-actions">
+                  ${diffRows.length > 0 ? `
+                    <button class="btn-primary btn-sm" data-apply-suggestion="${escapeHtml(q.id)}">✨ Aplicar sugestão e aprovar</button>
+                  ` : ''}
+                  ${!approved ? `
+                    <button class="btn-soft btn-sm" data-toggle-q="${escapeHtml(q.id)}">Ignorar alerta e aprovar</button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }
+
           return `
-            <article class="q-card ${approved ? 'approved' : ''}">
+            <article class="q-card ${approved ? 'approved' : ''} ${auditCardClass}">
               <div class="q-top">
                 <div class="q-badges">
                   <span class="pill pill-meta">Pergunta ${realIdx + 1}/${lesson.questions.length}</span>
                   <span class="pill pill-meta">${typeLabel}</span>
                   <span class="pill pill-meta">${escapeHtml(q.verse_reference)}</span>
+                  ${auditBadgeHtml}
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button class="btn-soft btn-sm" data-edit-q="${escapeHtml(q.id)}">Editar</button>
@@ -1064,6 +1345,7 @@
               <div class="q-explanation">
                 <strong>Explicação:</strong> ${escapeHtml(q.explanation)}
               </div>
+              ${auditBoxHtml}
             </article>
           `;
         }).join('')}
@@ -1138,6 +1420,69 @@
         btn.onclick = () => {
           state.questionFilter = btn.dataset.filter;
           render();
+        };
+      });
+
+      const btnApproveTrailAuditOk = document.getElementById('btn-approve-trail-audit-ok');
+      if (btnApproveTrailAuditOk) {
+        btnApproveTrailAuditOk.onclick = async () => {
+          const alertsCount = trailStats.auditWarn + trailStats.auditFail;
+          const ok = confirm(
+            `Aprovar automaticamente ${trailStats.unapprovedAuditOk} pergunta(s) que passaram sem alertas em todas as camadas da IA nesta trilha?\n\n` +
+            (alertsCount > 0
+              ? `As ${alertsCount} pergunta(s) com alerta (⚠/✕) NÃO serão aprovadas e continuarão pendentes para sua revisão.`
+              : 'Nenhuma pergunta com alerta pendente nesta trilha.')
+          );
+          if (!ok) return;
+          const updates = {};
+          for (const l of trail.lessons) {
+            for (const q of l.questions) {
+              if (!isQApproved(trail.id, q.id) && isQAuditOkFresh(trail.id, q.id)) {
+                updates[qKey(trail.id, q.id)] = true;
+              }
+            }
+          }
+          await updateProgress(updates);
+          showToast(`${Object.keys(updates).length} perguntas OK da IA aprovadas em "${trail.title}"!`);
+        };
+      }
+
+      const btnApproveLessonAuditOk = document.getElementById('btn-approve-lesson-audit-ok');
+      if (btnApproveLessonAuditOk) {
+        btnApproveLessonAuditOk.onclick = async () => {
+          const updates = {};
+          for (const q of lesson.questions) {
+            if (!isQApproved(trail.id, q.id) && isQAuditOkFresh(trail.id, q.id)) {
+              updates[qKey(trail.id, q.id)] = true;
+            }
+          }
+          await updateProgress(updates);
+          showToast(`${Object.keys(updates).length} perguntas OK da IA aprovadas no Dia ${lesson.day_number}!`);
+        };
+      }
+
+      document.querySelectorAll('[data-apply-suggestion]').forEach((btn) => {
+        btn.onclick = async () => {
+          const qId = btn.dataset.applySuggestion;
+          const audit = getQAudit(trail.id, qId);
+          if (!audit || !audit.suggestion) return;
+          const s = audit.suggestion;
+          const clone = structuredClone(trail);
+          const targetLesson = clone.lessons.find((l) => l.id === lesson.id);
+          const targetQ = targetLesson.questions.find((item) => item.id === qId);
+
+          if (s.prompt) targetQ.prompt = s.prompt;
+          if (Array.isArray(s.options) && targetQ.type === 'multiple_choice') {
+            targetQ.options = s.options;
+          }
+          if (typeof s.correct_index === 'number') targetQ.correct_index = s.correct_index;
+          if (s.verse_reference) targetQ.verse_reference = s.verse_reference;
+          if (s.explanation) targetQ.explanation = s.explanation;
+
+          const saved = await saveTrail(clone, 'Sugestão da IA aplicada e pergunta aprovada!');
+          if (saved) {
+            await updateProgress({ [qKey(trail.id, qId)]: true });
+          }
         };
       });
 

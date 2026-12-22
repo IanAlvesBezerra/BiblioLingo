@@ -190,12 +190,13 @@ TAREFA:
    - Crie 3 perguntas do tipo "true_false" (com options EXATAMENTE ["Verdadeiro", "Falso"] e correct_index 0 para Verdadeiro ou 1 para Falso).
 
 REGRAS OBRIGATÓRIAS:
-- PROIBIDO criar perguntas de completar lacunas ou que dependam de palavras literais exatas que mudem entre traduções bíblicas. Avalie compreensão de fatos, ensinamentos, personagens e significado.
-- PROIBIDO cobrar conhecimento externo que não esteja no texto fornecido.
+- PROIBIDO criar perguntas de completar lacunas ou que dependam de palavras literais exatas que mudem entre traduções bíblicas (o leitor pode ler na BLIVRE no app ou em NVI/ARA/ARC/NTLH). Quando um objeto ou termo variar entre traduções comuns (ex.: "ramos de plantas" vs. "ramos de palmeiras"), use uma formulação abrangente ou foque no fato/ensinamento central.
+- PROIBIDO cobrar conhecimento externo que não esteja no texto fornecido ou inverter a ordem cronológica dos acontecimentos.
+- PROIBIDO incluir detalhes acessórios/irrelevantes na alternativa correta ou em afirmações de V/F (ex.: acrescentar "e já era noite" quando o foco da pergunta é outro). Cada alternativa deve ser concisa e ter tamanho parecido com os distratores para não entregar o gabarito.
 - PROIBIDO perguntar números de versículos.
 - Distribua as 10 perguntas ao longo de toda a passagem (início, meio e fim).
 - Varie o índice correto (correct_index) entre 0, 1, 2 e 3 nas perguntas de múltipla escolha.
-- Cada pergunta deve incluir "verse_reference" (ex: "${referenceLabel.split(":")[0]}:14") e "explanation" curta (1 a 2 frases) confirmando a resposta com base no texto.
+- Cada pergunta deve incluir "verse_reference" dentro do intervalo exato da passagem (ex: "${referenceLabel.split(":")[0]}:14") e "explanation" curta (1 a 2 frases) confirmando a resposta com base no texto.
 - Responda em português do Brasil natural, claro e respeitoso.`;
 
   const response = await ai.models.generateContent({

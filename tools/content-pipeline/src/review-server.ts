@@ -4,12 +4,18 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { TrailBundleSchema, type TrailBundle } from "./schemas.js";
+import {
+  computeQuestionHash,
+  type AuditReportFile,
+  type QuestionAuditEntry,
+} from "./audit-types.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 const DRAFTS_DIR = path.join(REPO_ROOT, "content", "drafts");
 const GENERATED_DIR = path.join(REPO_ROOT, "content", "generated");
 const PROGRESS_FILE = path.join(REPO_ROOT, "content", ".review-progress.json");
+const AUDIT_REPORT_FILE = path.join(REPO_ROOT, "content", ".audit-report.json");
 const UI_HTML_PATH = path.join(__dirname, "review-ui.html");
 const PIPELINE_ROOT = path.resolve(__dirname, "..");
 
@@ -41,6 +47,44 @@ function loadProgress(): ReviewProgressMap {
 function saveProgress(progress: ReviewProgressMap): void {
   fs.mkdirSync(path.dirname(PROGRESS_FILE), { recursive: true });
   fs.writeFileSync(PROGRESS_FILE, JSON.stringify(progress, null, 2), "utf8");
+}
+
+function loadAuditReport(): AuditReportFile {
+  try {
+    if (!fs.existsSync(AUDIT_REPORT_FILE)) {
+      return { version: 1, updated_at: "", entries: {} };
+    }
+    const raw = JSON.parse(fs.readFileSync(AUDIT_REPORT_FILE, "utf8")) as Partial<AuditReportFile>;
+    return {
+      version: 1,
+      updated_at: typeof raw.updated_at === "string" ? raw.updated_at : "",
+      entries: raw.entries && typeof raw.entries === "object" ? raw.entries : {},
+    };
+  } catch {
+    return { version: 1, updated_at: "", entries: {} };
+  }
+}
+
+function annotateAuditEntries(
+  trails: TrailBundle[],
+  report: AuditReportFile
+): Record<string, QuestionAuditEntry & { stale: boolean }> {
+  const annotated: Record<string, QuestionAuditEntry & { stale: boolean }> = {};
+  for (const trail of trails) {
+    for (const lesson of trail.lessons) {
+      for (const q of lesson.questions) {
+        const key = `${trail.id}::${q.id}`;
+        const entry = report.entries[key];
+        if (entry) {
+          annotated[key] = {
+            ...entry,
+            stale: computeQuestionHash(q) !== entry.question_hash,
+          };
+        }
+      }
+    }
+  }
+  return annotated;
 }
 
 function loadTrailsFromDir(dir: string): TrailBundle[] {
@@ -162,11 +206,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // 2. Listar todas as trilhas + progresso de revisão
+    // 2. Listar todas as trilhas + progresso de revisão + relatório de auditoria IA
     if (req.method === "GET" && pathname === "/api/trails") {
       const trails = loadAllTrails();
       const progress = loadProgress();
-      sendJson(res, 200, { trails, progress });
+      const report = loadAuditReport();
+      const auditEntries = annotateAuditEntries(trails, report);
+      sendJson(res, 200, {
+        trails,
+        progress,
+        auditEntries,
+        auditUpdatedAt: report.updated_at || null,
+      });
       return;
     }
 
