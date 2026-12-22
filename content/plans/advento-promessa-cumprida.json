@@ -7,7 +7,8 @@
   "subtitle": "De Gênesis a Belém: como toda a Bíblia preparou a chegada de Cristo",
   "season_start_mmdd": "11-25",
   "season_end_mmdd": "12-31",
-  "theme_color": "#B45309",
+  "theme_color": "#3F523D",
+  "theme_color_dark": "#8BA687",
   "lessons": [
     {
       "id": "advento-d1",

@@ -2,6 +2,30 @@ import { z } from "zod";
 
 export const QUESTIONS_PER_LESSON = 10;
 
+function hexLuminance(hex: string): number {
+  const clean = hex.replace("#", "");
+  const r = Number.parseInt(clean.slice(0, 2), 16);
+  const g = Number.parseInt(clean.slice(2, 4), 16);
+  const b = Number.parseInt(clean.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+}
+
+const LightThemeColorSchema = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, "Deve ser uma cor hexadecimal #RRGGBB.")
+  .refine(
+    (hex) => hexLuminance(hex) < 0.52,
+    "theme_color (modo claro) está muito clara para o texto claro (#FBF8F2) no banner. Escolha um tom mais escuro (luminância < 0.52)."
+  );
+
+const DarkThemeColorSchema = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, "Deve ser uma cor hexadecimal #RRGGBB.")
+  .refine(
+    (hex) => hexLuminance(hex) >= 0.48,
+    "theme_color_dark (modo escuro) está muito escura para o texto escuro (#1A1512) no banner. Escolha um tom mais claro (luminância >= 0.48)."
+  );
+
 export const PassageRefSchema = z.object({
   book_code: z.string().min(3).max(3),
   chapter: z.number().int().positive(),
@@ -29,7 +53,8 @@ export const TrailPlanSchema = z.object({
   season_start_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
   season_end_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
   available_from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
-  theme_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  theme_color: LightThemeColorSchema,
+  theme_color_dark: DarkThemeColorSchema,
   lessons: z.array(TrailPlanLessonSchema).min(1),
 });
 
@@ -98,7 +123,8 @@ export const TrailBundleSchema = z.object({
   season_start_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
   season_end_mmdd: z.string().regex(/^\d{2}-\d{2}$/).nullable(),
   available_from_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
-  theme_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  theme_color: LightThemeColorSchema,
+  theme_color_dark: DarkThemeColorSchema,
   review_status: z.enum(["draft", "approved"]),
   lessons: z.array(GeneratedLessonSchema).min(1),
 });

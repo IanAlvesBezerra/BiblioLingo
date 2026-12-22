@@ -9,6 +9,7 @@
   "season_end_mmdd": null,
   "available_from_date": null,
   "theme_color": "#475D66",
+  "theme_color_dark": "#8EB0BD",
   "lessons": [
     {
       "id": "atos-d1",

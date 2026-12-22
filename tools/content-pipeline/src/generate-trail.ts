@@ -358,6 +358,7 @@ async function main() {
       season_end_mmdd: plan.season_end_mmdd,
       available_from_date: plan.available_from_date ?? null,
       theme_color: plan.theme_color,
+      theme_color_dark: plan.theme_color_dark,
       review_status: "draft",
       lessons: orderedLessons,
     });

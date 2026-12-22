@@ -65,7 +65,7 @@ export interface AppTheme {
   isDark: boolean;
   colors: Palette;
   fonts: ThemeFonts;
-  getTrailAccent: (trailId: string, fallback?: string) => string;
+  getTrailAccent: (themeColor?: string, themeColorDark?: string) => string;
 }
 
 /**
@@ -177,28 +177,6 @@ const THEME_FONTS: ThemeFonts = {
   uiBold: 'Inter_700Bold',
 };
 
-const TRAIL_THEMES: Record<string, { light: string; dark: string }> = {
-  'quem-e-jesus-joao': { light: '#6E4730', dark: '#C99D6F' },
-  'antigo-testamento': { light: '#8A5E2E', dark: '#D4A46A' },
-  'salmos-e-profetas': { light: '#535E45', dark: '#95A67E' },
-  'atos-jesus-na-igreja': { light: '#475D66', dark: '#8EB0BD' },
-  'atos-e-epistolas': { light: '#475D66', dark: '#8EB0BD' },
-  'pascoa-7-dias': { light: '#7D3530', dark: '#D4827C' },
-  'advento-promessa-cumprida': { light: '#3F523D', dark: '#8BA687' },
-  'proverbios-sabedoria-diaria': { light: '#6A6242', dark: '#C4BA8A' },
-  'ano-novo': { light: '#6A6242', dark: '#C4BA8A' },
-};
-
-function isDarkHexColor(hex: string): boolean {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return false;
-  const r = Number.parseInt(clean.slice(0, 2), 16);
-  const g = Number.parseInt(clean.slice(2, 4), 16);
-  const b = Number.parseInt(clean.slice(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance < 0.48;
-}
-
 export function useAppTheme(): AppTheme {
   const systemScheme = useColorScheme();
   const mode = useAppStore((s) => s.settings.theme_mode);
@@ -211,13 +189,11 @@ export function useAppTheme(): AppTheme {
     isDark,
     colors,
     fonts: THEME_FONTS,
-    getTrailAccent: (trailId: string, fallback?: string) => {
-      const mapped = TRAIL_THEMES[trailId];
-      if (mapped) return isDark ? mapped.dark : mapped.light;
-      if (fallback && isDark && isDarkHexColor(fallback)) {
-        return colors.primary;
+    getTrailAccent: (themeColor?: string, themeColorDark?: string) => {
+      if (isDark) {
+        return themeColorDark || themeColor || colors.primary;
       }
-      return fallback ?? colors.primary;
+      return themeColor || colors.primary;
     },
   };
 }

@@ -9,6 +9,7 @@
   "season_end_mmdd": "01-31",
   "available_from_date": "2027-01-01",
   "theme_color": "#6A6242",
+  "theme_color_dark": "#C4BA8A",
   "lessons": [
     {
       "id": "proverbios-d1",

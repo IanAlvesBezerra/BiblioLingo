@@ -76,7 +76,10 @@ export default function SeasonalTrailsScreen() {
           const completedCount = trail.lessons.filter((l) =>
             completedSet.has(`${trail.id}:${l.id}`)
           ).length;
-          const accent = theme.getTrailAccent(trail.id, palette.seasonal);
+          const accent = theme.getTrailAccent(
+            trail.theme_color || palette.seasonal,
+            trail.theme_color_dark || palette.seasonal
+          );
 
           return (
             <View

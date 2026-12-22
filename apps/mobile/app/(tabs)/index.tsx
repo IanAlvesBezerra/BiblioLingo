@@ -252,7 +252,7 @@ export default function MainMapScreen() {
           const completedCount = trail.lessons.filter((l) =>
             completedLessonKeys.has(`${trail.id}:${l.id}`)
           ).length;
-          const trailAccent = theme.getTrailAccent(trail.id, trail.theme_color);
+          const trailAccent = theme.getTrailAccent(trail.theme_color, trail.theme_color_dark);
           const trailNumber = trail.order_in_main_path ?? trailIdx + 1;
 
           return (

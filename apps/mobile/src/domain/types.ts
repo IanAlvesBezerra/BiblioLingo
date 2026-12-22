@@ -68,6 +68,7 @@ export interface TrailBundle {
   season_end_mmdd: string | null;
   available_from_date?: string | null;
   theme_color: string;
+  theme_color_dark?: string;
   review_status: 'draft' | 'approved';
   lessons: Lesson[];
 }

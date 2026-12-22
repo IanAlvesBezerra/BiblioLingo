@@ -92,7 +92,7 @@ export default function ReadLessonScreen() {
   }
 
   const { trail, lesson } = data;
-  const trailAccent = theme.getTrailAccent(trail.id, trail.theme_color || palette.primary);
+  const trailAccent = theme.getTrailAccent(trail.theme_color, trail.theme_color_dark);
 
   const handleClose = () => {
     playWooshDownSound();

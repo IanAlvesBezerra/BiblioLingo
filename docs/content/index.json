@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T15:00:32.062Z",
+  "generated_at": "2026-12-22T15:45:03.864Z",
   "trails": [
     {
       "id": "quem-e-jesus-joao",
@@ -15,6 +15,7 @@
       "season_end_mmdd": null,
       "available_from_date": null,
       "theme_color": "#6E4730",
+      "theme_color_dark": "#C99D6F",
       "lesson_count": 21
     },
     {
@@ -30,6 +31,7 @@
       "season_end_mmdd": null,
       "available_from_date": null,
       "theme_color": "#475D66",
+      "theme_color_dark": "#8EB0BD",
       "lesson_count": 28
     },
     {
@@ -44,7 +46,8 @@
       "season_start_mmdd": "11-25",
       "season_end_mmdd": "12-31",
       "available_from_date": null,
-      "theme_color": "#B45309",
+      "theme_color": "#3F523D",
+      "theme_color_dark": "#8BA687",
       "lesson_count": 7
     }
   ]

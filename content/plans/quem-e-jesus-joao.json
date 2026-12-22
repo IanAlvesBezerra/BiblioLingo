@@ -9,6 +9,7 @@
   "season_end_mmdd": null,
   "available_from_date": null,
   "theme_color": "#6E4730",
+  "theme_color_dark": "#C99D6F",
   "lessons": [
     {
       "id": "joao-d1",
