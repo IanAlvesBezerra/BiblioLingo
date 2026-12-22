@@ -1,13 +1,15 @@
-import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/src/components/AppIcon';
 import { TactileButton } from '@/src/components/TactileButton';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
 import { isSeasonActive } from '@/src/domain/dateUtils';
+import type { TrailBundle } from '@/src/domain/types';
 import { filterVisibleSeasonalTrails } from '@/src/services/contentService';
-import { playStartReadingSound } from '@/src/services/soundEffects';
+import { playBubbleSound, playStartReadingSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
 
@@ -18,6 +20,7 @@ export default function SeasonalTrailsScreen() {
   const completions = useAppStore((s) => s.completions);
   const trails = useAppStore((s) => s.trails);
   const todayLocal = useAppStore((s) => s.todayLocal);
+  const [showPastSeasons, setShowPastSeasons] = useState(false);
 
   const completedSet = useMemo(() => {
     const s = new Set<string>();
@@ -27,20 +30,167 @@ export default function SeasonalTrailsScreen() {
     return s;
   }, [completions]);
 
-  const seasonalTrails = useMemo(() => {
+  const { activeTrails, pastTrails } = useMemo(() => {
     const visible = filterVisibleSeasonalTrails(trails, todayLocal);
-    return [...visible].sort((a, b) => {
-      const aActive = isSeasonActive(a.season_start_mmdd, a.season_end_mmdd, todayLocal) ? 1 : 0;
-      const bActive = isSeasonActive(b.season_start_mmdd, b.season_end_mmdd, todayLocal) ? 1 : 0;
-      if (aActive !== bActive) return bActive - aActive;
+    const active: TrailBundle[] = [];
+    const past: TrailBundle[] = [];
 
+    for (const trail of visible) {
+      if (isSeasonActive(trail.season_start_mmdd, trail.season_end_mmdd, todayLocal)) {
+        active.push(trail);
+      } else {
+        past.push(trail);
+      }
+    }
+
+    active.sort((a, b) => a.title.localeCompare(b.title));
+    past.sort((a, b) => {
       const aStarted = a.lessons.some((l) => completedSet.has(`${a.id}:${l.id}`)) ? 1 : 0;
       const bStarted = b.lessons.some((l) => completedSet.has(`${b.id}:${l.id}`)) ? 1 : 0;
       if (aStarted !== bStarted) return bStarted - aStarted;
-
       return a.title.localeCompare(b.title);
     });
+
+    return { activeTrails: active, pastTrails: past };
   }, [trails, todayLocal, completedSet]);
+
+  const renderTrailCard = (trail: TrailBundle, activeNow: boolean) => {
+    const completedCount = trail.lessons.filter((l) =>
+      completedSet.has(`${trail.id}:${l.id}`)
+    ).length;
+    const accent = theme.getTrailAccent(
+      trail.theme_color || palette.seasonal,
+      trail.theme_color_dark || palette.seasonal
+    );
+
+    return (
+      <View
+        key={trail.id}
+        style={[
+          styles.trailCard,
+          {
+            borderRadius: 16,
+            borderWidth: 1,
+            backgroundColor: palette.surface,
+            borderColor: palette.border,
+          },
+        ]}
+      >
+        <View style={styles.badgeRow}>
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: activeNow
+                  ? palette.seasonalSoft
+                  : palette.surfaceMuted,
+                borderColor: activeNow ? palette.gold : 'transparent',
+                borderWidth: activeNow ? 1 : 0,
+              },
+            ]}
+          >
+            {activeNow && <AppIcon name="sparkles" size={17} />}
+            <Text
+              style={[
+                styles.badgeText,
+                {
+                  color: activeNow ? accent : palette.textMuted,
+                  fontFamily: theme.fonts.uiBold,
+                },
+              ]}
+            >
+              {activeNow ? 'TEMPORADA ATIVA' : 'TEMPORADA PASSADA'}
+            </Text>
+          </View>
+          <Text
+            style={[
+              styles.countText,
+              { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
+            ]}
+          >
+            {completedCount}/{trail.lessons.length} concluídas
+          </Text>
+        </View>
+
+        <Text
+          style={[
+            styles.trailTitle,
+            { color: palette.text, fontFamily: theme.fonts.headingBold },
+          ]}
+        >
+          {trail.title}
+        </Text>
+        <Text
+          style={[
+            styles.trailSub,
+            { color: palette.textMuted, fontFamily: theme.fonts.ui },
+          ]}
+        >
+          {trail.subtitle}
+        </Text>
+
+        <View style={styles.lessonsList}>
+          {trail.lessons.map((lesson) => {
+            const done = completedSet.has(`${trail.id}:${lesson.id}`);
+            return (
+              <View
+                key={lesson.id}
+                style={[
+                  styles.lessonItem,
+                  {
+                    backgroundColor: palette.surfaceMuted,
+                    borderColor: done ? palette.success : palette.border,
+                  },
+                ]}
+              >
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text
+                    style={[
+                      styles.lessonKicker,
+                      { color: accent, fontFamily: theme.fonts.uiBold },
+                    ]}
+                  >
+                    DIA {lesson.day_number} ·{' '}
+                    {lesson.passage.reference_label.toUpperCase()}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.lessonTitle,
+                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                    ]}
+                  >
+                    {done ? '✓ ' : ''}
+                    {lesson.title}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.lessonMeta,
+                      { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                    ]}
+                  >
+                    ~{lesson.estimated_minutes} min · {lesson.questions.length} perguntas
+                  </Text>
+                </View>
+
+                <TactileButton
+                  label={done ? 'Reler' : 'Ler'}
+                  variant={done ? 'success' : 'seasonal'}
+                  size="sm"
+                  onPress={() => {
+                    playStartReadingSound();
+                    router.push({
+                      pathname: '/lesson/[trailId]/[lessonId]/read',
+                      params: { trailId: trail.id, lessonId: lesson.id },
+                    });
+                  }}
+                />
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    );
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: palette.bg }]} edges={['top']}>
@@ -67,148 +217,100 @@ export default function SeasonalTrailsScreen() {
           </Text>
         </View>
 
-        {seasonalTrails.map((trail) => {
-          const activeNow = isSeasonActive(
-            trail.season_start_mmdd,
-            trail.season_end_mmdd,
-            todayLocal
-          );
-          const completedCount = trail.lessons.filter((l) =>
-            completedSet.has(`${trail.id}:${l.id}`)
-          ).length;
-          const accent = theme.getTrailAccent(
-            trail.theme_color || palette.seasonal,
-            trail.theme_color_dark || palette.seasonal
-          );
-
-          return (
-            <View
-              key={trail.id}
+        {activeTrails.length > 0 ? (
+          activeTrails.map((trail) => renderTrailCard(trail, true))
+        ) : (
+          <View
+            style={[
+              styles.emptyCard,
+              {
+                backgroundColor: palette.surface,
+                borderColor: palette.border,
+              },
+            ]}
+          >
+            <AppIcon name="sparkles" size={28} />
+            <Text
               style={[
-                styles.trailCard,
+                styles.emptyTitle,
+                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+              ]}
+            >
+              Nenhuma temporada ativa no momento
+            </Text>
+            <Text
+              style={[
+                styles.emptySub,
+                { color: palette.textMuted, fontFamily: theme.fonts.ui },
+              ]}
+            >
+              Novas trilhas sazonais chegam nas próximas datas especiais. Enquanto isso,
+              você pode avançar no Mapa Principal ou rever temporadas anteriores abaixo.
+            </Text>
+          </View>
+        )}
+
+        {pastTrails.length > 0 && (
+          <View style={styles.pastSection}>
+            <Pressable
+              onPress={() => {
+                playBubbleSound();
+                setShowPastSeasons((prev) => !prev);
+              }}
+              style={({ pressed }) => [
+                styles.pastToggleBtn,
                 {
-                  borderRadius: 16,
-                  borderWidth: 1,
                   backgroundColor: palette.surface,
-                  borderColor: palette.border,
+                  borderColor: showPastSeasons ? palette.primary : palette.border,
+                  opacity: pressed ? 0.85 : 1,
                 },
               ]}
             >
-              <View style={styles.badgeRow}>
-                <View
-                  style={[
-                    styles.badge,
-                    {
-                      backgroundColor: activeNow
-                        ? palette.seasonalSoft
-                        : palette.surfaceMuted,
-                      borderColor: activeNow ? palette.gold : 'transparent',
-                      borderWidth: activeNow ? 1 : 0,
-                    },
-                  ]}
-                >
-                  {activeNow && <AppIcon name="sparkles" size={17} />}
-                  <Text
-                    style={[
-                      styles.badgeText,
-                      {
-                        color: activeNow ? accent : palette.textMuted,
-                        fontFamily: theme.fonts.uiBold,
-                      },
-                    ]}
-                  >
-                    {activeNow ? 'TEMPORADA ATIVA' : 'FORA DE TEMPORADA'}
-                  </Text>
-                </View>
+              <View style={styles.pastToggleLeft}>
                 <Text
                   style={[
-                    styles.countText,
-                    { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
+                    styles.pastToggleLabel,
+                    { color: palette.text, fontFamily: theme.fonts.uiBold },
                   ]}
                 >
-                  {completedCount}/{trail.lessons.length} concluídas
+                  Temporadas passadas
                 </Text>
+                <View
+                  style={[
+                    styles.pastCountPill,
+                    { backgroundColor: palette.surfaceMuted },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.pastCountText,
+                      { color: palette.textMuted, fontFamily: theme.fonts.uiBold },
+                    ]}
+                  >
+                    {pastTrails.length}
+                  </Text>
+                </View>
               </View>
-
               <Text
                 style={[
-                  styles.trailTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingBold },
+                  styles.pastChevron,
+                  { color: palette.textMuted, fontFamily: theme.fonts.uiBold },
                 ]}
               >
-                {trail.title}
+                {showPastSeasons ? '▴' : '▾'}
               </Text>
-              <Text
-                style={[
-                  styles.trailSub,
-                  { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                ]}
+            </Pressable>
+
+            {showPastSeasons && (
+              <Animated.View
+                entering={FadeInDown.duration(180)}
+                style={styles.pastList}
               >
-                {trail.subtitle}
-              </Text>
-
-              <View style={styles.lessonsList}>
-                {trail.lessons.map((lesson) => {
-                  const done = completedSet.has(`${trail.id}:${lesson.id}`);
-                  return (
-                    <View
-                      key={lesson.id}
-                      style={[
-                        styles.lessonItem,
-                        {
-                          backgroundColor: palette.surfaceMuted,
-                          borderColor: done ? palette.success : palette.border,
-                        },
-                      ]}
-                    >
-                      <View style={{ flex: 1, gap: 4 }}>
-                        <Text
-                          style={[
-                            styles.lessonKicker,
-                            { color: accent, fontFamily: theme.fonts.uiBold },
-                          ]}
-                        >
-                          DIA {lesson.day_number} ·{' '}
-                          {lesson.passage.reference_label.toUpperCase()}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.lessonTitle,
-                            { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                          ]}
-                        >
-                          {done ? '✓ ' : ''}
-                          {lesson.title}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.lessonMeta,
-                            { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                          ]}
-                        >
-                          ~{lesson.estimated_minutes} min · {lesson.questions.length} perguntas
-                        </Text>
-                      </View>
-
-                      <TactileButton
-                        label={done ? 'Reler' : 'Ler'}
-                        variant={done ? 'success' : 'seasonal'}
-                        size="sm"
-                        onPress={() => {
-                          playStartReadingSound();
-                          router.push({
-                            pathname: '/lesson/[trailId]/[lessonId]/read',
-                            params: { trailId: trail.id, lessonId: lesson.id },
-                          });
-                        }}
-                      />
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          );
-        })}
+                {pastTrails.map((trail) => renderTrailCard(trail, false))}
+              </Animated.View>
+            )}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -273,5 +375,53 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingVertical: 10,
     paddingHorizontal: 16,
+  },
+  emptyCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    alignItems: 'center',
+    gap: 8,
+  },
+  emptyTitle: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
+  emptySub: { fontSize: 13.5, lineHeight: 20, textAlign: 'center' },
+  pastSection: {
+    gap: 12,
+    marginTop: 4,
+  },
+  pastToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 14,
+    borderWidth: 1.25,
+  },
+  pastToggleLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pastToggleLabel: {
+    fontSize: 14.5,
+    fontWeight: '800',
+  },
+  pastCountPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  pastCountText: {
+    fontSize: 12,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  pastChevron: {
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  pastList: {
+    gap: 14,
   },
 });

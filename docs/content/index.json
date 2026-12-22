@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T15:45:03.864Z",
+  "generated_at": "2026-12-22T16:25:58.263Z",
   "trails": [
     {
       "id": "quem-e-jesus-joao",
@@ -49,6 +49,22 @@
       "theme_color": "#3F523D",
       "theme_color_dark": "#8BA687",
       "lesson_count": 7
+    },
+    {
+      "id": "proverbios-sabedoria-diaria",
+      "version": 1,
+      "min_app_version": "1.0.0",
+      "file": "proverbios-sabedoria-diaria.json",
+      "category": "seasonal",
+      "order_in_main_path": null,
+      "title": "Provérbios: Sabedoria para o Novo Ano",
+      "subtitle": "Um capítulo por dia em janeiro para começar o ano no temor do Senhor e enxergar Cristo, a verdadeira Sabedoria de Deus",
+      "season_start_mmdd": "01-01",
+      "season_end_mmdd": "01-31",
+      "available_from_date": "2027-01-01",
+      "theme_color": "#6A6242",
+      "theme_color_dark": "#C4BA8A",
+      "lesson_count": 31
     }
   ]
 }
