@@ -75,5 +75,10 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
       payload_json TEXT NOT NULL,
       fetched_at_utc TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS auth_storage (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
+    );
   `);
 }

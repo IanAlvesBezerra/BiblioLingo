@@ -408,6 +408,158 @@ export async function upsertCachedTrail(
   );
 }
 
+// ---------- Armazenamento de Sessão Auth (SQLite no mobile, localStorage na web) ----------
+export async function authStorageGetItem(key: string): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage.getItem(key);
+    }
+    return null;
+  }
+
+  const db = await getSqliteDb();
+  const row = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM auth_storage WHERE key = ?',
+    [key]
+  );
+  return row?.value ?? null;
+}
+
+export async function authStorageSetItem(key: string, value: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(key, value);
+    }
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.runAsync(
+    `INSERT INTO auth_storage (key, value)
+     VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    [key, value]
+  );
+}
+
+export async function authStorageRemoveItem(key: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(key);
+    }
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.runAsync('DELETE FROM auth_storage WHERE key = ?', [key]);
+}
+
+/**
+ * Grava atomicamente no SQLite o resultado mesclado da sincronização com o Supabase.
+ */
+export async function applySyncedSnapshot(
+  profile: UserProfile,
+  completions: LessonCompletion[],
+  streakEvents: StreakEvent[]
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    const snap = readWebSnapshot();
+    snap.profile = profile;
+    snap.completions = completions;
+    snap.streakEvents = streakEvents;
+    writeWebSnapshot(snap);
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `UPDATE user_profile SET
+        remote_user_id = ?,
+        current_streak = ?,
+        longest_streak = ?,
+        streak_freezes = ?,
+        days_toward_next_freeze = ?,
+        total_xp = ?,
+        last_completed_local_date = ?,
+        streak_anchor_local_date = ?,
+        last_completed_at_utc = ?,
+        updated_at = ?,
+        synced_at = ?
+      WHERE id = ?`,
+      [
+        profile.remote_user_id,
+        profile.current_streak,
+        profile.longest_streak,
+        profile.streak_freezes,
+        profile.days_toward_next_freeze,
+        profile.total_xp,
+        profile.last_completed_local_date,
+        profile.streak_anchor_local_date,
+        profile.last_completed_at_utc,
+        profile.updated_at,
+        profile.synced_at,
+        profile.id,
+      ]
+    );
+
+    for (const c of completions) {
+      await db.runAsync(
+        `INSERT INTO lesson_completions (
+          id, trail_id, trail_category, lesson_id, completed_local_date,
+          completed_at_utc, first_try_correct_count, xp_earned,
+          is_first_completion, synced_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at`,
+        [
+          c.id,
+          c.trail_id,
+          c.trail_category,
+          c.lesson_id,
+          c.completed_local_date,
+          c.completed_at_utc,
+          c.first_try_correct_count,
+          c.xp_earned,
+          c.is_first_completion ? 1 : 0,
+          c.synced_at,
+        ]
+      );
+    }
+
+    for (const ev of streakEvents) {
+      await db.runAsync(
+        `INSERT INTO streak_events (
+          id, event_date, event_type, source_trail_category, created_at_utc, synced_at
+        ) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET synced_at = excluded.synced_at`,
+        [
+          ev.id,
+          ev.event_date,
+          ev.event_type,
+          ev.source_trail_category,
+          ev.created_at_utc,
+          ev.synced_at,
+        ]
+      );
+    }
+  });
+}
+
+export async function clearRemoteUserLink(profileId: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    const snap = readWebSnapshot();
+    snap.profile = { ...snap.profile, remote_user_id: null, synced_at: null };
+    writeWebSnapshot(snap);
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.runAsync(
+    'UPDATE user_profile SET remote_user_id = NULL, synced_at = NULL WHERE id = ?',
+    [profileId]
+  );
+}
+
 export async function resetLocalData(): Promise<AppSnapshot> {
   const nowIso = new Date().toISOString();
   if (Platform.OS === 'web') {

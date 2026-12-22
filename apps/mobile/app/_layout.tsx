@@ -144,6 +144,7 @@ function RootLayoutNav() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
+        <Stack.Screen name="auth-callback" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/read" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/quiz" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/complete" />

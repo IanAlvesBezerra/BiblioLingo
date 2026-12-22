@@ -1,0 +1,260 @@
+import type { LessonCompletion, StreakEvent, UserProfile } from './types';
+
+export interface RemoteUserProfileRow {
+  user_id: string;
+  current_streak: number;
+  longest_streak: number;
+  streak_freezes: number;
+  days_toward_next_freeze: number;
+  total_xp: number;
+  last_completed_local_date: string | null;
+  streak_anchor_local_date: string | null;
+  last_completed_at_utc: string | null;
+  updated_at: string;
+}
+
+export interface RemoteLessonCompletionRow {
+  id: string;
+  user_id: string;
+  trail_id: string;
+  trail_category: 'main_path' | 'seasonal';
+  lesson_id: string;
+  completed_local_date: string;
+  completed_at_utc: string;
+  first_try_correct_count: number;
+  xp_earned: number;
+  is_first_completion: boolean;
+}
+
+export interface RemoteStreakEventRow {
+  id: string;
+  user_id: string;
+  event_date: string;
+  event_type: 'completed' | 'freeze_used' | 'streak_reset';
+  source_trail_category: 'main_path' | 'seasonal' | null;
+  created_at_utc: string;
+}
+
+export interface LocalProgressInput {
+  profile: UserProfile;
+  completions: LessonCompletion[];
+  streakEvents: StreakEvent[];
+}
+
+export interface RemoteProgressInput {
+  profile: RemoteUserProfileRow | null;
+  completions: RemoteLessonCompletionRow[];
+  streakEvents: RemoteStreakEventRow[];
+}
+
+export interface CloudMergeResult {
+  mergedProfile: UserProfile;
+  mergedCompletions: LessonCompletion[];
+  mergedStreakEvents: StreakEvent[];
+  completionsToUpload: RemoteLessonCompletionRow[];
+  eventsToUpload: RemoteStreakEventRow[];
+  profileToUpload: RemoteUserProfileRow;
+}
+
+function compareNullableDate(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (!a) return -1;
+  if (!b) return 1;
+  return a.localeCompare(b);
+}
+
+/**
+ * Mescla progresso local (SQLite offline) com progresso remoto (Supabase) sem perder leituras.
+ *
+ * Regras:
+ * - `lesson_completions` e `streak_events`: união por UUID (idempotente).
+ * - Se a conta na nuvem é nova (`remote.profile === null`): preserva o progresso local.
+ * - Se o aparelho atual está zerado (novo celular) e a nuvem tem dados: restaura a nuvem.
+ * - Se ambos possuem progresso: preserva maior recorde (`longest_streak`), maior XP acumulado
+ *   (considerando também a soma das conclusões unidas) e adota o estado de ofensiva mais recente.
+ */
+export function mergeCloudAndLocalProgress(
+  local: LocalProgressInput,
+  remote: RemoteProgressInput,
+  remoteUserId: string,
+  syncedAtUtc: string
+): CloudMergeResult {
+  const remoteCompletionIds = new Set(remote.completions.map((c) => c.id));
+  const remoteEventIds = new Set(remote.streakEvents.map((e) => e.id));
+
+  // 1. União idempotente de lesson_completions por UUID
+  const completionsById = new Map<string, LessonCompletion>();
+  for (const r of remote.completions) {
+    completionsById.set(r.id, {
+      id: r.id,
+      trail_id: r.trail_id,
+      trail_category: r.trail_category,
+      lesson_id: r.lesson_id,
+      completed_local_date: r.completed_local_date,
+      completed_at_utc: r.completed_at_utc,
+      first_try_correct_count: r.first_try_correct_count,
+      xp_earned: r.xp_earned,
+      is_first_completion: r.is_first_completion,
+      synced_at: syncedAtUtc,
+    });
+  }
+  for (const l of local.completions) {
+    if (!completionsById.has(l.id)) {
+      completionsById.set(l.id, {
+        ...l,
+        synced_at: syncedAtUtc,
+      });
+    }
+  }
+
+  const mergedCompletions = Array.from(completionsById.values()).sort((a, b) =>
+    b.completed_at_utc.localeCompare(a.completed_at_utc)
+  );
+
+  // 2. União idempotente de streak_events por UUID
+  const eventsById = new Map<string, StreakEvent>();
+  for (const r of remote.streakEvents) {
+    eventsById.set(r.id, {
+      id: r.id,
+      event_date: r.event_date,
+      event_type: r.event_type,
+      source_trail_category: r.source_trail_category,
+      created_at_utc: r.created_at_utc,
+      synced_at: syncedAtUtc,
+    });
+  }
+  for (const l of local.streakEvents) {
+    if (!eventsById.has(l.id)) {
+      eventsById.set(l.id, {
+        ...l,
+        synced_at: syncedAtUtc,
+      });
+    }
+  }
+
+  const mergedStreakEvents = Array.from(eventsById.values()).sort((a, b) =>
+    b.created_at_utc.localeCompare(a.created_at_utc)
+  );
+
+  // 3. Mesclagem de perfil
+  const lp = local.profile;
+  const rp = remote.profile;
+  const sumMergedXp = mergedCompletions.reduce((sum, c) => sum + c.xp_earned, 0);
+  const localIsFresh =
+    local.completions.length === 0 &&
+    lp.total_xp === 0 &&
+    lp.current_streak === 0 &&
+    lp.last_completed_local_date === null;
+
+  let mergedProfile: UserProfile;
+
+  if (!rp) {
+    // Primeira sincronização desta conta na nuvem: mantém o progresso local
+    mergedProfile = {
+      ...lp,
+      remote_user_id: remoteUserId,
+      total_xp: Math.max(lp.total_xp, sumMergedXp),
+      longest_streak: Math.max(lp.longest_streak, lp.current_streak),
+      updated_at: syncedAtUtc,
+      synced_at: syncedAtUtc,
+    };
+  } else if (localIsFresh) {
+    // Login em um aparelho novo/zerado: restaura integralmente o perfil remoto
+    mergedProfile = {
+      id: lp.id,
+      remote_user_id: remoteUserId,
+      current_streak: rp.current_streak,
+      longest_streak: Math.max(rp.longest_streak, rp.current_streak),
+      streak_freezes: rp.streak_freezes,
+      days_toward_next_freeze: rp.days_toward_next_freeze,
+      total_xp: Math.max(rp.total_xp, sumMergedXp),
+      last_completed_local_date: rp.last_completed_local_date,
+      streak_anchor_local_date: rp.streak_anchor_local_date,
+      last_completed_at_utc: rp.last_completed_at_utc,
+      updated_at: rp.updated_at || syncedAtUtc,
+      synced_at: syncedAtUtc,
+    };
+  } else {
+    // Ambos possuem atividade: escolhe o estado de ofensiva mais recente e preserva máximos
+    const dateCmp = compareNullableDate(
+      lp.last_completed_local_date,
+      rp.last_completed_local_date
+    );
+    let preferLocal: boolean;
+    if (dateCmp !== 0) {
+      preferLocal = dateCmp > 0;
+    } else if (lp.current_streak !== rp.current_streak) {
+      preferLocal = lp.current_streak > rp.current_streak;
+    } else {
+      preferLocal = lp.updated_at >= rp.updated_at;
+    }
+
+    const activeSide = preferLocal ? lp : rp;
+    const mergedStreak = activeSide.current_streak;
+    const mergedLongest = Math.max(lp.longest_streak, rp.longest_streak, mergedStreak);
+
+    mergedProfile = {
+      id: lp.id,
+      remote_user_id: remoteUserId,
+      current_streak: mergedStreak,
+      longest_streak: mergedLongest,
+      streak_freezes: activeSide.streak_freezes,
+      days_toward_next_freeze: activeSide.days_toward_next_freeze,
+      total_xp: Math.max(lp.total_xp, rp.total_xp, sumMergedXp),
+      last_completed_local_date: activeSide.last_completed_local_date,
+      streak_anchor_local_date: activeSide.streak_anchor_local_date,
+      last_completed_at_utc: activeSide.last_completed_at_utc,
+      updated_at: syncedAtUtc,
+      synced_at: syncedAtUtc,
+    };
+  }
+
+  // 4. Delta a enviar para a nuvem (apenas registros ausentes no servidor)
+  const completionsToUpload: RemoteLessonCompletionRow[] = local.completions
+    .filter((c) => !remoteCompletionIds.has(c.id))
+    .map((c) => ({
+      id: c.id,
+      user_id: remoteUserId,
+      trail_id: c.trail_id,
+      trail_category: c.trail_category,
+      lesson_id: c.lesson_id,
+      completed_local_date: c.completed_local_date,
+      completed_at_utc: c.completed_at_utc,
+      first_try_correct_count: c.first_try_correct_count,
+      xp_earned: c.xp_earned,
+      is_first_completion: c.is_first_completion,
+    }));
+
+  const eventsToUpload: RemoteStreakEventRow[] = local.streakEvents
+    .filter((e) => !remoteEventIds.has(e.id))
+    .map((e) => ({
+      id: e.id,
+      user_id: remoteUserId,
+      event_date: e.event_date,
+      event_type: e.event_type,
+      source_trail_category: e.source_trail_category,
+      created_at_utc: e.created_at_utc,
+    }));
+
+  const profileToUpload: RemoteUserProfileRow = {
+    user_id: remoteUserId,
+    current_streak: mergedProfile.current_streak,
+    longest_streak: mergedProfile.longest_streak,
+    streak_freezes: mergedProfile.streak_freezes,
+    days_toward_next_freeze: mergedProfile.days_toward_next_freeze,
+    total_xp: mergedProfile.total_xp,
+    last_completed_local_date: mergedProfile.last_completed_local_date,
+    streak_anchor_local_date: mergedProfile.streak_anchor_local_date,
+    last_completed_at_utc: mergedProfile.last_completed_at_utc,
+    updated_at: mergedProfile.updated_at,
+  };
+
+  return {
+    mergedProfile,
+    mergedCompletions,
+    mergedStreakEvents,
+    completionsToUpload,
+    eventsToUpload,
+    profileToUpload,
+  };
+}

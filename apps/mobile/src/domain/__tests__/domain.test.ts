@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { mergeCloudAndLocalProgress } from '../cloudSyncEngine';
 import {
   cleanVerseDisplayText,
   diffLocalDates,
@@ -538,4 +539,121 @@ test('contentSyncEngine: mergeTrailCatalogs prioriza versão maior e rejeita bun
   assert.equal(isValidTrailBundle(merged[0]), true);
   assert.equal(isValidTrailBundle({ ...merged[0], review_status: 'draft' }), false);
   assert.equal(isValidTrailBundle({ id: 'quebrado' }), false);
+});
+
+test('cloudSyncEngine: primeira sincronização sobe progresso local sem perder nada', () => {
+  const localProfile = makeProfile({
+    current_streak: 4,
+    longest_streak: 4,
+    total_xp: 175,
+    last_completed_local_date: '2026-12-22',
+    streak_anchor_local_date: '2026-12-22',
+  });
+  const localComp = {
+    id: 'comp-1',
+    trail_id: 'quem-e-jesus-joao',
+    trail_category: 'main_path' as const,
+    lesson_id: 'joao-d1',
+    completed_local_date: '2026-12-22',
+    completed_at_utc: '2026-12-22T12:00:00.000Z',
+    first_try_correct_count: 10,
+    xp_earned: 50,
+    is_first_completion: true,
+    synced_at: null,
+  };
+
+  const res = mergeCloudAndLocalProgress(
+    { profile: localProfile, completions: [localComp], streakEvents: [] },
+    { profile: null, completions: [], streakEvents: [] },
+    'remote-uid-1',
+    '2026-12-22T15:00:00.000Z'
+  );
+
+  assert.equal(res.mergedProfile.remote_user_id, 'remote-uid-1');
+  assert.equal(res.mergedProfile.current_streak, 4);
+  assert.equal(res.mergedProfile.total_xp, 175);
+  assert.equal(res.completionsToUpload.length, 1);
+  assert.equal(res.completionsToUpload[0].user_id, 'remote-uid-1');
+  assert.equal(res.profileToUpload.user_id, 'remote-uid-1');
+});
+
+test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois aparelhos offline', () => {
+  const freshLocal = makeProfile({
+    current_streak: 0,
+    longest_streak: 0,
+    total_xp: 0,
+    last_completed_local_date: null,
+  });
+
+  const remoteProfile = {
+    user_id: 'remote-uid-2',
+    current_streak: 9,
+    longest_streak: 14,
+    streak_freezes: 2,
+    days_toward_next_freeze: 3,
+    total_xp: 480,
+    last_completed_local_date: '2026-12-21',
+    streak_anchor_local_date: '2026-12-21',
+    last_completed_at_utc: '2026-12-21T20:00:00.000Z',
+    updated_at: '2026-12-21T20:00:00.000Z',
+  };
+
+  const remoteComp = {
+    id: 'comp-remote-1',
+    user_id: 'remote-uid-2',
+    trail_id: 'quem-e-jesus-joao',
+    trail_category: 'main_path' as const,
+    lesson_id: 'joao-d1',
+    completed_local_date: '2026-12-21',
+    completed_at_utc: '2026-12-21T20:00:00.000Z',
+    first_try_correct_count: 9,
+    xp_earned: 45,
+    is_first_completion: true,
+  };
+
+  // Caso 1: celular novo restaura tudo da nuvem
+  const restored = mergeCloudAndLocalProgress(
+    { profile: freshLocal, completions: [], streakEvents: [] },
+    { profile: remoteProfile, completions: [remoteComp], streakEvents: [] },
+    'remote-uid-2',
+    '2026-12-22T10:00:00.000Z'
+  );
+  assert.equal(restored.mergedProfile.current_streak, 9);
+  assert.equal(restored.mergedProfile.longest_streak, 14);
+  assert.equal(restored.mergedProfile.total_xp, 480);
+  assert.equal(restored.mergedCompletions.length, 1);
+  assert.equal(restored.completionsToUpload.length, 0);
+
+  // Caso 2: dois aparelhos com leituras offline -> une lições e mantém maior recorde e data mais recente
+  const activeLocal = makeProfile({
+    current_streak: 10,
+    longest_streak: 10,
+    total_xp: 530,
+    last_completed_local_date: '2026-12-22',
+    streak_anchor_local_date: '2026-12-22',
+  });
+  const localNewComp = {
+    id: 'comp-local-2',
+    trail_id: 'quem-e-jesus-joao',
+    trail_category: 'main_path' as const,
+    lesson_id: 'joao-d2',
+    completed_local_date: '2026-12-22',
+    completed_at_utc: '2026-12-22T09:00:00.000Z',
+    first_try_correct_count: 10,
+    xp_earned: 50,
+    is_first_completion: true,
+    synced_at: null,
+  };
+  const both = mergeCloudAndLocalProgress(
+    { profile: activeLocal, completions: [localNewComp], streakEvents: [] },
+    { profile: remoteProfile, completions: [remoteComp], streakEvents: [] },
+    'remote-uid-2',
+    '2026-12-22T10:00:00.000Z'
+  );
+  assert.equal(both.mergedCompletions.length, 2);
+  assert.equal(both.completionsToUpload.length, 1);
+  assert.equal(both.completionsToUpload[0].id, 'comp-local-2');
+  assert.equal(both.mergedProfile.current_streak, 10);
+  assert.equal(both.mergedProfile.longest_streak, 14); // preserva o recorde maior da nuvem!
+  assert.equal(both.mergedProfile.total_xp, 530);
 });

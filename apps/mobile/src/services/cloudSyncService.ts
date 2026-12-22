@@ -1,0 +1,588 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
+import {
+  applySyncedSnapshot,
+  clearRemoteUserLink,
+} from '@/src/db/repository';
+import {
+  mergeCloudAndLocalProgress,
+  type LocalProgressInput,
+  type RemoteLessonCompletionRow,
+  type RemoteStreakEventRow,
+  type RemoteUserProfileRow,
+} from '@/src/domain/cloudSyncEngine';
+import type { LessonCompletion, StreakEvent, UserProfile } from '@/src/domain/types';
+import { getSupabaseClient } from '@/src/services/supabaseClient';
+
+WebBrowser.maybeCompleteAuthSession();
+
+export interface AuthAccount {
+  id: string;
+  email: string | null;
+  provider: string | null;
+}
+
+export interface AuthActionResult {
+  ok: boolean;
+  account?: AuthAccount;
+  needsEmailConfirmation?: boolean;
+  cancelled?: boolean;
+  errorMessage?: string;
+}
+
+export type CloudSyncStatus =
+  | 'synced'
+  | 'not_configured'
+  | 'not_signed_in'
+  | 'offline_or_error';
+
+export interface CloudSyncResult {
+  status: CloudSyncStatus;
+  profile?: UserProfile;
+  completions?: LessonCompletion[];
+  streakEvents?: StreakEvent[];
+  syncedAtUtc?: string;
+  errorMessage?: string;
+}
+
+function mapSupabaseErrorPtBR(rawMsg: string | undefined): string {
+  const msg = (rawMsg || '').toLowerCase();
+  if (msg.includes('invalid login credentials')) {
+    return 'E-mail ou senha incorretos. Verifique e tente novamente.';
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Confirme seu e-mail clicando no link enviado para sua caixa de entrada.';
+  }
+  if (msg.includes('user already registered')) {
+    return 'Este e-mail já está cadastrado. Tente entrar com sua senha.';
+  }
+  if (msg.includes('password should be at least')) {
+    return 'A senha precisa ter pelo menos 6 caracteres.';
+  }
+  if (msg.includes('unable to validate email') || msg.includes('invalid email')) {
+    return 'Digite um endereço de e-mail válido.';
+  }
+  if (msg.includes('provider is not enabled') || msg.includes('unsupported provider')) {
+    return 'O login com Google ainda precisa ser ativado no painel do Supabase.';
+  }
+  if (msg.includes('nonce')) {
+    return 'Ative a opção "Skip nonce checks" no provedor Google do Supabase para usar o login nativo.';
+  }
+  if (msg.includes('unacceptable audience') || msg.includes('bad_id_token')) {
+    return 'O Web Client ID configurado no app não corresponde ao Client ID do provedor Google no Supabase.';
+  }
+  if (msg.includes('network') || msg.includes('fetch')) {
+    return 'Sem conexão com a internet no momento.';
+  }
+  return rawMsg || 'Não foi possível concluir a autenticação. Tente novamente.';
+}
+
+type GoogleSignInModule = typeof import('@react-native-google-signin/google-signin');
+
+let cachedGoogleSignInModule: GoogleSignInModule | null | undefined;
+let googleSignInConfiguredForClientId: string | null = null;
+
+function getGoogleWebClientId(): string | null {
+  const envId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  const extraId = (Constants.expoConfig?.extra as Record<string, unknown> | undefined)
+    ?.googleWebClientId;
+  const raw = (envId || (typeof extraId === 'string' ? extraId : '')).trim();
+  return raw || null;
+}
+
+function loadNativeGoogleSignInModule(): GoogleSignInModule | null {
+  if (cachedGoogleSignInModule !== undefined) {
+    return cachedGoogleSignInModule;
+  }
+  if (Platform.OS === 'web') {
+    cachedGoogleSignInModule = null;
+    return null;
+  }
+  // Expo Go não embarca o módulo nativo; usa fallback via navegador
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    cachedGoogleSignInModule = null;
+    return null;
+  }
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('@react-native-google-signin/google-signin') as GoogleSignInModule;
+    cachedGoogleSignInModule = mod?.GoogleSignin ? mod : null;
+  } catch {
+    cachedGoogleSignInModule = null;
+  }
+  return cachedGoogleSignInModule;
+}
+
+async function tryNativeGoogleSignIn(): Promise<AuthActionResult | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  const webClientId = getGoogleWebClientId();
+  if (!webClientId) return null;
+
+  const nativeMod = loadNativeGoogleSignInModule();
+  if (!nativeMod) return null;
+
+  const { GoogleSignin, statusCodes } = nativeMod;
+
+  try {
+    if (googleSignInConfiguredForClientId !== webClientId) {
+      GoogleSignin.configure({
+        webClientId,
+      });
+      googleSignInConfiguredForClientId = webClientId;
+    }
+
+    if (Platform.OS === 'android') {
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    }
+
+    const response = await GoogleSignin.signIn();
+    if (response.type === 'cancelled') {
+      return { ok: false, cancelled: true };
+    }
+
+    const idToken = response.data?.idToken;
+    if (!idToken) {
+      return {
+        ok: false,
+        errorMessage:
+          'O Google não retornou o token de identificação. Verifique o Web Client ID configurado.',
+      };
+    }
+
+    const { data, error } = await client.auth.signInWithIdToken({
+      provider: 'google',
+      token: idToken,
+    });
+    if (error || !data.user) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
+    }
+
+    return {
+      ok: true,
+      account: {
+        id: data.user.id,
+        email: data.user.email ?? null,
+        provider: 'google',
+      },
+    };
+  } catch (err) {
+    const code = String((err as { code?: string | number })?.code ?? '');
+    const rawMsg = err instanceof Error ? err.message : String(err ?? '');
+
+    if (code === statusCodes.SIGN_IN_CANCELLED) {
+      return { ok: false, cancelled: true };
+    }
+    if (code === statusCodes.IN_PROGRESS) {
+      return { ok: false, errorMessage: 'O login com Google já está em andamento.' };
+    }
+    if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+      return {
+        ok: false,
+        errorMessage: 'Google Play Services indisponível ou desatualizado neste aparelho.',
+      };
+    }
+    if (code === '10' || rawMsg.includes('DEVELOPER_ERROR')) {
+      return {
+        ok: false,
+        errorMessage:
+          'Configuração nativa do Google incompleta (verifique o SHA-1 e o Android Client ID no Google Cloud).',
+      };
+    }
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(rawMsg),
+    };
+  }
+}
+
+export function getAuthRedirectUrl(): string {
+  // No Expo Go, usar o prefixo exp:// para o retorno do OAuth voltar ao Expo Go
+  // em vez de disparar o scheme bibliolingo:// (que abriria um APK antigo instalado).
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
+    const linkingUri = Constants.linkingUri?.replace(/\/+$/, '');
+    if (linkingUri && /^exps?:\/\//i.test(linkingUri)) {
+      return `${linkingUri}/auth-callback`;
+    }
+    const hostUri = Constants.expoConfig?.hostUri;
+    if (hostUri) {
+      return `exp://${hostUri}/--/auth-callback`;
+    }
+  }
+  return Linking.createURL('auth-callback');
+}
+
+/**
+ * Conclui uma sessão OAuth caso o deep link chegue diretamente na rota /auth-callback.
+ */
+export async function completeAuthFromCode(code: string): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client || !code) return false;
+  try {
+    const { data: existing } = await client.auth.getSession();
+    if (existing.session) return true;
+    const { data, error } = await client.auth.exchangeCodeForSession(code);
+    return Boolean(!error && data.session);
+  } catch {
+    return false;
+  }
+}
+
+export async function getCurrentAuthAccount(): Promise<AuthAccount | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+
+  try {
+    const { data } = await client.auth.getSession();
+    const user = data.session?.user;
+    if (!user) return null;
+    return {
+      id: user.id,
+      email: user.email ?? null,
+      provider: (user.app_metadata?.provider as string | undefined) ?? 'email',
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function signInWithEmailPassword(
+  email: string,
+  password: string
+): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Sincronização em nuvem não configurada.' };
+  }
+
+  try {
+    const { data, error } = await client.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (error || !data.user) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
+    }
+    return {
+      ok: true,
+      account: {
+        id: data.user.id,
+        email: data.user.email ?? null,
+        provider: (data.user.app_metadata?.provider as string | undefined) ?? 'email',
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
+  }
+}
+
+export async function signUpWithEmailPassword(
+  email: string,
+  password: string
+): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Sincronização em nuvem não configurada.' };
+  }
+
+  try {
+    const { data, error } = await client.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: getAuthRedirectUrl(),
+      },
+    });
+    if (error) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error.message) };
+    }
+    if (!data.session && data.user) {
+      return {
+        ok: true,
+        needsEmailConfirmation: true,
+      };
+    }
+    if (!data.user) {
+      return { ok: false, errorMessage: 'Não foi possível criar a conta.' };
+    }
+    return {
+      ok: true,
+      account: {
+        id: data.user.id,
+        email: data.user.email ?? null,
+        provider: 'email',
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
+  }
+}
+
+function parseAuthParamsFromCallbackUrl(url: string): {
+  code: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+  errorDescription: string | null;
+} {
+  try {
+    const parsed = new URL(url);
+    const queryParams = parsed.searchParams;
+    const hashParams = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+
+    return {
+      code: queryParams.get('code') || hashParams.get('code'),
+      accessToken: hashParams.get('access_token') || queryParams.get('access_token'),
+      refreshToken: hashParams.get('refresh_token') || queryParams.get('refresh_token'),
+      errorDescription:
+        queryParams.get('error_description') ||
+        hashParams.get('error_description') ||
+        queryParams.get('error') ||
+        hashParams.get('error'),
+    };
+  } catch {
+    return { code: null, accessToken: null, refreshToken: null, errorDescription: null };
+  }
+}
+
+export async function signInWithGoogleOAuth(): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Sincronização em nuvem não configurada.' };
+  }
+
+  // Em builds nativos com googleWebClientId configurado, abre a janela nativa do Google
+  // (sem exibir navegador ou domínio *.supabase.co). No Expo Go / Web, usa fallback OAuth.
+  const nativeResult = await tryNativeGoogleSignIn();
+  if (nativeResult !== null) {
+    return nativeResult;
+  }
+
+  try {
+    const redirectTo = getAuthRedirectUrl();
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo,
+        skipBrowserRedirect: Platform.OS !== 'web',
+        queryParams: {
+          prompt: 'select_account',
+        },
+      },
+    });
+
+    if (error || !data?.url) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
+    }
+
+    if (Platform.OS === 'web') {
+      return { ok: true };
+    }
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo, {
+      showInRecents: true,
+    });
+
+    if (result.type !== 'success' || !result.url) {
+      return { ok: false, cancelled: true };
+    }
+
+    const params = parseAuthParamsFromCallbackUrl(result.url);
+    if (params.errorDescription) {
+      return {
+        ok: false,
+        errorMessage: mapSupabaseErrorPtBR(params.errorDescription),
+      };
+    }
+
+    if (params.code) {
+      const { data: exch, error: exchErr } = await client.auth.exchangeCodeForSession(
+        params.code
+      );
+      if (exchErr || !exch.user) {
+        return { ok: false, errorMessage: mapSupabaseErrorPtBR(exchErr?.message) };
+      }
+      return {
+        ok: true,
+        account: {
+          id: exch.user.id,
+          email: exch.user.email ?? null,
+          provider: 'google',
+        },
+      };
+    }
+
+    if (params.accessToken && params.refreshToken) {
+      const { data: sess, error: sessErr } = await client.auth.setSession({
+        access_token: params.accessToken,
+        refresh_token: params.refreshToken,
+      });
+      if (sessErr || !sess.user) {
+        return { ok: false, errorMessage: mapSupabaseErrorPtBR(sessErr?.message) };
+      }
+      return {
+        ok: true,
+        account: {
+          id: sess.user.id,
+          email: sess.user.email ?? null,
+          provider: 'google',
+        },
+      };
+    }
+
+    return {
+      ok: false,
+      errorMessage: 'Não foi possível concluir o retorno do Google. Verifique a Redirect URL no Supabase.',
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
+  }
+}
+
+export async function signOutAccount(localProfileId?: string): Promise<void> {
+  const client = getSupabaseClient();
+  try {
+    if (client) {
+      await client.auth.signOut();
+    }
+  } catch {
+    // Mesmo offline, limpa a vinculação local
+  }
+  try {
+    const nativeMod = loadNativeGoogleSignInModule();
+    const webClientId = getGoogleWebClientId();
+    if (nativeMod && webClientId) {
+      if (googleSignInConfiguredForClientId !== webClientId) {
+        nativeMod.GoogleSignin.configure({ webClientId });
+        googleSignInConfiguredForClientId = webClientId;
+      }
+      await nativeMod.GoogleSignin.signOut();
+    }
+  } catch {
+    // Ignora caso o usuário não tenha entrado via Google nativo
+  }
+  if (localProfileId) {
+    await clearRemoteUserLink(localProfileId);
+  }
+}
+
+/**
+ * Sincroniza bidirecionalmente o progresso local (SQLite) com o Supabase:
+ * 1) Lê perfil, lições concluídas e eventos de ofensiva remotos (protegidos por RLS);
+ * 2) Mescla sem perder progresso local nem remoto;
+ * 3) Envia deltas para o Supabase e persiste o snapshot unificado no SQLite.
+ */
+export async function syncUserProgressWithCloud(
+  local: LocalProgressInput
+): Promise<CloudSyncResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { status: 'not_configured' };
+  }
+
+  try {
+    const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+    const user = sessionData.session?.user;
+    if (sessionErr || !user) {
+      return { status: 'not_signed_in' };
+    }
+
+    const userId = user.id;
+    const syncedAtUtc = new Date().toISOString();
+
+    const [profileRes, completionsRes, eventsRes] = await Promise.all([
+      client
+        .from('user_profiles')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle<RemoteUserProfileRow>(),
+      client
+        .from('lesson_completions')
+        .select('*')
+        .eq('user_id', userId)
+        .order('completed_at_utc', { ascending: false })
+        .returns<RemoteLessonCompletionRow[]>(),
+      client
+        .from('streak_events')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at_utc', { ascending: false })
+        .limit(200)
+        .returns<RemoteStreakEventRow[]>(),
+    ]);
+
+    if (profileRes.error || completionsRes.error || eventsRes.error) {
+      const errMsg =
+        profileRes.error?.message ||
+        completionsRes.error?.message ||
+        eventsRes.error?.message;
+      return { status: 'offline_or_error', errorMessage: errMsg };
+    }
+
+    const merged = mergeCloudAndLocalProgress(
+      local,
+      {
+        profile: profileRes.data ?? null,
+        completions: completionsRes.data ?? [],
+        streakEvents: eventsRes.data ?? [],
+      },
+      userId,
+      syncedAtUtc
+    );
+
+    if (merged.completionsToUpload.length > 0) {
+      const { error } = await client
+        .from('lesson_completions')
+        .upsert(merged.completionsToUpload, { onConflict: 'id', ignoreDuplicates: true });
+      if (error) {
+        return { status: 'offline_or_error', errorMessage: error.message };
+      }
+    }
+
+    if (merged.eventsToUpload.length > 0) {
+      const { error } = await client
+        .from('streak_events')
+        .upsert(merged.eventsToUpload, { onConflict: 'id', ignoreDuplicates: true });
+      if (error) {
+        return { status: 'offline_or_error', errorMessage: error.message };
+      }
+    }
+
+    const { error: upsertProfileErr } = await client
+      .from('user_profiles')
+      .upsert(merged.profileToUpload, { onConflict: 'user_id' });
+    if (upsertProfileErr) {
+      return { status: 'offline_or_error', errorMessage: upsertProfileErr.message };
+    }
+
+    await applySyncedSnapshot(
+      merged.mergedProfile,
+      merged.mergedCompletions,
+      merged.mergedStreakEvents
+    );
+
+    return {
+      status: 'synced',
+      profile: merged.mergedProfile,
+      completions: merged.mergedCompletions,
+      streakEvents: merged.mergedStreakEvents,
+      syncedAtUtc,
+    };
+  } catch (err) {
+    return {
+      status: 'offline_or_error',
+      errorMessage: err instanceof Error ? err.message : 'Erro de conexão.',
+    };
+  }
+}

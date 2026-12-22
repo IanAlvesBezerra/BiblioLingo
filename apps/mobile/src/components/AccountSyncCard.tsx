@@ -1,0 +1,695 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { AppIcon } from '@/src/components/AppIcon';
+import { TactileButton } from '@/src/components/TactileButton';
+import { playBubbleSound } from '@/src/services/soundEffects';
+import { useAppStore } from '@/src/store/useAppStore';
+import { useAppTheme } from '@/src/theme/palette';
+
+function formatSyncTimePtBR(isoUtc: string | null): string {
+  if (!isoUtc) return 'Aguardando 1ª sincronização';
+  try {
+    const d = new Date(isoUtc);
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `Último backup: ${dd}/${mm} às ${hh}:${mi}`;
+  } catch {
+    return 'Sincronizado na nuvem';
+  }
+}
+
+function GoogleLogoSvg({ size = 19 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M21.805 10.023H12.24v3.955h5.504c-.238 1.276-.96 2.357-2.047 3.082v2.562h3.307c1.936-1.783 3.051-4.41 3.051-7.535 0-.695-.062-1.394-.25-2.064Z"
+        fill="#4285F4"
+      />
+      <Path
+        d="M12.24 22c2.762 0 5.078-.916 6.77-2.478l-3.307-2.562c-.916.615-2.088.978-3.463.978-2.663 0-4.918-1.798-5.724-4.215H3.099v2.646C4.782 19.713 8.239 22 12.24 22Z"
+        fill="#34A853"
+      />
+      <Path
+        d="M6.516 13.723A6.017 6.017 0 0 1 6.2 11.8c0-.668.115-1.316.316-1.923V7.231H3.099A9.97 9.97 0 0 0 2 11.8c0 1.612.387 3.136 1.099 4.569l3.417-2.646Z"
+        fill="#FBBC05"
+      />
+      <Path
+        d="M12.24 5.662c1.502 0 2.851.516 3.912 1.53l2.934-2.934C17.31 2.604 14.994 1.6 12.24 1.6 8.239 1.6 4.782 3.887 3.099 7.231l3.417 2.646c.806-2.417 3.061-4.215 5.724-4.215Z"
+        fill="#EA4335"
+      />
+    </Svg>
+  );
+}
+
+/**
+ * Card opcional de Conta & Backup em Nuvem (Supabase Auth + Sync) na tela de Perfil.
+ */
+export function AccountSyncCard() {
+  const theme = useAppTheme();
+  const palette = theme.colors;
+
+  const authAccount = useAppStore((s) => s.authAccount);
+  const cloudSyncing = useAppStore((s) => s.cloudSyncing);
+  const lastCloudSyncedAt = useAppStore((s) => s.lastCloudSyncedAt);
+  const syncCloudProgress = useAppStore((s) => s.syncCloudProgress);
+  const signInEmail = useAppStore((s) => s.signInEmail);
+  const signUpEmail = useAppStore((s) => s.signUpEmail);
+  const signInGoogle = useAppStore((s) => s.signInGoogle);
+  const signOut = useAppStore((s) => s.signOut);
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formInfo, setFormInfo] = useState<string | null>(null);
+
+  const openAuthModal = () => {
+    playBubbleSound();
+    setFormError(null);
+    setFormInfo(null);
+    setModalVisible(true);
+  };
+
+  const closeAuthModal = () => {
+    if (submitting || googleLoading) return;
+    setModalVisible(false);
+  };
+
+  const handleManualSync = async () => {
+    playBubbleSound();
+    const res = await syncCloudProgress(false);
+    if (res.status === 'synced') {
+      Alert.alert(
+        'Progresso sincronizado!',
+        'Sua ofensiva, XP, congelamentos e leituras concluídas estão salvos com segurança na nuvem.'
+      );
+      return;
+    }
+    Alert.alert(
+      'Sem conexão no momento',
+      'Não foi possível sincronizar agora, mas seu progresso continua 100% salvo no aparelho e subirá automaticamente depois.'
+    );
+  };
+
+  const handleSignOut = () => {
+    Alert.alert(
+      'Sair da conta?',
+      'Seu progresso atual continuará salvo neste aparelho, mas deixará de sincronizar com a nuvem até você entrar novamente.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Sair',
+          style: 'destructive',
+          onPress: () => {
+            signOut();
+          },
+        },
+      ]
+    );
+  };
+
+  const handleEmailSubmit = async () => {
+    setFormError(null);
+    setFormInfo(null);
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setFormError('Digite um endereço de e-mail válido.');
+      return;
+    }
+    if (password.length < 6) {
+      setFormError('A senha precisa ter pelo menos 6 caracteres.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res =
+        authMode === 'login'
+          ? await signInEmail(trimmedEmail, password)
+          : await signUpEmail(trimmedEmail, password);
+
+      if (!res.ok) {
+        setFormError(res.errorMessage || 'Não foi possível concluir o acesso.');
+        return;
+      }
+
+      if (res.needsEmailConfirmation) {
+        setFormInfo(
+          'Conta criada! Verifique sua caixa de entrada e clique no link de confirmação para ativar seu login.'
+        );
+        setAuthMode('login');
+        return;
+      }
+
+      setPassword('');
+      setModalVisible(false);
+      Alert.alert(
+        'Conta conectada!',
+        'Seu progresso local e da nuvem foram sincronizados com sucesso.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGooglePress = async () => {
+    setFormError(null);
+    setFormInfo(null);
+    setGoogleLoading(true);
+    try {
+      const res = await signInGoogle();
+      if (res.cancelled) return;
+      if (!res.ok) {
+        setFormError(res.errorMessage || 'Não foi possível entrar com o Google.');
+        return;
+      }
+      setModalVisible(false);
+      Alert.alert(
+        'Conectado com Google!',
+        'Seu progresso local e da nuvem foram sincronizados com sucesso.'
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: palette.surface, borderColor: palette.border },
+        ]}
+      >
+        <View style={styles.rowBetween}>
+          <View style={styles.titleRow}>
+            <AppIcon name={authAccount ? 'check_badge' : 'sparkles'} size={22} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+              ]}
+            >
+              Conta e Backup na Nuvem
+            </Text>
+          </View>
+          {authAccount && (
+            <View style={[styles.badge, { backgroundColor: palette.successSoft }]}>
+              <Text
+                style={[
+                  styles.badgeText,
+                  { color: palette.success, fontFamily: theme.fonts.uiBold },
+                ]}
+              >
+                CONECTADO
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {authAccount ? (
+          <>
+            <View
+              style={[
+                styles.accountBox,
+                { backgroundColor: palette.surfaceMuted, borderColor: palette.border },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.accountEmail,
+                  { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+                ]}
+                numberOfLines={1}
+              >
+                {authAccount.email || 'Conta conectada'}
+              </Text>
+              <Text
+                style={[
+                  styles.mutedSmall,
+                  { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                ]}
+              >
+                {formatSyncTimePtBR(lastCloudSyncedAt)}
+              </Text>
+            </View>
+
+            <View style={styles.connectedActions}>
+              <Pressable
+                onPress={handleManualSync}
+                disabled={cloudSyncing}
+                style={[
+                  styles.actionBtn,
+                  {
+                    flex: 1,
+                    borderColor: palette.primary,
+                    backgroundColor: palette.primarySoft,
+                    opacity: cloudSyncing ? 0.6 : 1,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.actionBtnText,
+                    { color: palette.primary, fontFamily: theme.fonts.uiBold },
+                  ]}
+                >
+                  {cloudSyncing ? 'Sincronizando...' : 'Sincronizar agora'}
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={handleSignOut}
+                style={[
+                  styles.actionBtn,
+                  { borderColor: palette.border, backgroundColor: palette.surfaceMuted },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.actionBtnText,
+                    { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
+                  ]}
+                >
+                  Sair
+                </Text>
+              </Pressable>
+            </View>
+          </>
+        ) : (
+          <>
+            <Text
+              style={[
+                styles.body,
+                { color: palette.textMuted, fontFamily: theme.fonts.ui },
+              ]}
+            >
+              Seu progresso está salvo neste aparelho. Entre opcionalmente para guardar sua
+              ofensiva, XP e leituras na nuvem e restaurar em qualquer celular.
+            </Text>
+            <TactileButton
+              label="Entrar ou criar conta"
+              variant="primary"
+              size="md"
+              onPress={openAuthModal}
+            />
+          </>
+        )}
+      </View>
+
+      {/* Modal de Login / Cadastro */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={closeAuthModal}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalBackdrop}
+        >
+          <View
+            style={[
+              styles.modalSheet,
+              {
+                backgroundColor: palette.surface,
+                borderColor: palette.border,
+              },
+            ]}
+          >
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.modalContent}
+            >
+              <View style={styles.rowBetween}>
+                <Text
+                  style={[
+                    styles.modalTitle,
+                    { color: palette.text, fontFamily: theme.fonts.headingBold },
+                  ]}
+                >
+                  {authMode === 'login' ? 'Entrar na sua conta' : 'Criar conta gratuita'}
+                </Text>
+                <Pressable onPress={closeAuthModal} hitSlop={10}>
+                  <Text style={[styles.closeText, { color: palette.textMuted }]}>✕</Text>
+                </Pressable>
+              </View>
+
+              <Text
+                style={[
+                  styles.body,
+                  { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                ]}
+              >
+                Seu progresso atual deste aparelho será preservado e mesclado automaticamente
+                com a sua conta.
+              </Text>
+
+              {/* Botão Google */}
+              <Pressable
+                onPress={handleGooglePress}
+                disabled={googleLoading || submitting}
+                style={({ pressed }) => [
+                  styles.googleBtn,
+                  {
+                    backgroundColor: theme.isDark ? palette.surfaceMuted : '#FFFFFF',
+                    borderColor: palette.border,
+                    opacity: pressed || googleLoading ? 0.75 : 1,
+                  },
+                ]}
+              >
+                {googleLoading ? (
+                  <ActivityIndicator size="small" color={palette.primary} />
+                ) : (
+                  <GoogleLogoSvg size={19} />
+                )}
+                <Text
+                  style={[
+                    styles.googleBtnText,
+                    { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+                  ]}
+                >
+                  {googleLoading ? 'Conectando ao Google...' : 'Continuar com Google'}
+                </Text>
+              </Pressable>
+
+              <View style={styles.dividerRow}>
+                <View style={[styles.dividerLine, { backgroundColor: palette.border }]} />
+                <Text
+                  style={[
+                    styles.dividerText,
+                    { color: palette.textMuted, fontFamily: theme.fonts.uiMedium },
+                  ]}
+                >
+                  ou com e-mail
+                </Text>
+                <View style={[styles.dividerLine, { backgroundColor: palette.border }]} />
+              </View>
+
+              {/* Seletor Entrar / Criar conta */}
+              <View
+                style={[
+                  styles.modeTabs,
+                  { backgroundColor: palette.surfaceMuted, borderColor: palette.border },
+                ]}
+              >
+                <Pressable
+                  onPress={() => {
+                    setAuthMode('login');
+                    setFormError(null);
+                  }}
+                  style={[
+                    styles.modeTab,
+                    authMode === 'login' && {
+                      backgroundColor: palette.surface,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.modeTabText,
+                      {
+                        color: authMode === 'login' ? palette.primary : palette.textMuted,
+                        fontFamily: theme.fonts.uiBold,
+                      },
+                    ]}
+                  >
+                    Já tenho conta
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    setAuthMode('signup');
+                    setFormError(null);
+                  }}
+                  style={[
+                    styles.modeTab,
+                    authMode === 'signup' && {
+                      backgroundColor: palette.surface,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.modeTabText,
+                      {
+                        color: authMode === 'signup' ? palette.primary : palette.textMuted,
+                        fontFamily: theme.fonts.uiBold,
+                      },
+                    ]}
+                  >
+                    Criar conta
+                  </Text>
+                </Pressable>
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text
+                  style={[
+                    styles.inputLabel,
+                    { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
+                  ]}
+                >
+                  E-mail
+                </Text>
+                <TextInput
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="voce@exemplo.com"
+                  placeholderTextColor={palette.textMuted}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: palette.bg,
+                      borderColor: palette.border,
+                      color: palette.text,
+                      fontFamily: theme.fonts.ui,
+                    },
+                  ]}
+                />
+              </View>
+
+              <View style={styles.inputGroup}>
+                <Text
+                  style={[
+                    styles.inputLabel,
+                    { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
+                  ]}
+                >
+                  Senha
+                </Text>
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Mínimo de 6 caracteres"
+                  placeholderTextColor={palette.textMuted}
+                  secureTextEntry
+                  textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: palette.bg,
+                      borderColor: palette.border,
+                      color: palette.text,
+                      fontFamily: theme.fonts.ui,
+                    },
+                  ]}
+                />
+              </View>
+
+              {formError && (
+                <View
+                  style={[
+                    styles.feedbackBanner,
+                    { backgroundColor: palette.errorSoft, borderColor: palette.error },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.feedbackText,
+                      { color: palette.error, fontFamily: theme.fonts.uiSemiBold },
+                    ]}
+                  >
+                    {formError}
+                  </Text>
+                </View>
+              )}
+
+              {formInfo && (
+                <View
+                  style={[
+                    styles.feedbackBanner,
+                    { backgroundColor: palette.successSoft, borderColor: palette.success },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.feedbackText,
+                      { color: palette.success, fontFamily: theme.fonts.uiSemiBold },
+                    ]}
+                  >
+                    {formInfo}
+                  </Text>
+                </View>
+              )}
+
+              <TactileButton
+                label={
+                  submitting
+                    ? 'Aguarde...'
+                    : authMode === 'login'
+                    ? 'Entrar e sincronizar'
+                    : 'Criar conta e sincronizar'
+                }
+                disabled={submitting || googleLoading}
+                onPress={handleEmailSubmit}
+              />
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
+    gap: 10,
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    flex: 1,
+  },
+  cardTitle: { fontSize: 16, fontWeight: '800' },
+  badge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  badgeText: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  body: { fontSize: 13.5, lineHeight: 20 },
+  mutedSmall: { fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  accountBox: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 12,
+    gap: 3,
+  },
+  accountEmail: { fontSize: 14, fontWeight: '700' },
+  connectedActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  actionBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1.25,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionBtnText: { fontSize: 13, fontWeight: '700' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(20, 16, 13, 0.55)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1.5,
+    maxHeight: '88%',
+  },
+  modalContent: {
+    padding: 22,
+    paddingBottom: 32,
+    gap: 14,
+  },
+  modalTitle: { fontSize: 21, fontWeight: '800' },
+  closeText: { fontSize: 20, fontWeight: '700', paddingHorizontal: 4 },
+  googleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    minHeight: 48,
+    borderRadius: 14,
+    borderWidth: 1.25,
+    paddingHorizontal: 16,
+  },
+  googleBtnText: { fontSize: 14.5, fontWeight: '700' },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { fontSize: 12 },
+  modeTabs: {
+    flexDirection: 'row',
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 3,
+    gap: 4,
+  },
+  modeTab: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 9,
+    alignItems: 'center',
+  },
+  modeTabText: { fontSize: 13, fontWeight: '700' },
+  inputGroup: { gap: 5 },
+  inputLabel: { fontSize: 12.5, fontWeight: '700' },
+  input: {
+    minHeight: 46,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    fontSize: 14.5,
+  },
+  feedbackBanner: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 11,
+  },
+  feedbackText: { fontSize: 13, lineHeight: 19 },
+});

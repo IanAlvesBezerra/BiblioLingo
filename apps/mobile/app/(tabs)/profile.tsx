@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { AccountSyncCard } from '@/src/components/AccountSyncCard';
 import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
 import { TopStatsBar } from '@/src/components/TopStatsBar';
 import { DAYS_PER_NEW_FREEZE, MAX_STREAK_FREEZES } from '@/src/domain/streakEngine';
@@ -152,6 +153,9 @@ export default function ProfileScreen() {
         >
           Seu Perfil
         </Text>
+
+        {/* Conta e Sincronização Opcional na Nuvem (Supabase) */}
+        <AccountSyncCard />
 
         {/* Nível e XP */}
         <View

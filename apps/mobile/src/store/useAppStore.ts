@@ -21,6 +21,17 @@ import type {
   TrailCategory,
   UserProfile,
 } from '@/src/domain/types';
+import {
+  getCurrentAuthAccount,
+  signInWithEmailPassword,
+  signInWithGoogleOAuth,
+  signOutAccount,
+  signUpWithEmailPassword,
+  syncUserProgressWithCloud,
+  type AuthAccount,
+  type AuthActionResult,
+  type CloudSyncResult,
+} from '@/src/services/cloudSyncService';
 import { getAllTrails } from '@/src/services/contentService';
 import {
   loadLocalTrailCatalog,
@@ -62,6 +73,9 @@ interface AppStoreState {
   contentSyncing: boolean;
   lastContentSyncResult: ContentSyncResult | null;
   contentUpdateBanner: string | null;
+  authAccount: AuthAccount | null;
+  cloudSyncing: boolean;
+  lastCloudSyncedAt: string | null;
   streakNotice: StreakNotice | null;
   lastCompletionSummary: LastCompletionSummary | null;
 
@@ -69,6 +83,11 @@ interface AppStoreState {
   refreshForForeground: () => Promise<void>;
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
+  syncCloudProgress: (silent?: boolean) => Promise<CloudSyncResult>;
+  signInEmail: (email: string, password: string) => Promise<AuthActionResult>;
+  signUpEmail: (email: string, password: string) => Promise<AuthActionResult>;
+  signInGoogle: () => Promise<AuthActionResult>;
+  signOut: () => Promise<void>;
   completeLesson: (params: {
     trailId: string;
     trailCategory: TrailCategory;
@@ -96,6 +115,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   contentSyncing: false,
   lastContentSyncResult: null,
   contentUpdateBanner: null,
+  authAccount: null,
+  cloudSyncing: false,
+  lastCloudSyncedAt: null,
   streakNotice: null,
   lastCompletionSummary: null,
 
@@ -103,9 +125,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (get().initialized || get().loading) return;
     set({ loading: true });
 
-    const [snap, localTrails] = await Promise.all([
+    const [snap, localTrails, restoredAccount] = await Promise.all([
       loadAppSnapshot(),
       loadLocalTrailCatalog(),
+      getCurrentAuthAccount(),
     ]);
     const todayLocal = toLocalDateString();
     const nowUtcIso = new Date().toISOString();
@@ -151,6 +174,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       streakEvents: finalEvents,
       settings: snap.settings,
       trails: localTrails,
+      authAccount: restoredAccount,
+      lastCloudSyncedAt: finalProfile.synced_at,
       streakNotice: notice,
     });
 
@@ -158,6 +183,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     syncLocalNotifications(finalProfile, snap.completions, snap.settings).catch(() => {});
     // Sincronização remota silenciosa em segundo plano (nunca trava o app offline)
     get().checkForNewTrails(true).catch(() => {});
+    if (restoredAccount) {
+      get().syncCloudProgress(true).catch(() => {});
+    }
   },
 
   refreshForForeground: async () => {
@@ -211,6 +239,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
     syncLocalNotifications(finalProfile, state.completions, state.settings).catch(() => {});
     get().checkForNewTrails(true).catch(() => {});
+    if (state.authAccount) {
+      get().syncCloudProgress(true).catch(() => {});
+    }
   },
 
   checkForNewTrails: async (silent = false) => {
@@ -241,6 +272,82 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   },
 
   dismissContentUpdateBanner: () => set({ contentUpdateBanner: null }),
+
+  syncCloudProgress: async (silent = false) => {
+    const state = get();
+    if (!state.profile) {
+      return { status: 'not_signed_in' };
+    }
+    if (!silent) {
+      set({ cloudSyncing: true });
+    }
+    try {
+      const result = await syncUserProgressWithCloud({
+        profile: state.profile,
+        completions: state.completions,
+        streakEvents: state.streakEvents,
+      });
+
+      if (
+        result.status === 'synced' &&
+        result.profile &&
+        result.completions &&
+        result.streakEvents
+      ) {
+        const account = await getCurrentAuthAccount();
+        set({
+          profile: result.profile,
+          completions: result.completions,
+          streakEvents: result.streakEvents,
+          authAccount: account ?? state.authAccount,
+          lastCloudSyncedAt: result.syncedAtUtc ?? result.profile.synced_at,
+        });
+        syncLocalNotifications(result.profile, result.completions, get().settings).catch(() => {});
+      }
+      return result;
+    } finally {
+      if (!silent) {
+        set({ cloudSyncing: false });
+      }
+    }
+  },
+
+  signInEmail: async (email, password) => {
+    const res = await signInWithEmailPassword(email, password);
+    if (res.ok && res.account) {
+      set({ authAccount: res.account });
+      await get().syncCloudProgress(false);
+    }
+    return res;
+  },
+
+  signUpEmail: async (email, password) => {
+    const res = await signUpWithEmailPassword(email, password);
+    if (res.ok && res.account) {
+      set({ authAccount: res.account });
+      await get().syncCloudProgress(false);
+    }
+    return res;
+  },
+
+  signInGoogle: async () => {
+    const res = await signInWithGoogleOAuth();
+    if (res.ok && res.account) {
+      set({ authAccount: res.account });
+      await get().syncCloudProgress(false);
+    }
+    return res;
+  },
+
+  signOut: async () => {
+    const profile = get().profile;
+    await signOutAccount(profile?.id);
+    set({
+      authAccount: null,
+      lastCloudSyncedAt: null,
+      profile: profile ? { ...profile, remote_user_id: null, synced_at: null } : null,
+    });
+  },
 
   completeLesson: async ({
     trailId,
@@ -330,6 +437,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
     // Supressão imediata das notificações restantes de hoje + reagendamento para amanhã
     syncLocalNotifications(updatedProfile, nextCompletions, state.settings).catch(() => {});
+    if (state.authAccount) {
+      get().syncCloudProgress(true).catch(() => {});
+    }
 
     return summary;
   },
