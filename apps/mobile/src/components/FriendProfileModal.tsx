@@ -11,13 +11,10 @@ import {
 import { AppIcon } from '@/src/components/AppIcon';
 import { BadgeMedal } from '@/src/components/BadgeMedal';
 import { ReadingCalendarCard } from '@/src/components/ReadingCalendarCard';
+import { TactileButton } from '@/src/components/TactileButton';
 import { UserAvatar } from '@/src/components/UserAvatar';
 import { resolveBadgeDefinitionsByIds } from '@/src/domain/achievementsEngine';
-import {
-  ENCOURAGEMENT_OPTIONS,
-  type EncouragementKind,
-  type FriendSummary,
-} from '@/src/domain/friendsEngine';
+import type { FriendSummary } from '@/src/domain/friendsEngine';
 import { getLevelProgress } from '@/src/domain/xpEngine';
 import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -46,7 +43,6 @@ export function FriendProfileModal({
   const requestDuoStreak = useAppStore((s) => s.requestDuoStreak);
   const respondDuoStreak = useAppStore((s) => s.respondDuoStreak);
   const endDuoStreak = useAppStore((s) => s.endDuoStreak);
-  const sendEncouragement = useAppStore((s) => s.sendEncouragement);
   const sendNudge = useAppStore((s) => s.sendNudge);
   const removeOrBlockFriend = useAppStore((s) => s.removeOrBlockFriend);
 
@@ -63,21 +59,6 @@ export function FriendProfileModal({
     friend.earned_badge_ids ?? [],
     trails
   );
-
-  const handleEncourage = async (kind: EncouragementKind, label: string) => {
-    setBusy(true);
-    try {
-      const res = await sendEncouragement(friend.user_id, kind);
-      if (!res.ok) {
-        Alert.alert('Não foi possível enviar', res.errorMessage || 'Tente novamente.');
-        return;
-      }
-      playBubbleSound();
-      Alert.alert('Encorajamento enviado!', `Você enviou "${label}" para ${friendName}.`);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleNudge = async () => {
     setBusy(true);
@@ -467,73 +448,20 @@ export function FriendProfileModal({
               )}
             </View>
 
-            {/* Encorajamento e Lembrete gentil */}
-            <View style={[styles.section, { borderTopColor: palette.border }]}>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                ]}
-              >
-                Encorajar {friendName}
-              </Text>
-              <View style={styles.encourageRow}>
-                {ENCOURAGEMENT_OPTIONS.map((opt) => (
-                  <Pressable
-                    key={opt.kind}
-                    disabled={busy}
-                    onPress={() => handleEncourage(opt.kind, opt.label)}
-                    style={[
-                      styles.encourageBtn,
-                      {
-                        backgroundColor: palette.surfaceMuted,
-                        borderColor: palette.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.encourageText,
-                        { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-
-              {!completedToday && (
-                <Pressable
+            {/* Lembrete da leitura de hoje (somente se o amigo ainda não leu) */}
+            {!completedToday && (
+              <View style={[styles.section, { borderTopColor: palette.border }]}>
+                <TactileButton
+                  label={
+                    alreadyNudgedToday
+                      ? 'Lembrete já enviado hoje'
+                      : 'Lembrar da leitura de hoje'
+                  }
                   onPress={handleNudge}
                   disabled={busy || alreadyNudgedToday}
-                  style={[
-                    styles.primaryOutlineBtn,
-                    {
-                      borderColor: alreadyNudgedToday ? palette.border : palette.primary,
-                      backgroundColor: alreadyNudgedToday
-                        ? palette.surfaceMuted
-                        : palette.primarySoft,
-                      opacity: alreadyNudgedToday ? 0.7 : 1,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.btnText,
-                      {
-                        color: alreadyNudgedToday ? palette.textMuted : palette.primary,
-                        fontFamily: theme.fonts.uiBold,
-                      },
-                    ]}
-                  >
-                    {alreadyNudgedToday
-                      ? 'Lembrete gentil já enviado hoje'
-                      : 'Enviar lembrete gentil (1x hoje)'}
-                  </Text>
-                </Pressable>
-              )}
-            </View>
+                />
+              </View>
+            )}
 
             {/* Ações discretas de segurança */}
             <View style={[styles.safetyRow, { borderTopColor: palette.border }]}>
@@ -689,18 +617,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   btnText: { fontSize: 13.5, fontWeight: '700' },
-  encourageRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  encourageBtn: {
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-  },
-  encourageText: { fontSize: 13, fontWeight: '600' },
   safetyRow: {
     borderTopWidth: 1,
     paddingTop: 14,

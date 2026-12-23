@@ -29,16 +29,24 @@ import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
 
 function formatSyncTimePtBR(isoUtc: string | null): string {
-  if (!isoUtc) return 'Aguardando 1ª sincronização';
+  if (!isoUtc) return 'Aguardando sincronização';
   try {
-    const d = new Date(isoUtc);
+    const syncMs = new Date(isoUtc).getTime();
+    if (Number.isNaN(syncMs)) return 'Sincronizado';
+    const diffMins = Math.max(0, Math.floor((Date.now() - syncMs) / 60000));
+    if (diffMins < 1) return 'Sincronizado agora';
+    if (diffMins < 60) return `Sincronizado há ${diffMins} min`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `Sincronizado há ${diffHours} h`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return 'Sincronizado ontem';
+    if (diffDays < 30) return `Sincronizado há ${diffDays} dias`;
+    const d = new Date(syncMs);
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mi = String(d.getMinutes()).padStart(2, '0');
-    return `Último backup: ${dd}/${mm} às ${hh}:${mi}`;
+    return `Sincronizado em ${dd}/${mm}`;
   } catch {
-    return 'Sincronizado na nuvem';
+    return 'Sincronizado';
   }
 }
 
@@ -476,7 +484,7 @@ export function AccountSyncCard() {
                   <Text
                     style={[
                       styles.accountEmailSecondary,
-                      { color: palette.textMuted, fontFamily: theme.fonts.uiMedium },
+                      { color: palette.textMuted, fontFamily: theme.fonts.ui },
                     ]}
                     numberOfLines={1}
                   >
@@ -485,10 +493,11 @@ export function AccountSyncCard() {
                   <Text
                     style={[
                       styles.syncMetaText,
-                      { color: palette.success, fontFamily: theme.fonts.uiSemiBold },
+                      { color: palette.success, fontFamily: theme.fonts.uiMedium },
                     ]}
+                    numberOfLines={1}
                   >
-                    Conectado · {formatSyncTimePtBR(lastCloudSyncedAt)}
+                    {formatSyncTimePtBR(lastCloudSyncedAt)}
                   </Text>
                 </View>
               </View>
@@ -1099,7 +1108,7 @@ const styles = StyleSheet.create({
   identityMeta: {
     flex: 1,
     minWidth: 0,
-    gap: 3,
+    gap: 2,
   },
   googlePromptBox: {
     borderRadius: 12,
@@ -1161,13 +1170,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   accountEmailSecondary: {
-    fontSize: 13,
-    fontWeight: '500',
-    marginTop: 1,
+    fontSize: 11.5,
+    lineHeight: 15,
+    opacity: 0.85,
   },
   syncMetaText: {
-    fontSize: 11.5,
-    fontWeight: '500',
+    fontSize: 10.5,
+    lineHeight: 14,
     opacity: 0.85,
     fontVariant: ['tabular-nums'],
   },

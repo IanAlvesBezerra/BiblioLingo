@@ -27,7 +27,7 @@ export function HomeFloatingToasts() {
   const theme = useAppTheme();
   const palette = theme.colors;
 
-  const activeMainTab = useAppStore((s) => s.activeMainTab);
+  const isHomeTabActive = useAppStore((s) => s.activeMainTab === 'index');
   const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
   const authAccount = useAppStore((s) => s.authAccount);
   const friendsOverview = useAppStore((s) => s.friendsOverview);
@@ -53,7 +53,7 @@ export function HomeFloatingToasts() {
   const friendToastSummary = useMemo(() => {
     if (!friendsOverview || !authAccount?.id || pendingFriendCount === 0) return null;
     const latestUnread = friendsOverview.interactions.find(
-      (i) => i.recipient_id === authAccount.id && !i.read_at
+      (i) => i.recipient_id === authAccount.id && i.kind === 'gentle_nudge' && !i.read_at
     );
     if (latestUnread) {
       return {
@@ -117,7 +117,7 @@ export function HomeFloatingToasts() {
     }
   }, [friendToastSummary]);
 
-  if (activeMainTab !== 'index') return null;
+  if (!isHomeTabActive) return null;
   if (
     !showDailyToast &&
     !(showSeasonalToast && primarySeasonal) &&

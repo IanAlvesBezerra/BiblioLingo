@@ -9,20 +9,19 @@ import {
   Text,
   View,
 } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { AddFriendModal } from '@/src/components/AddFriendModal';
 import { AppIcon } from '@/src/components/AppIcon';
 import { FriendProfileModal } from '@/src/components/FriendProfileModal';
 import { TactileButton } from '@/src/components/TactileButton';
 import { UserAvatar } from '@/src/components/UserAvatar';
 import {
-  ENCOURAGEMENT_OPTIONS,
   buildFriendInviteUrl,
   buildFriendShareMessage,
   buildWeeklyRanking,
   computeProfileSocialSummary,
   formatInteractionText,
   formatMilestoneText,
-  type EncouragementKind,
   type FriendSummary,
 } from '@/src/domain/friendsEngine';
 import { playBubbleSound } from '@/src/services/soundEffects';
@@ -51,7 +50,7 @@ export default function FriendsScreen() {
   const theme = useAppTheme();
   const palette = theme.colors;
 
-  const activeMainTab = useAppStore((s) => s.activeMainTab);
+  const isFriendsTabActive = useAppStore((s) => s.activeMainTab === 'friends');
   const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
   const authAccount = useAppStore((s) => s.authAccount);
   const profile = useAppStore((s) => s.profile);
@@ -63,26 +62,27 @@ export default function FriendsScreen() {
   const refreshFriends = useAppStore((s) => s.refreshFriends);
   const respondFriendRequest = useAppStore((s) => s.respondFriendRequest);
   const respondDuoStreak = useAppStore((s) => s.respondDuoStreak);
-  const sendEncouragement = useAppStore((s) => s.sendEncouragement);
   const sendNudge = useAppStore((s) => s.sendNudge);
   const markInteractionsAsRead = useAppStore((s) => s.markInteractionsAsRead);
 
   const [segment, setSegment] = useState<FriendsSegment>('friends');
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
-  const [quickEncourageFriendId, setQuickEncourageFriendId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (activeMainTab === 'friends' && authAccount) {
+    if (!isFriendsTabActive || !authAccount) return;
+    // Aguarda a animação da troca de aba finalizar para não competir com o scroll horizontal
+    const timer = setTimeout(() => {
       refreshFriends(true);
-    }
-  }, [activeMainTab, authAccount, refreshFriends]);
+    }, 280);
+    return () => clearTimeout(timer);
+  }, [isFriendsTabActive, authAccount, refreshFriends]);
 
   useEffect(() => {
-    if (activeMainTab === 'friends' && segment === 'activity' && authAccount) {
+    if (isFriendsTabActive && segment === 'activity' && authAccount) {
       markInteractionsAsRead();
     }
-  }, [activeMainTab, segment, authAccount, markInteractionsAsRead]);
+  }, [isFriendsTabActive, segment, authAccount, markInteractionsAsRead]);
 
   const myUserId = authAccount?.id ?? '';
   const friends = friendsOverview?.friends ?? [];
@@ -119,7 +119,10 @@ export default function FriendsScreen() {
   );
 
   const receivedInteractions = useMemo(
-    () => interactions.filter((i) => i.recipient_id === myUserId),
+    () =>
+      interactions.filter(
+        (i) => i.recipient_id === myUserId && i.kind === 'gentle_nudge'
+      ),
     [interactions, myUserId]
   );
 
@@ -154,25 +157,6 @@ export default function FriendsScreen() {
       'Lembrete enviado!',
       `${friend.display_name || 'Seu amigo'} verá seu lembrete gentil ao abrir o app.`
     );
-  };
-
-  const handleQuickEncourage = async (
-    recipientId: string,
-    recipientName: string,
-    kind: EncouragementKind,
-    label: string,
-    milestoneId: string | null = null
-  ) => {
-    const res = await sendEncouragement(recipientId, kind, milestoneId);
-    if (!res.ok) {
-      Alert.alert('Erro', res.errorMessage || 'Não foi possível enviar agora.');
-      return;
-    }
-    playBubbleSound();
-    setQuickEncourageFriendId(null);
-    if (!milestoneId) {
-      Alert.alert('Encorajamento enviado!', `Você enviou "${label}" para ${recipientName}.`);
-    }
   };
 
   const handleShareMyCode = async () => {
@@ -225,8 +209,8 @@ export default function FriendsScreen() {
             <View style={[styles.divider, { backgroundColor: palette.border }]} />
             <GuestBenefitRow
               icon="check_badge"
-              title="Encorajamento sem cobrança"
-              description="Celebre conquistas com Amém e Parabéns, ou envie um lembrete gentil uma vez ao dia."
+              title="Lembretes de leitura"
+              description="Envie um lembrete gentil uma vez ao dia quando um amigo ainda não fez a leitura de hoje."
             />
             <View style={[styles.divider, { backgroundColor: palette.border }]} />
             <GuestBenefitRow
@@ -534,13 +518,21 @@ export default function FriendsScreen() {
                   return (
                     <Pressable
                       key={`active-duo-${friend.user_id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ver perfil de ${friend.display_name || 'Amigo'}`}
                       onPress={() => {
                         playBubbleSound();
                         setSelectedFriendId(friend.user_id);
                       }}
-                      style={[
+                      style={({ pressed }) => [
                         styles.duoRow,
                         idx > 0 && { borderTopWidth: 1, borderTopColor: palette.border },
+                        pressed && {
+                          backgroundColor: palette.primarySoft,
+                          marginHorizontal: -16,
+                          paddingHorizontal: 16,
+                          borderRadius: 10,
+                        },
                       ]}
                     >
                       <View style={styles.duoAvatarPair}>
@@ -596,6 +588,7 @@ export default function FriendsScreen() {
                           {friend.duo?.current_streak ?? 0}
                         </Text>
                       </View>
+                      <ChevronRightIcon color={palette.primary} size={16} />
                     </Pressable>
                   );
                 })}
@@ -677,12 +670,7 @@ export default function FriendsScreen() {
                 </View>
               </View>
             ) : (
-              <View
-                style={[
-                  styles.surfaceBlock,
-                  { backgroundColor: palette.surface, borderColor: palette.border },
-                ]}
-              >
+              <View style={styles.friendsListSection}>
                 <Text
                   style={[
                     styles.sectionHeading,
@@ -692,32 +680,39 @@ export default function FriendsScreen() {
                   Seus amigos ({friends.length})
                 </Text>
 
-                {friends.map((friend, idx) => {
+                {friends.map((friend) => {
                   const doneToday = friend.last_completed_local_date === todayLocal;
                   const nudged = nudgedTodaySet.has(friend.user_id);
-                  const showingQuickEncourage = quickEncourageFriendId === friend.user_id;
                   const friendName = friend.display_name?.trim() || 'Amigo';
 
                   return (
                     <View
                       key={friend.friendship_id}
                       style={[
-                        styles.friendItemWrap,
-                        idx > 0 && { borderTopWidth: 1, borderTopColor: palette.border },
+                        styles.friendCard,
+                        {
+                          backgroundColor: palette.surface,
+                          borderColor: palette.border,
+                        },
                       ]}
                     >
                       <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Ver perfil de ${friendName}`}
                         onPress={() => {
                           playBubbleSound();
                           setSelectedFriendId(friend.user_id);
                         }}
-                        style={styles.friendRow}
+                        style={({ pressed }) => [
+                          styles.friendCardTop,
+                          pressed && { backgroundColor: palette.primarySoft },
+                        ]}
                       >
                         <UserAvatar
                           displayName={friend.display_name}
                           avatarType={friend.avatar_type}
                           avatarValue={friend.avatar_value}
-                          size={46}
+                          size={48}
                         />
                         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                           <Text
@@ -758,92 +753,37 @@ export default function FriendsScreen() {
                           </Text>
                         </View>
 
-                        {doneToday ? (
-                          <Pressable
-                            onPress={() => {
-                              playBubbleSound();
-                              setQuickEncourageFriendId(
-                                showingQuickEncourage ? null : friend.user_id
-                              );
-                            }}
-                            style={[
-                              styles.rowActionBtn,
-                              {
-                                borderColor: palette.primary,
-                                backgroundColor: palette.primarySoft,
-                              },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.rowActionText,
-                                { color: palette.primary, fontFamily: theme.fonts.uiBold },
-                              ]}
-                            >
-                              Encorajar
-                            </Text>
-                          </Pressable>
-                        ) : (
-                          <Pressable
-                            disabled={nudged}
-                            onPress={() => handleQuickNudge(friend)}
-                            style={[
-                              styles.rowActionBtn,
-                              {
-                                borderColor: nudged ? palette.border : palette.primary,
-                                backgroundColor: nudged
-                                  ? palette.surfaceMuted
-                                  : palette.primarySoft,
-                                opacity: nudged ? 0.65 : 1,
-                              },
-                            ]}
-                          >
-                            <Text
-                              style={[
-                                styles.rowActionText,
-                                {
-                                  color: nudged ? palette.textMuted : palette.primary,
-                                  fontFamily: theme.fonts.uiBold,
-                                },
-                              ]}
-                            >
-                              {nudged ? 'Lembrado' : 'Lembrar'}
-                            </Text>
-                          </Pressable>
-                        )}
+                        <View
+                          style={[
+                            styles.profileChevronBadge,
+                            {
+                              backgroundColor: palette.surfaceMuted,
+                              borderColor: palette.border,
+                            },
+                          ]}
+                        >
+                          <ChevronRightIcon color={palette.primary} size={15} />
+                        </View>
                       </Pressable>
 
-                      {showingQuickEncourage && (
-                        <View style={styles.quickEncourageBar}>
-                          {ENCOURAGEMENT_OPTIONS.map((opt) => (
-                            <Pressable
-                              key={opt.kind}
-                              onPress={() =>
-                                handleQuickEncourage(
-                                  friend.user_id,
-                                  friendName,
-                                  opt.kind,
-                                  opt.label
-                                )
-                              }
-                              style={[
-                                styles.quickEncourageChip,
-                                {
-                                  backgroundColor: palette.surfaceMuted,
-                                  borderColor: palette.border,
-                                },
-                              ]}
-                            >
-                              <Text
-                                style={[
-                                  styles.quickEncourageText,
-                                  { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
-                                ]}
-                              >
-                                {opt.label}
-                              </Text>
-                            </Pressable>
-                          ))}
+                      {!doneToday && (
+                        <View
+                          style={[
+                            styles.friendCardFooter,
+                            { borderTopColor: palette.border },
+                          ]}
+                        >
+                          <TactileButton
+                            size="sm"
+                            variant="primary"
+                            disabled={nudged}
+                            label={
+                              nudged
+                                ? 'Lembrete enviado hoje'
+                                : 'Lembrar da leitura de hoje'
+                            }
+                            onPress={() => handleQuickNudge(friend)}
+                          />
                         </View>
                       )}
                     </View>
@@ -898,13 +838,17 @@ export default function FriendsScreen() {
               <Pressable
                 key={entry.user_id}
                 disabled={entry.is_self}
+                accessibilityRole={entry.is_self ? undefined : 'button'}
+                accessibilityLabel={
+                  entry.is_self ? undefined : `Ver perfil de ${entry.display_name}`
+                }
                 onPress={() => {
                   if (!entry.is_self) {
                     playBubbleSound();
                     setSelectedFriendId(entry.user_id);
                   }
                 }}
-                style={[
+                style={({ pressed }) => [
                   styles.rankRow,
                   idx > 0 && { borderTopWidth: 1, borderTopColor: palette.border },
                   entry.is_self && {
@@ -912,6 +856,12 @@ export default function FriendsScreen() {
                     marginHorizontal: -16,
                     paddingHorizontal: 16,
                   },
+                  !entry.is_self &&
+                    pressed && {
+                      backgroundColor: palette.surfaceMuted,
+                      marginHorizontal: -16,
+                      paddingHorizontal: 16,
+                    },
                 ]}
               >
                 <Text
@@ -959,6 +909,9 @@ export default function FriendsScreen() {
                 >
                   {entry.weekly_days_count} {entry.weekly_days_count === 1 ? 'dia' : 'dias'}
                 </Text>
+                {!entry.is_self && (
+                  <ChevronRightIcon color={palette.primary} size={15} />
+                )}
               </Pressable>
             ))}
           </View>
@@ -980,7 +933,7 @@ export default function FriendsScreen() {
                     { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
                   ]}
                 >
-                  Recados recebidos
+                  Lembretes recebidos
                 </Text>
                 {receivedInteractions.slice(0, 12).map((item, idx) => (
                   <View
@@ -1053,90 +1006,66 @@ export default function FriendsScreen() {
                   const actorName = isMine
                     ? 'Você'
                     : m.display_name?.trim() || 'Amigo';
+                  const canOpenProfile =
+                    !isMine && friends.some((f) => f.user_id === m.user_id);
+
                   return (
-                    <View
+                    <Pressable
                       key={m.id}
-                      style={[
-                        styles.milestoneItem,
+                      disabled={!canOpenProfile}
+                      accessibilityRole={canOpenProfile ? 'button' : undefined}
+                      accessibilityLabel={
+                        canOpenProfile ? `Ver perfil de ${actorName}` : undefined
+                      }
+                      onPress={() => {
+                        if (canOpenProfile) {
+                          playBubbleSound();
+                          setSelectedFriendId(m.user_id);
+                        }
+                      }}
+                      style={({ pressed }) => [
+                        styles.activityRow,
                         idx > 0 && { borderTopWidth: 1, borderTopColor: palette.border },
+                        canOpenProfile &&
+                          pressed && {
+                            backgroundColor: palette.surfaceMuted,
+                            marginHorizontal: -16,
+                            paddingHorizontal: 16,
+                            borderRadius: 10,
+                          },
                       ]}
                     >
-                      <View style={styles.activityRow}>
-                        <UserAvatar
-                          displayName={m.display_name}
-                          avatarType={m.avatar_type}
-                          avatarValue={m.avatar_value}
-                          size={38}
-                        />
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text
-                            style={[
-                              styles.activityText,
-                              { color: palette.text, fontFamily: theme.fonts.ui },
-                            ]}
-                          >
-                            <Text style={{ fontFamily: theme.fonts.uiBold }}>
-                              {actorName}
-                            </Text>{' '}
-                            {formatMilestoneText(m)}
-                          </Text>
-                          <Text
-                            style={[
-                              styles.rowMeta,
-                              { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                            ]}
-                          >
-                            {formatRelativeTimePtBR(m.created_at)}
-                          </Text>
-                        </View>
+                      <UserAvatar
+                        displayName={m.display_name}
+                        avatarType={m.avatar_type}
+                        avatarValue={m.avatar_value}
+                        size={38}
+                      />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text
+                          style={[
+                            styles.activityText,
+                            { color: palette.text, fontFamily: theme.fonts.ui },
+                          ]}
+                        >
+                          <Text style={{ fontFamily: theme.fonts.uiBold }}>
+                            {actorName}
+                          </Text>{' '}
+                          {formatMilestoneText(m)}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.rowMeta,
+                            { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                          ]}
+                        >
+                          {formatRelativeTimePtBR(m.created_at)}
+                        </Text>
                       </View>
-
-                      {!isMine && (
-                        <View style={styles.reactionRow}>
-                          {ENCOURAGEMENT_OPTIONS.map((opt) => {
-                            const reacted = m.my_reactions?.includes(opt.kind);
-                            const count = m.reaction_counts?.[opt.kind] ?? 0;
-                            return (
-                              <Pressable
-                                key={opt.kind}
-                                disabled={reacted}
-                                onPress={() =>
-                                  handleQuickEncourage(
-                                    m.user_id,
-                                    actorName,
-                                    opt.kind,
-                                    opt.label,
-                                    m.id
-                                  )
-                                }
-                                style={[
-                                  styles.reactionBtn,
-                                  {
-                                    backgroundColor: reacted
-                                      ? palette.primarySoft
-                                      : palette.surfaceMuted,
-                                    borderColor: reacted ? palette.primary : palette.border,
-                                  },
-                                ]}
-                              >
-                                <Text
-                                  style={[
-                                    styles.reactionBtnText,
-                                    {
-                                      color: reacted ? palette.primary : palette.textMuted,
-                                      fontFamily: theme.fonts.uiSemiBold,
-                                    },
-                                  ]}
-                                >
-                                  {opt.shortLabel}
-                                  {count > 0 ? ` · ${count}` : ''}
-                                </Text>
-                              </Pressable>
-                            );
-                          })}
-                        </View>
+                      {canOpenProfile && (
+                        <ChevronRightIcon color={palette.textMuted} size={15} />
                       )}
-                    </View>
+                    </Pressable>
                   );
                 })
               )}
@@ -1161,6 +1090,20 @@ export default function FriendsScreen() {
         onClose={() => setSelectedFriendId(null)}
       />
     </View>
+  );
+}
+
+function ChevronRightIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M9 6L15 12L9 18"
+        stroke={color}
+        strokeWidth={2.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
   );
 }
 
@@ -1252,7 +1195,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingTop: 12,
+    paddingVertical: 10,
   },
   duoAvatarPair: { flexDirection: 'row', alignItems: 'center' },
   duoSecondAvatar: { marginLeft: -10 },
@@ -1270,36 +1213,40 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   smallBtnText: { fontSize: 12.5, fontWeight: '700' },
-  friendItemWrap: { paddingTop: 12, gap: 10 },
-  friendRow: {
+  friendsListSection: {
+    gap: 10,
+  },
+  friendCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    overflow: 'hidden',
+  },
+  friendCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
   },
-  rowName: { fontSize: 15, fontWeight: '700' },
-  rowSub: { fontSize: 13, lineHeight: 18 },
-  rowMeta: { fontSize: 12, fontVariant: ['tabular-nums'] },
-  rowActionBtn: {
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 10,
+  profileChevronBadge: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     flexShrink: 0,
   },
-  rowActionText: { fontSize: 12, fontWeight: '700' },
-  quickEncourageBar: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingLeft: 58,
+  friendCardFooter: {
+    borderTopWidth: 1,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
-  quickEncourageChip: {
-    borderRadius: 10,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  quickEncourageText: { fontSize: 12.5 },
+  rowName: { fontSize: 15.5, fontWeight: '700' },
+  rowSub: { fontSize: 13, lineHeight: 18 },
+  rowMeta: { fontSize: 12, fontVariant: ['tabular-nums'] },
   emptyBox: {
     borderRadius: 16,
     borderWidth: 1,
@@ -1342,23 +1289,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingTop: 12,
+    paddingVertical: 10,
   },
   activityText: { fontSize: 13.5, lineHeight: 19 },
-  milestoneItem: { gap: 8 },
-  reactionRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingLeft: 48,
-  },
-  reactionBtn: {
-    borderRadius: 10,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  reactionBtnText: { fontSize: 12, fontVariant: ['tabular-nums'] },
   guestSubtitle: { fontSize: 15, lineHeight: 22 },
   guestList: {
     borderRadius: 16,

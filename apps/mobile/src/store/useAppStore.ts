@@ -51,10 +51,7 @@ import {
   syncRemoteTrailCatalog,
   type ContentSyncResult,
 } from '@/src/services/contentSyncService';
-import type {
-  EncouragementKind,
-  FriendsOverview,
-} from '@/src/domain/friendsEngine';
+import type { FriendsOverview } from '@/src/domain/friendsEngine';
 import {
   addFriendFromInviteLink as addFriendFromInviteLinkApi,
   endDuoStreak as endDuoStreakApi,
@@ -64,7 +61,6 @@ import {
   requestDuoStreak as requestDuoStreakApi,
   respondDuoStreak as respondDuoStreakApi,
   respondFriendRequest as respondFriendRequestApi,
-  sendFriendEncouragement as sendFriendEncouragementApi,
   sendFriendRequestByCode as sendFriendRequestByCodeApi,
   sendGentleNudge as sendGentleNudgeApi,
   type FriendActionResult,
@@ -134,11 +130,6 @@ interface AppStoreState {
   requestDuoStreak: (friendshipId: string) => Promise<FriendActionResult>;
   respondDuoStreak: (duoId: string, accept: boolean) => Promise<FriendActionResult>;
   endDuoStreak: (duoId: string) => Promise<FriendActionResult>;
-  sendEncouragement: (
-    recipientId: string,
-    kind: EncouragementKind,
-    milestoneId?: string | null
-  ) => Promise<FriendActionResult>;
   sendNudge: (recipientId: string) => Promise<FriendActionResult>;
   markInteractionsAsRead: () => Promise<void>;
   updateDisplayName: (displayName: string | null) => Promise<void>;
@@ -498,19 +489,6 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   endDuoStreak: async (duoId) => {
     const res = await endDuoStreakApi(duoId);
-    if (res.ok) {
-      await get().refreshFriends(true);
-    }
-    return res;
-  },
-
-  sendEncouragement: async (recipientId, kind, milestoneId = null) => {
-    const res = await sendFriendEncouragementApi({
-      recipientId,
-      kind,
-      milestoneId,
-      todayLocal: toLocalDateString(),
-    });
     if (res.ok) {
       await get().refreshFriends(true);
     }

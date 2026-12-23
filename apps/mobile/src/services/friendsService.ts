@@ -1,8 +1,5 @@
 import { toLocalDateString } from '@/src/domain/dateUtils';
-import type {
-  EncouragementKind,
-  FriendsOverview,
-} from '@/src/domain/friendsEngine';
+import type { FriendsOverview } from '@/src/domain/friendsEngine';
 import type { AvatarType } from '@/src/domain/types';
 import { getSupabaseClient } from '@/src/services/supabaseClient';
 
@@ -237,40 +234,6 @@ export async function endDuoStreak(duoId: string): Promise<FriendActionResult> {
     }
     const res = data as { ok: boolean; error?: string };
     return { ok: res.ok, errorMessage: res.error };
-  } catch {
-    return { ok: false, errorMessage: 'Sem conexão no momento.' };
-  }
-}
-
-export async function sendFriendEncouragement(params: {
-  recipientId: string;
-  kind: EncouragementKind;
-  milestoneId?: string | null;
-  todayLocal?: string;
-}): Promise<FriendActionResult> {
-  const client = getSupabaseClient();
-  if (!client) return { ok: false, errorMessage: 'Serviço em nuvem indisponível.' };
-
-  try {
-    const { data: sess } = await client.auth.getSession();
-    const userId = sess.session?.user?.id;
-    if (!userId) return { ok: false, errorMessage: 'Entre na sua conta primeiro.' };
-
-    const { error } = await client.from('friend_interactions').insert({
-      sender_id: userId,
-      recipient_id: params.recipientId,
-      kind: params.kind,
-      milestone_id: params.milestoneId ?? null,
-      local_date: params.todayLocal ?? toLocalDateString(),
-    });
-
-    if (error) {
-      if (error.code === '23505') {
-        return { ok: true, status: 'already_sent' };
-      }
-      return { ok: false, errorMessage: 'Não foi possível enviar o encorajamento agora.' };
-    }
-    return { ok: true, status: 'sent' };
   } catch {
     return { ok: false, errorMessage: 'Sem conexão no momento.' };
   }

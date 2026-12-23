@@ -115,16 +115,6 @@ export interface WeeklyRankingEntry {
   friend?: FriendSummary;
 }
 
-export const ENCOURAGEMENT_OPTIONS: Array<{
-  kind: EncouragementKind;
-  label: string;
-  shortLabel: string;
-}> = [
-  { kind: 'amen', label: 'Amém!', shortLabel: 'Amém' },
-  { kind: 'firm_in_word', label: 'Firme na Palavra!', shortLabel: 'Firme!' },
-  { kind: 'congrats', label: 'Parabéns!', shortLabel: 'Parabéns' },
-];
-
 export const STREAK_MILESTONE_DAYS = [3, 7, 14, 30, 60, 100, 365] as const;
 
 export const FRIEND_INVITE_BASE_URL =
@@ -391,7 +381,7 @@ export function countPendingFriendBadges(
     (f) => f.duo && f.duo.status === 'pending' && f.duo.initiated_by !== myUserId
   ).length;
   const unreadReceivedInteractions = overview.interactions.filter(
-    (i) => i.recipient_id === myUserId && !i.read_at
+    (i) => i.recipient_id === myUserId && i.kind === 'gentle_nudge' && !i.read_at
   ).length;
   return incomingFriendReqs + incomingDuoReqs + unreadReceivedInteractions;
 }
