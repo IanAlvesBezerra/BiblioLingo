@@ -22,6 +22,33 @@ export interface AuthAccount {
   id: string;
   email: string | null;
   provider: string | null;
+  displayName?: string | null;
+  googlePhotoUrl?: string | null;
+}
+
+function extractUserGooglePhotoUrl(user: {
+  user_metadata?: Record<string, unknown>;
+} | null | undefined): string | null {
+  const meta = user?.user_metadata;
+  const candidate =
+    (typeof meta?.avatar_url === 'string' && meta.avatar_url) ||
+    (typeof meta?.picture === 'string' && meta.picture) ||
+    null;
+  const trimmed = candidate?.trim() || '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+}
+
+function extractUserDisplayName(user: {
+  user_metadata?: Record<string, unknown>;
+} | null | undefined): string | null {
+  const meta = user?.user_metadata;
+  const candidate =
+    (typeof meta?.full_name === 'string' && meta.full_name) ||
+    (typeof meta?.name === 'string' && meta.name) ||
+    (typeof meta?.given_name === 'string' && meta.given_name) ||
+    null;
+  const trimmed = candidate?.trim().replace(/\s+/g, ' ').slice(0, 60) || '';
+  return trimmed || null;
 }
 
 export interface AuthActionResult {
@@ -167,6 +194,9 @@ async function tryNativeGoogleSignIn(): Promise<AuthActionResult | null> {
         id: data.user.id,
         email: data.user.email ?? null,
         provider: 'google',
+        displayName: extractUserDisplayName(data.user) || response.data?.user?.name || null,
+        googlePhotoUrl:
+          extractUserGooglePhotoUrl(data.user) || response.data?.user?.photo || null,
       },
     };
   } catch (err) {
@@ -243,6 +273,8 @@ export async function getCurrentAuthAccount(): Promise<AuthAccount | null> {
       id: user.id,
       email: user.email ?? null,
       provider: (user.app_metadata?.provider as string | undefined) ?? 'email',
+      displayName: extractUserDisplayName(user),
+      googlePhotoUrl: extractUserGooglePhotoUrl(user),
     };
   } catch {
     return null;
@@ -272,6 +304,7 @@ export async function signInWithEmailPassword(
         id: data.user.id,
         email: data.user.email ?? null,
         provider: (data.user.app_metadata?.provider as string | undefined) ?? 'email',
+        displayName: extractUserDisplayName(data.user),
       },
     };
   } catch (err) {
@@ -284,12 +317,15 @@ export async function signInWithEmailPassword(
 
 export async function signUpWithEmailPassword(
   email: string,
-  password: string
+  password: string,
+  displayName?: string | null
 ): Promise<AuthActionResult> {
   const client = getSupabaseClient();
   if (!client) {
     return { ok: false, errorMessage: 'Sincronização em nuvem não configurada.' };
   }
+
+  const normalizedName = displayName?.trim().replace(/\s+/g, ' ').slice(0, 60) || null;
 
   try {
     const { data, error } = await client.auth.signUp({
@@ -297,6 +333,7 @@ export async function signUpWithEmailPassword(
       password,
       options: {
         emailRedirectTo: getAuthRedirectUrl(),
+        data: normalizedName ? { full_name: normalizedName } : undefined,
       },
     });
     if (error) {
@@ -317,6 +354,7 @@ export async function signUpWithEmailPassword(
         id: data.user.id,
         email: data.user.email ?? null,
         provider: 'email',
+        displayName: normalizedName || extractUserDisplayName(data.user),
       },
     };
   } catch (err) {
@@ -416,6 +454,8 @@ export async function signInWithGoogleOAuth(): Promise<AuthActionResult> {
           id: exch.user.id,
           email: exch.user.email ?? null,
           provider: 'google',
+          displayName: extractUserDisplayName(exch.user),
+          googlePhotoUrl: extractUserGooglePhotoUrl(exch.user),
         },
       };
     }
@@ -434,6 +474,8 @@ export async function signInWithGoogleOAuth(): Promise<AuthActionResult> {
           id: sess.user.id,
           email: sess.user.email ?? null,
           provider: 'google',
+          displayName: extractUserDisplayName(sess.user),
+          googlePhotoUrl: extractUserGooglePhotoUrl(sess.user),
         },
       };
     }
@@ -530,6 +572,7 @@ export async function syncUserProgressWithCloud(
       return { status: 'offline_or_error', errorMessage: errMsg };
     }
 
+    const fallbackDisplayName = extractUserDisplayName(user);
     const merged = mergeCloudAndLocalProgress(
       local,
       {
@@ -538,7 +581,8 @@ export async function syncUserProgressWithCloud(
         streakEvents: eventsRes.data ?? [],
       },
       userId,
-      syncedAtUtc
+      syncedAtUtc,
+      fallbackDisplayName
     );
 
     if (merged.completionsToUpload.length > 0) {

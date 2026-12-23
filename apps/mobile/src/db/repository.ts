@@ -5,6 +5,7 @@ import { INITIAL_STREAK_FREEZES, type PendingStreakEvent } from '@/src/domain/st
 import { isValidTrailBundle } from '@/src/domain/contentSyncEngine';
 import type {
   AppSettings,
+  AvatarType,
   LessonCompletion,
   StreakEvent,
   TrailBundle,
@@ -28,12 +29,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reminder_time: '20:30',
   risk_alert_enabled: true,
   notification_prompt_dismissed: false,
+  google_avatar_prompt_dismissed: false,
 };
 
 function createInitialProfile(nowIso: string): UserProfile {
   return {
     id: generateUuid(),
     remote_user_id: null,
+    display_name: null,
+    avatar_type: 'initials',
+    avatar_value: null,
     current_streak: 0,
     longest_streak: 0,
     streak_freezes: INITIAL_STREAK_FREEZES,
@@ -59,7 +64,12 @@ function readWebSnapshot(): AppSnapshot {
     if (raw) {
       const parsed = JSON.parse(raw) as AppSnapshot;
       return {
-        profile: parsed.profile,
+        profile: {
+          ...parsed.profile,
+          display_name: parsed.profile.display_name ?? null,
+          avatar_type: parsed.profile.avatar_type ?? 'initials',
+          avatar_value: parsed.profile.avatar_value ?? null,
+        },
         completions: parsed.completions ?? [],
         streakEvents: parsed.streakEvents ?? [],
         settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
@@ -118,6 +128,9 @@ function parseSettingsRows(rows: Array<{ key: string; value: string }>): AppSett
       case 'notification_prompt_dismissed':
         settings.notification_prompt_dismissed = row.value === 'true';
         break;
+      case 'google_avatar_prompt_dismissed':
+        settings.google_avatar_prompt_dismissed = row.value === 'true';
+        break;
     }
   }
   return settings;
@@ -136,13 +149,17 @@ export async function loadAppSnapshot(): Promise<AppSnapshot> {
     profile = createInitialProfile(nowIso);
     await db.runAsync(
       `INSERT INTO user_profile (
-        id, remote_user_id, current_streak, longest_streak, streak_freezes,
-        days_toward_next_freeze, total_xp, last_completed_local_date,
-        streak_anchor_local_date, last_completed_at_utc, updated_at, synced_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id, remote_user_id, display_name, avatar_type, avatar_value, current_streak,
+        longest_streak, streak_freezes, days_toward_next_freeze, total_xp,
+        last_completed_local_date, streak_anchor_local_date, last_completed_at_utc,
+        updated_at, synced_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         profile.id,
         profile.remote_user_id,
+        profile.display_name,
+        profile.avatar_type,
+        profile.avatar_value,
         profile.current_streak,
         profile.longest_streak,
         profile.streak_freezes,
@@ -155,6 +172,13 @@ export async function loadAppSnapshot(): Promise<AppSnapshot> {
         profile.synced_at,
       ]
     );
+  } else {
+    profile = {
+      ...profile,
+      display_name: profile.display_name ?? null,
+      avatar_type: profile.avatar_type ?? 'initials',
+      avatar_value: profile.avatar_value ?? null,
+    };
   }
 
   const rawCompletions = await db.getAllAsync<{
@@ -223,6 +247,9 @@ export async function persistProfileAndEvents(
   await db.withTransactionAsync(async () => {
     await db.runAsync(
       `UPDATE user_profile SET
+        display_name = ?,
+        avatar_type = ?,
+        avatar_value = ?,
         current_streak = ?,
         longest_streak = ?,
         streak_freezes = ?,
@@ -235,6 +262,9 @@ export async function persistProfileAndEvents(
         synced_at = NULL
       WHERE id = ?`,
       [
+        profile.display_name,
+        profile.avatar_type,
+        profile.avatar_value,
         profile.current_streak,
         profile.longest_streak,
         profile.streak_freezes,
@@ -476,6 +506,9 @@ export async function applySyncedSnapshot(
     await db.runAsync(
       `UPDATE user_profile SET
         remote_user_id = ?,
+        display_name = ?,
+        avatar_type = ?,
+        avatar_value = ?,
         current_streak = ?,
         longest_streak = ?,
         streak_freezes = ?,
@@ -489,6 +522,9 @@ export async function applySyncedSnapshot(
       WHERE id = ?`,
       [
         profile.remote_user_id,
+        profile.display_name,
+        profile.avatar_type,
+        profile.avatar_value,
         profile.current_streak,
         profile.longest_streak,
         profile.streak_freezes,
@@ -543,6 +579,56 @@ export async function applySyncedSnapshot(
       );
     }
   });
+}
+
+export async function updateProfileDisplayName(
+  profileId: string,
+  displayName: string | null,
+  updatedAtIso: string
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    const snap = readWebSnapshot();
+    snap.profile = {
+      ...snap.profile,
+      display_name: displayName,
+      updated_at: updatedAtIso,
+      synced_at: null,
+    };
+    writeWebSnapshot(snap);
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.runAsync(
+    'UPDATE user_profile SET display_name = ?, updated_at = ?, synced_at = NULL WHERE id = ?',
+    [displayName, updatedAtIso, profileId]
+  );
+}
+
+export async function updateProfileAvatar(
+  profileId: string,
+  avatarType: AvatarType,
+  avatarValue: string | null,
+  updatedAtIso: string
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    const snap = readWebSnapshot();
+    snap.profile = {
+      ...snap.profile,
+      avatar_type: avatarType,
+      avatar_value: avatarValue,
+      updated_at: updatedAtIso,
+      synced_at: null,
+    };
+    writeWebSnapshot(snap);
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.runAsync(
+    'UPDATE user_profile SET avatar_type = ?, avatar_value = ?, updated_at = ?, synced_at = NULL WHERE id = ?',
+    [avatarType, avatarValue, updatedAtIso, profileId]
+  );
 }
 
 export async function clearRemoteUserLink(profileId: string): Promise<void> {

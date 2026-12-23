@@ -20,6 +20,9 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
     CREATE TABLE IF NOT EXISTS user_profile (
       id TEXT PRIMARY KEY NOT NULL,
       remote_user_id TEXT NULL,
+      display_name TEXT NULL,
+      avatar_type TEXT NOT NULL DEFAULT 'initials',
+      avatar_value TEXT NULL,
       current_streak INTEGER NOT NULL DEFAULT 0,
       longest_streak INTEGER NOT NULL DEFAULT 0,
       streak_freezes INTEGER NOT NULL DEFAULT 1,
@@ -81,4 +84,19 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
       value TEXT NOT NULL
     );
   `);
+
+  // Migrações incrementais para instalações existentes
+  const cols = await db.getAllAsync<{ name: string }>('PRAGMA table_info(user_profile)');
+  const colNames = new Set(cols.map((c) => c.name));
+  if (!colNames.has('display_name')) {
+    await db.execAsync('ALTER TABLE user_profile ADD COLUMN display_name TEXT NULL');
+  }
+  if (!colNames.has('avatar_type')) {
+    await db.execAsync(
+      "ALTER TABLE user_profile ADD COLUMN avatar_type TEXT NOT NULL DEFAULT 'initials'"
+    );
+  }
+  if (!colNames.has('avatar_value')) {
+    await db.execAsync('ALTER TABLE user_profile ADD COLUMN avatar_value TEXT NULL');
+  }
 }

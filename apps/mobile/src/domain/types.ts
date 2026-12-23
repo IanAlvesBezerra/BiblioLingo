@@ -73,9 +73,14 @@ export interface TrailBundle {
   lessons: Lesson[];
 }
 
+export type AvatarType = 'initials' | 'preset' | 'google' | 'uploaded';
+
 export interface UserProfile {
   id: string;
   remote_user_id: string | null;
+  display_name: string | null;
+  avatar_type: AvatarType;
+  avatar_value: string | null;
   current_streak: number;
   longest_streak: number;
   streak_freezes: number;
@@ -124,4 +129,5 @@ export interface AppSettings {
   reminder_time: string | null;
   risk_alert_enabled: boolean;
   notification_prompt_dismissed: boolean;
+  google_avatar_prompt_dismissed: boolean;
 }

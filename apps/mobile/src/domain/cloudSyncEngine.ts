@@ -1,7 +1,10 @@
-import type { LessonCompletion, StreakEvent, UserProfile } from './types';
+import type { AvatarType, LessonCompletion, StreakEvent, UserProfile } from './types';
 
 export interface RemoteUserProfileRow {
   user_id: string;
+  display_name?: string | null;
+  avatar_type?: AvatarType;
+  avatar_value?: string | null;
   current_streak: number;
   longest_streak: number;
   streak_freezes: number;
@@ -73,11 +76,18 @@ function compareNullableDate(a: string | null, b: string | null): number {
  * - Se ambos possuem progresso: preserva maior recorde (`longest_streak`), maior XP acumulado
  *   (considerando também a soma das conclusões unidas) e adota o estado de ofensiva mais recente.
  */
+function normalizeDisplayName(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim().replace(/\s+/g, ' ').slice(0, 60);
+  return trimmed || null;
+}
+
 export function mergeCloudAndLocalProgress(
   local: LocalProgressInput,
   remote: RemoteProgressInput,
   remoteUserId: string,
-  syncedAtUtc: string
+  syncedAtUtc: string,
+  fallbackDisplayName?: string | null
 ): CloudMergeResult {
   const remoteCompletionIds = new Set(remote.completions.map((c) => c.id));
   const remoteEventIds = new Set(remote.streakEvents.map((e) => e.id));
@@ -139,12 +149,52 @@ export function mergeCloudAndLocalProgress(
   // 3. Mesclagem de perfil
   const lp = local.profile;
   const rp = remote.profile;
+  const localName = normalizeDisplayName(lp.display_name);
+  const remoteName = normalizeDisplayName(rp?.display_name);
+  const fallbackName = normalizeDisplayName(fallbackDisplayName);
+  let mergedDisplayName: string | null;
+  if (localName && remoteName) {
+    mergedDisplayName = lp.updated_at >= (rp?.updated_at ?? '') ? localName : remoteName;
+  } else {
+    mergedDisplayName = localName || remoteName || fallbackName;
+  }
+
+  const localAvatarType: AvatarType = lp.avatar_type ?? 'initials';
+  const localAvatarValue: string | null = lp.avatar_value ?? null;
+  const remoteAvatarType: AvatarType = rp?.avatar_type ?? 'initials';
+  const remoteAvatarValue: string | null = rp?.avatar_value ?? null;
+  const localHasCustomAvatar = localAvatarType !== 'initials';
+  const remoteHasCustomAvatar = remoteAvatarType !== 'initials';
+
   const sumMergedXp = mergedCompletions.reduce((sum, c) => sum + c.xp_earned, 0);
   const localIsFresh =
     local.completions.length === 0 &&
     lp.total_xp === 0 &&
     lp.current_streak === 0 &&
     lp.last_completed_local_date === null;
+
+  let mergedAvatarType: AvatarType;
+  let mergedAvatarValue: string | null;
+  if (!rp) {
+    mergedAvatarType = localAvatarType;
+    mergedAvatarValue = localAvatarValue;
+  } else if (localIsFresh) {
+    mergedAvatarType = remoteAvatarType;
+    mergedAvatarValue = remoteAvatarValue;
+  } else if (
+    lp.remote_user_id !== remoteUserId &&
+    !localHasCustomAvatar &&
+    remoteHasCustomAvatar
+  ) {
+    mergedAvatarType = remoteAvatarType;
+    mergedAvatarValue = remoteAvatarValue;
+  } else if (lp.updated_at >= rp.updated_at) {
+    mergedAvatarType = localAvatarType;
+    mergedAvatarValue = localAvatarValue;
+  } else {
+    mergedAvatarType = remoteAvatarType;
+    mergedAvatarValue = remoteAvatarValue;
+  }
 
   let mergedProfile: UserProfile;
 
@@ -153,6 +203,9 @@ export function mergeCloudAndLocalProgress(
     mergedProfile = {
       ...lp,
       remote_user_id: remoteUserId,
+      display_name: mergedDisplayName,
+      avatar_type: mergedAvatarType,
+      avatar_value: mergedAvatarValue,
       total_xp: Math.max(lp.total_xp, sumMergedXp),
       longest_streak: Math.max(lp.longest_streak, lp.current_streak),
       updated_at: syncedAtUtc,
@@ -163,6 +216,9 @@ export function mergeCloudAndLocalProgress(
     mergedProfile = {
       id: lp.id,
       remote_user_id: remoteUserId,
+      display_name: mergedDisplayName,
+      avatar_type: mergedAvatarType,
+      avatar_value: mergedAvatarValue,
       current_streak: rp.current_streak,
       longest_streak: Math.max(rp.longest_streak, rp.current_streak),
       streak_freezes: rp.streak_freezes,
@@ -196,6 +252,9 @@ export function mergeCloudAndLocalProgress(
     mergedProfile = {
       id: lp.id,
       remote_user_id: remoteUserId,
+      display_name: mergedDisplayName,
+      avatar_type: mergedAvatarType,
+      avatar_value: mergedAvatarValue,
       current_streak: mergedStreak,
       longest_streak: mergedLongest,
       streak_freezes: activeSide.streak_freezes,
@@ -238,6 +297,9 @@ export function mergeCloudAndLocalProgress(
 
   const profileToUpload: RemoteUserProfileRow = {
     user_id: remoteUserId,
+    display_name: mergedProfile.display_name,
+    avatar_type: mergedProfile.avatar_type,
+    avatar_value: mergedProfile.avatar_value,
     current_streak: mergedProfile.current_streak,
     longest_streak: mergedProfile.longest_streak,
     streak_freezes: mergedProfile.streak_freezes,

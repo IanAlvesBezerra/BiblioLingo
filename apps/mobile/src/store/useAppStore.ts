@@ -5,6 +5,8 @@ import {
   persistProfileAndEvents,
   resetLocalData,
   saveSetting,
+  updateProfileAvatar,
+  updateProfileDisplayName,
 } from '@/src/db/repository';
 import { generateUuid } from '@/src/db/uuid';
 import { toLocalDateString } from '@/src/domain/dateUtils';
@@ -15,12 +17,17 @@ import {
 import { calculateLessonXp, type LessonXpBreakdown } from '@/src/domain/xpEngine';
 import type {
   AppSettings,
+  AvatarType,
   LessonCompletion,
   StreakEvent,
   TrailBundle,
   TrailCategory,
   UserProfile,
 } from '@/src/domain/types';
+import {
+  pickCompressAndUploadAvatar,
+  type AvatarUploadResult,
+} from '@/src/services/avatarService';
 import {
   getCurrentAuthAccount,
   signInWithEmailPassword,
@@ -84,8 +91,15 @@ interface AppStoreState {
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
   syncCloudProgress: (silent?: boolean) => Promise<CloudSyncResult>;
+  updateDisplayName: (displayName: string | null) => Promise<void>;
+  updateAvatar: (avatarType: AvatarType, avatarValue: string | null) => Promise<void>;
+  uploadProfilePhoto: (source: 'library' | 'camera') => Promise<AvatarUploadResult>;
   signInEmail: (email: string, password: string) => Promise<AuthActionResult>;
-  signUpEmail: (email: string, password: string) => Promise<AuthActionResult>;
+  signUpEmail: (
+    email: string,
+    password: string,
+    displayName?: string | null
+  ) => Promise<AuthActionResult>;
   signInGoogle: () => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
   completeLesson: (params: {
@@ -312,6 +326,52 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     }
   },
 
+  updateDisplayName: async (rawName) => {
+    const state = get();
+    if (!state.profile) return;
+    const normalized = rawName?.trim().replace(/\s+/g, ' ').slice(0, 60) || null;
+    const nowIso = new Date().toISOString();
+    await updateProfileDisplayName(state.profile.id, normalized, nowIso);
+    set({
+      profile: {
+        ...state.profile,
+        display_name: normalized,
+        updated_at: nowIso,
+        synced_at: null,
+      },
+    });
+    if (state.authAccount) {
+      get().syncCloudProgress(true).catch(() => {});
+    }
+  },
+
+  updateAvatar: async (avatarType, avatarValue) => {
+    const state = get();
+    if (!state.profile) return;
+    const nowIso = new Date().toISOString();
+    await updateProfileAvatar(state.profile.id, avatarType, avatarValue, nowIso);
+    set({
+      profile: {
+        ...state.profile,
+        avatar_type: avatarType,
+        avatar_value: avatarValue,
+        updated_at: nowIso,
+        synced_at: null,
+      },
+    });
+    if (state.authAccount) {
+      get().syncCloudProgress(true).catch(() => {});
+    }
+  },
+
+  uploadProfilePhoto: async (source) => {
+    const res = await pickCompressAndUploadAvatar(source);
+    if (res.ok && res.publicUrl) {
+      await get().updateAvatar('uploaded', res.publicUrl);
+    }
+    return res;
+  },
+
   signInEmail: async (email, password) => {
     const res = await signInWithEmailPassword(email, password);
     if (res.ok && res.account) {
@@ -321,8 +381,12 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     return res;
   },
 
-  signUpEmail: async (email, password) => {
-    const res = await signUpWithEmailPassword(email, password);
+  signUpEmail: async (email, password, displayName) => {
+    const normalized = displayName?.trim().replace(/\s+/g, ' ').slice(0, 60) || null;
+    if (normalized) {
+      await get().updateDisplayName(normalized);
+    }
+    const res = await signUpWithEmailPassword(email, password, normalized);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
       await get().syncCloudProgress(false);

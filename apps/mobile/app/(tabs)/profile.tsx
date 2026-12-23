@@ -16,10 +16,7 @@ import {
 import { getLevelProgress } from '@/src/domain/xpEngine';
 import { BLIVRE_ATTRIBUTION } from '@/src/services/contentService';
 import { getConfiguredContentBaseUrl } from '@/src/services/contentSyncService';
-import {
-  requestNotificationPermission,
-  sendTestNotificationIn3s,
-} from '@/src/services/notifications';
+import { requestNotificationPermission } from '@/src/services/notifications';
 import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
@@ -105,22 +102,6 @@ export default function ProfileScreen() {
     }
 
     await updateSetting('reminder_enabled', false);
-  };
-
-  const handleTestNotification = async () => {
-    const ok = await sendTestNotificationIn3s(completions);
-    if (!ok) {
-      Alert.alert(
-        'Não foi possível testar',
-        'Permita notificações para o Expo Go / BiblioLingo nas configurações do celular.'
-      );
-      return;
-    }
-    playBubbleSound();
-    Alert.alert(
-      'Notificação agendada!',
-      'Ela vai aparecer em 3 segundos com a sua próxima leitura.'
-    );
   };
 
   const handleReset = () => {
@@ -510,23 +491,6 @@ export default function ProfileScreen() {
                   thumbColor={palette.primaryOn}
                 />
               </View>
-
-              <Pressable
-                onPress={handleTestNotification}
-                style={[
-                  styles.testNotifBtn,
-                  { borderColor: palette.primary, backgroundColor: palette.primarySoft },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.testNotifText,
-                    { color: palette.primary, fontFamily: theme.fonts.uiBold },
-                  ]}
-                >
-                  Testar notificação agora (3s)
-                </Text>
-              </Pressable>
             </View>
           )}
         </View>

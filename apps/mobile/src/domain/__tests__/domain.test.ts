@@ -41,6 +41,9 @@ function makeProfile(overrides: Partial<UserProfile> = {}): UserProfile {
   return {
     id: 'profile-1',
     remote_user_id: null,
+    display_name: null,
+    avatar_type: 'initials',
+    avatar_value: null,
     current_streak: 0,
     longest_streak: 0,
     streak_freezes: INITIAL_STREAK_FREEZES,
@@ -566,15 +569,20 @@ test('cloudSyncEngine: primeira sincronização sobe progresso local sem perder 
     { profile: localProfile, completions: [localComp], streakEvents: [] },
     { profile: null, completions: [], streakEvents: [] },
     'remote-uid-1',
-    '2026-12-22T15:00:00.000Z'
+    '2026-12-22T15:00:00.000Z',
+    'Ian Bezerra'
   );
 
   assert.equal(res.mergedProfile.remote_user_id, 'remote-uid-1');
+  assert.equal(res.mergedProfile.display_name, 'Ian Bezerra');
+  assert.equal(res.mergedProfile.avatar_type, 'initials');
+  assert.equal(res.mergedProfile.avatar_value, null);
   assert.equal(res.mergedProfile.current_streak, 4);
   assert.equal(res.mergedProfile.total_xp, 175);
   assert.equal(res.completionsToUpload.length, 1);
   assert.equal(res.completionsToUpload[0].user_id, 'remote-uid-1');
   assert.equal(res.profileToUpload.user_id, 'remote-uid-1');
+  assert.equal(res.profileToUpload.display_name, 'Ian Bezerra');
 });
 
 test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois aparelhos offline', () => {
@@ -587,6 +595,9 @@ test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois a
 
   const remoteProfile = {
     user_id: 'remote-uid-2',
+    display_name: 'Ian',
+    avatar_type: 'preset' as const,
+    avatar_value: 'flame',
     current_streak: 9,
     longest_streak: 14,
     streak_freezes: 2,
@@ -621,6 +632,8 @@ test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois a
   assert.equal(restored.mergedProfile.current_streak, 9);
   assert.equal(restored.mergedProfile.longest_streak, 14);
   assert.equal(restored.mergedProfile.total_xp, 480);
+  assert.equal(restored.mergedProfile.avatar_type, 'preset');
+  assert.equal(restored.mergedProfile.avatar_value, 'flame');
   assert.equal(restored.mergedCompletions.length, 1);
   assert.equal(restored.completionsToUpload.length, 0);
 

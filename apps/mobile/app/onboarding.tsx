@@ -1,5 +1,13 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
@@ -15,20 +23,32 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const trails = useAppStore((s) => s.trails);
   const updateSetting = useAppStore((s) => s.updateSetting);
+  const updateDisplayName = useAppStore((s) => s.updateDisplayName);
   const firstMainTrailTitle = filterMainPathTrails(trails)[0]?.title ?? 'Quem é Jesus?';
+  const [nameInput, setNameInput] = useState('');
 
   const handleStart = async () => {
+    if (nameInput.trim()) {
+      await updateDisplayName(nameInput.trim());
+    }
     await updateSetting('onboarding_completed', true);
     router.replace('/(tabs)');
   };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: palette.bg }]}>
-      <View style={styles.topActionRow}>
-        <ThemeToggleButton showLabel />
-      </View>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.safe}
+      >
+        <View style={styles.topActionRow}>
+          <ThemeToggleButton showLabel />
+        </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
         <View
           style={[
             styles.badge,
@@ -95,6 +115,44 @@ export default function OnboardingScreen() {
           />
         </View>
 
+        <View
+          style={[
+            styles.nameCard,
+            {
+              backgroundColor: palette.surface,
+              borderColor: palette.border,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.nameLabel,
+              { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+            ]}
+          >
+            Como podemos te chamar?{' '}
+            <Text style={{ color: palette.textMuted, fontWeight: '500' }}>(opcional)</Text>
+          </Text>
+          <TextInput
+            value={nameInput}
+            onChangeText={setNameInput}
+            placeholder="Seu nome ou apelido"
+            placeholderTextColor={palette.textMuted}
+            maxLength={60}
+            returnKeyType="done"
+            onSubmitEditing={handleStart}
+            style={[
+              styles.nameInput,
+              {
+                backgroundColor: palette.bg,
+                borderColor: palette.border,
+                color: palette.text,
+                fontFamily: theme.fonts.ui,
+              },
+            ]}
+          />
+        </View>
+
         <View style={styles.footer}>
           <TactileButton label="Começar minha jornada" onPress={handleStart} />
           <Text
@@ -107,6 +165,7 @@ export default function OnboardingScreen() {
           </Text>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -207,6 +266,23 @@ const styles = StyleSheet.create({
   featureDesc: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  nameCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 16,
+    gap: 8,
+  },
+  nameLabel: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  nameInput: {
+    minHeight: 46,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    fontSize: 15,
   },
   footer: {
     gap: 12,
