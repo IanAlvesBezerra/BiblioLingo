@@ -45,6 +45,25 @@ import {
   syncRemoteTrailCatalog,
   type ContentSyncResult,
 } from '@/src/services/contentSyncService';
+import type {
+  EncouragementKind,
+  FriendsOverview,
+} from '@/src/domain/friendsEngine';
+import {
+  addFriendFromInviteLink as addFriendFromInviteLinkApi,
+  endDuoStreak as endDuoStreakApi,
+  fetchFriendsOverview,
+  markReceivedInteractionsRead,
+  removeOrBlockFriend as removeOrBlockFriendApi,
+  requestDuoStreak as requestDuoStreakApi,
+  respondDuoStreak as respondDuoStreakApi,
+  respondFriendRequest as respondFriendRequestApi,
+  sendFriendEncouragement as sendFriendEncouragementApi,
+  sendFriendRequestByCode as sendFriendRequestByCodeApi,
+  sendGentleNudge as sendGentleNudgeApi,
+  type FriendActionResult,
+} from '@/src/services/friendsService';
+
 import {
   configureNotificationHandler,
   syncLocalNotifications,
@@ -83,6 +102,9 @@ interface AppStoreState {
   authAccount: AuthAccount | null;
   cloudSyncing: boolean;
   lastCloudSyncedAt: string | null;
+  friendsOverview: FriendsOverview | null;
+  friendsLoading: boolean;
+  pendingInviteCode: string | null;
   streakNotice: StreakNotice | null;
   lastCompletionSummary: LastCompletionSummary | null;
 
@@ -91,6 +113,22 @@ interface AppStoreState {
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
   syncCloudProgress: (silent?: boolean) => Promise<CloudSyncResult>;
+  refreshFriends: (silent?: boolean) => Promise<void>;
+  setPendingInviteCode: (code: string | null) => void;
+  acceptFriendInviteLink: (code: string) => Promise<FriendActionResult>;
+  sendFriendRequest: (code: string) => Promise<FriendActionResult>;
+  respondFriendRequest: (friendshipId: string, accept: boolean) => Promise<FriendActionResult>;
+  removeOrBlockFriend: (friendshipId: string, block: boolean) => Promise<FriendActionResult>;
+  requestDuoStreak: (friendshipId: string) => Promise<FriendActionResult>;
+  respondDuoStreak: (duoId: string, accept: boolean) => Promise<FriendActionResult>;
+  endDuoStreak: (duoId: string) => Promise<FriendActionResult>;
+  sendEncouragement: (
+    recipientId: string,
+    kind: EncouragementKind,
+    milestoneId?: string | null
+  ) => Promise<FriendActionResult>;
+  sendNudge: (recipientId: string) => Promise<FriendActionResult>;
+  markInteractionsAsRead: () => Promise<void>;
   updateDisplayName: (displayName: string | null) => Promise<void>;
   updateAvatar: (avatarType: AvatarType, avatarValue: string | null) => Promise<void>;
   uploadProfilePhoto: (source: 'library' | 'camera') => Promise<AvatarUploadResult>;
@@ -132,6 +170,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   authAccount: null,
   cloudSyncing: false,
   lastCloudSyncedAt: null,
+  friendsOverview: null,
+  friendsLoading: false,
+  pendingInviteCode: null,
   streakNotice: null,
   lastCompletionSummary: null,
 
@@ -198,7 +239,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     // Sincronização remota silenciosa em segundo plano (nunca trava o app offline)
     get().checkForNewTrails(true).catch(() => {});
     if (restoredAccount) {
-      get().syncCloudProgress(true).catch(() => {});
+      get()
+        .syncCloudProgress(true)
+        .then(() => get().refreshFriends(true))
+        .catch(() => {});
     }
   },
 
@@ -208,6 +252,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
     const currentDate = toLocalDateString();
     if (currentDate === state.todayLocal) {
+      if (state.authAccount) {
+        get().refreshFriends(true).catch(() => {});
+      }
       return;
     }
 
@@ -296,11 +343,15 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       set({ cloudSyncing: true });
     }
     try {
-      const result = await syncUserProgressWithCloud({
-        profile: state.profile,
-        completions: state.completions,
-        streakEvents: state.streakEvents,
-      });
+      const result = await syncUserProgressWithCloud(
+        {
+          profile: state.profile,
+          completions: state.completions,
+          streakEvents: state.streakEvents,
+        },
+        state.trails,
+        toLocalDateString()
+      );
 
       if (
         result.status === 'synced' &&
@@ -317,6 +368,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           lastCloudSyncedAt: result.syncedAtUtc ?? result.profile.synced_at,
         });
         syncLocalNotifications(result.profile, result.completions, get().settings).catch(() => {});
+        get().refreshFriends(true).catch(() => {});
       }
       return result;
     } finally {
@@ -324,6 +376,130 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         set({ cloudSyncing: false });
       }
     }
+  },
+
+  refreshFriends: async (silent = false) => {
+    const state = get();
+    if (!state.authAccount) {
+      set({ friendsOverview: null, friendsLoading: false });
+      return;
+    }
+    if (!silent) {
+      set({ friendsLoading: true });
+    }
+    try {
+      const overview = await fetchFriendsOverview();
+      if (overview) {
+        set({ friendsOverview: overview });
+      }
+    } finally {
+      if (!silent) {
+        set({ friendsLoading: false });
+      }
+    }
+  },
+
+  setPendingInviteCode: (code) => set({ pendingInviteCode: code }),
+
+  acceptFriendInviteLink: async (code) => {
+    const res = await addFriendFromInviteLinkApi(code);
+    if (res.ok) {
+      set({ pendingInviteCode: null });
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  sendFriendRequest: async (code) => {
+    const res = await sendFriendRequestByCodeApi(code);
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  respondFriendRequest: async (friendshipId, accept) => {
+    const res = await respondFriendRequestApi(friendshipId, accept);
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  removeOrBlockFriend: async (friendshipId, block) => {
+    const res = await removeOrBlockFriendApi(friendshipId, block);
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  requestDuoStreak: async (friendshipId) => {
+    const res = await requestDuoStreakApi(friendshipId);
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  respondDuoStreak: async (duoId, accept) => {
+    const res = await respondDuoStreakApi(duoId, accept);
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  endDuoStreak: async (duoId) => {
+    const res = await endDuoStreakApi(duoId);
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  sendEncouragement: async (recipientId, kind, milestoneId = null) => {
+    const res = await sendFriendEncouragementApi({
+      recipientId,
+      kind,
+      milestoneId,
+      todayLocal: toLocalDateString(),
+    });
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  sendNudge: async (recipientId) => {
+    const res = await sendGentleNudgeApi(recipientId, toLocalDateString());
+    if (res.ok) {
+      await get().refreshFriends(true);
+    }
+    return res;
+  },
+
+  markInteractionsAsRead: async () => {
+    const state = get();
+    const myId = state.authAccount?.id;
+    const overview = state.friendsOverview;
+    if (!myId || !overview) return;
+
+    const unreadIds = overview.interactions
+      .filter((i) => i.recipient_id === myId && !i.read_at)
+      .map((i) => i.id);
+    if (unreadIds.length === 0) return;
+
+    const nowIso = new Date().toISOString();
+    set({
+      friendsOverview: {
+        ...overview,
+        interactions: overview.interactions.map((i) =>
+          unreadIds.includes(i.id) ? { ...i, read_at: nowIso } : i
+        ),
+      },
+    });
+    await markReceivedInteractionsRead(unreadIds);
   },
 
   updateDisplayName: async (rawName) => {
@@ -377,6 +553,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (res.ok && res.account) {
       set({ authAccount: res.account });
       await get().syncCloudProgress(false);
+      const pending = get().pendingInviteCode;
+      if (pending) {
+        await get().acceptFriendInviteLink(pending);
+      }
     }
     return res;
   },
@@ -390,6 +570,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (res.ok && res.account) {
       set({ authAccount: res.account });
       await get().syncCloudProgress(false);
+      const pending = get().pendingInviteCode;
+      if (pending) {
+        await get().acceptFriendInviteLink(pending);
+      }
     }
     return res;
   },
@@ -399,6 +583,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     if (res.ok && res.account) {
       set({ authAccount: res.account });
       await get().syncCloudProgress(false);
+      const pending = get().pendingInviteCode;
+      if (pending) {
+        await get().acceptFriendInviteLink(pending);
+      }
     }
     return res;
   },
@@ -409,6 +597,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({
       authAccount: null,
       lastCloudSyncedAt: null,
+      friendsOverview: null,
       profile: profile ? { ...profile, remote_user_id: null, synced_at: null } : null,
     });
   },

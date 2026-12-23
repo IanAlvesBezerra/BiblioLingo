@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convite de amizade · BiblioLingo</title>
+  <meta name="description" content="Aceite o convite para caminhar na leitura bíblica diária juntos no BiblioLingo." />
+  <meta property="og:title" content="Convite de amizade no BiblioLingo" />
+  <meta property="og:description" content="Toque para abrir o BiblioLingo e adicionar seu amigo automaticamente." />
+  <style>
+    :root {
+      --bg: #F7F2E8;
+      --surface: #FFFDF8;
+      --surface-muted: #EFE7D8;
+      --border: #E2D6C2;
+      --text: #2A1E17;
+      --text-muted: #6C5849;
+      --primary: #6E4730;
+      --primary-on: #FFFDF8;
+      --accent: #D9A03B;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1A1512;
+        --surface: #241D18;
+        --surface-muted: #2F2620;
+        --border: #3E322A;
+        --text: #F6EFE4;
+        --text-muted: #B9A89A;
+        --primary: #C88D63;
+        --primary-on: #1A1512;
+        --accent: #E2AF4E;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: #6E4730;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 34ch;
+    }
+
+    .code-box {
+      width: 100%;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .code-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: var(--primary-on);
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 50px;
+      border-radius: 14px;
+      padding: 12px 18px;
+      transition: opacity 180ms ease-out;
+    }
+
+    .primary-btn:active {
+      opacity: 0.85;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">
+      <svg width="38" height="38" viewBox="0 0 32 32" fill="none">
+        <path d="M15.6 2.8C16.5 6.3 21.8 9.2 21.8 14.2C21.8 17.5 19.2 19.8 16 19.8C12.8 19.8 10.2 17.5 10.2 14.2C10.2 10.4 13.5 7.4 14.9 4.6C15.2 4 15.4 3.4 15.6 2.8Z" fill="#FAF4E8"/>
+        <path d="M16.1 8.8C16.8 10.7 19.0 12.4 19.0 15.1C19.0 17.0 17.7 18.4 16 18.4C14.3 18.4 13.0 17.0 13.0 15.1C13.0 13.0 15.0 11.2 15.7 9.7C15.9 9.4 16.0 9.1 16.1 8.8Z" fill="#D9A03B"/>
+        <path d="M5.2 18.4C8.8 18.0 12.3 19.0 14.8 20.8V28.4C12.3 27.0 8.8 26.5 5.2 27.1V18.4Z" fill="#FAF4E8"/>
+        <path d="M26.8 18.4C23.2 18.0 19.7 19.0 17.2 20.8V28.4C19.7 27.0 23.2 26.5 26.8 27.1V18.4Z" fill="#FAF4E8"/>
+      </svg>
+    </div>
+
+    <h1>Convite de amizade no BiblioLingo</h1>
+    <p id="subtitle">Toque abaixo para abrir o aplicativo e conectar-se ao seu amigo automaticamente.</p>
+
+    <div id="codeBox" class="code-box hidden">
+      <span id="codeText" class="code-value"></span>
+      <button id="copyBtn" class="copy-btn" type="button">Copiar</button>
+    </div>
+
+    <a id="openAppBtn" class="primary-btn" href="bibliolingo://friends">Abrir no BiblioLingo</a>
+    <p id="hint" class="hint">Se o aplicativo não abrir automaticamente, toque no botão acima ou digite o código na aba Amigos.</p>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = (params.get('code') || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      var code = '';
+      if (raw.length === 4) {
+        code = 'BL-' + raw;
+      } else if (raw.length === 6 && raw.indexOf('BL') === 0) {
+        code = 'BL-' + raw.slice(2);
+      }
+
+      var openBtn = document.getElementById('openAppBtn');
+      var codeBox = document.getElementById('codeBox');
+      var codeText = document.getElementById('codeText');
+      var copyBtn = document.getElementById('copyBtn');
+
+      if (code) {
+        var deepLink = 'bibliolingo://friend?code=' + encodeURIComponent(code);
+        openBtn.setAttribute('href', deepLink);
+        codeText.textContent = code;
+        codeBox.classList.remove('hidden');
+
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(function () {
+              copyBtn.textContent = 'Copiado!';
+              setTimeout(function () { copyBtn.textContent = 'Copiar'; }, 1800);
+            });
+          }
+        });
+
+        // Tenta abrir o app instalado automaticamente logo ao carregar a página
+        setTimeout(function () {
+          window.location.href = deepLink;
+        }, 120);
+      } else {
+        document.getElementById('subtitle').textContent =
+          'Abra o BiblioLingo para acompanhar sua leitura bíblica diária com amigos.';
+      }
+    })();
+  </script>
+</body>
+</html>

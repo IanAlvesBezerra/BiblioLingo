@@ -13,7 +13,17 @@ import {
   type RemoteStreakEventRow,
   type RemoteUserProfileRow,
 } from '@/src/domain/cloudSyncEngine';
-import type { LessonCompletion, StreakEvent, UserProfile } from '@/src/domain/types';
+import { toLocalDateString } from '@/src/domain/dateUtils';
+import {
+  computeEarnedMilestones,
+  computeProfileSocialSummary,
+} from '@/src/domain/friendsEngine';
+import type {
+  LessonCompletion,
+  StreakEvent,
+  TrailBundle,
+  UserProfile,
+} from '@/src/domain/types';
 import { getSupabaseClient } from '@/src/services/supabaseClient';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -526,7 +536,9 @@ export async function signOutAccount(localProfileId?: string): Promise<void> {
  * 3) Envia deltas para o Supabase e persiste o snapshot unificado no SQLite.
  */
 export async function syncUserProgressWithCloud(
-  local: LocalProgressInput
+  local: LocalProgressInput,
+  trails: TrailBundle[] = [],
+  todayLocal: string = toLocalDateString()
 ): Promise<CloudSyncResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -603,12 +615,52 @@ export async function syncUserProgressWithCloud(
       }
     }
 
+    const socialSummary = computeProfileSocialSummary(
+      merged.mergedCompletions,
+      trails,
+      todayLocal
+    );
+    const enrichedProfileUpload: RemoteUserProfileRow = {
+      ...merged.profileToUpload,
+      unique_lessons_count: socialSummary.unique_lessons_count,
+      current_trail_title: socialSummary.current_trail_title,
+      current_lesson_label: socialSummary.current_lesson_label,
+      weekly_key: socialSummary.weekly_key,
+      weekly_days_count: socialSummary.weekly_days_count,
+      weekly_xp: socialSummary.weekly_xp,
+    };
+
     const { error: upsertProfileErr } = await client
       .from('user_profiles')
-      .upsert(merged.profileToUpload, { onConflict: 'user_id' });
+      .upsert(enrichedProfileUpload, { onConflict: 'user_id' });
     if (upsertProfileErr) {
       return { status: 'offline_or_error', errorMessage: upsertProfileErr.message };
     }
+
+    // Publicação idempotente de marcos recentes e reconciliação de ofensivas em dupla (best-effort)
+    const milestones = computeEarnedMilestones(
+      merged.mergedProfile,
+      merged.mergedCompletions,
+      trails
+    );
+    if (milestones.length > 0) {
+      await client
+        .from('friend_milestones')
+        .upsert(
+          milestones.map((m) => ({
+            user_id: userId,
+            milestone_key: m.milestone_key,
+            milestone_type: m.milestone_type,
+            payload: m.payload,
+          })),
+          { onConflict: 'user_id,milestone_key', ignoreDuplicates: true }
+        )
+        .then(() => {});
+    }
+
+    await client
+      .rpc('reconcile_my_duo_streaks', { p_today_date: todayLocal })
+      .then(() => {});
 
     await applySyncedSnapshot(
       merged.mergedProfile,

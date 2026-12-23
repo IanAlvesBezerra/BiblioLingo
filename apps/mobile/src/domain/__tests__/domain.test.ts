@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 
 import { mergeCloudAndLocalProgress } from '../cloudSyncEngine';
 import {
+  buildFriendInviteUrl,
+  buildFriendShareMessage,
+  buildWeeklyRanking,
+  computeEarnedMilestones,
+  computeProfileSocialSummary,
+  getIsoWeekKey,
+  normalizeFriendCodeInput,
+} from '../friendsEngine';
+import {
   cleanVerseDisplayText,
   diffLocalDates,
   formatSeasonEndDatePtBR,
@@ -669,4 +678,152 @@ test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois a
   assert.equal(both.mergedProfile.current_streak, 10);
   assert.equal(both.mergedProfile.longest_streak, 14); // preserva o recorde maior da nuvem!
   assert.equal(both.mergedProfile.total_xp, 530);
+});
+
+test('friendsEngine: normaliza código, calcula semana ISO, marcos e ordena ranking semanal por constância', () => {
+  assert.equal(normalizeFriendCodeInput('7k4m'), 'BL-7K4M');
+  assert.equal(normalizeFriendCodeInput('bl-7k4m'), 'BL-7K4M');
+  assert.equal(normalizeFriendCodeInput(' BL7K4M '), 'BL-7K4M');
+  assert.equal(
+    buildFriendInviteUrl('7k4m'),
+    'https://ianalvesbezerra.github.io/BiblioLingo/convite/?code=BL-7K4M'
+  );
+  assert.ok(buildFriendShareMessage('7k4m').includes('https://ianalvesbezerra.github.io/BiblioLingo/convite/?code=BL-7K4M'));
+
+  // 2026-12-21 (segunda) e 2026-12-23 (quarta) estão na mesma semana ISO
+  const weekMon = getIsoWeekKey('2026-12-21');
+  const weekWed = getIsoWeekKey('2026-12-23');
+  const weekPrevSun = getIsoWeekKey('2026-12-20');
+  assert.equal(weekMon, weekWed);
+  assert.notEqual(weekMon, weekPrevSun);
+
+  const sampleTrail: TrailBundle = {
+    id: 'quem-e-jesus-joao',
+    version: 2,
+    category: 'main_path',
+    order_in_main_path: 1,
+    title: 'Quem é Jesus?',
+    subtitle: 'João',
+    season_start_mmdd: null,
+    season_end_mmdd: null,
+    theme_color: '#6E4730',
+    review_status: 'approved',
+    lessons: [
+      {
+        id: 'joao-d1',
+        day_number: 1,
+        title: 'No princípio',
+        estimated_minutes: 8,
+        context_intro: 'Intro',
+        christ_connection: 'Conexão',
+        passage: {
+          translation_id: 'blivre',
+          reference_label: 'João 1:1-18',
+          book_code: 'JHN',
+          chapter: 1,
+          verse_start: 1,
+          verse_end: 18,
+          verses: [{ number: 1, text: 'No princípio era a Palavra.' }],
+        },
+        questions: [],
+      },
+    ],
+  };
+
+  const completions = [
+    {
+      id: 'c1',
+      trail_id: 'quem-e-jesus-joao',
+      trail_category: 'main_path' as const,
+      lesson_id: 'joao-d1',
+      completed_local_date: '2026-12-21',
+      completed_at_utc: '2026-12-21T12:00:00.000Z',
+      first_try_correct_count: 10,
+      xp_earned: 50,
+      is_first_completion: true,
+      synced_at: null,
+    },
+    {
+      id: 'c2',
+      trail_id: 'quem-e-jesus-joao',
+      trail_category: 'main_path' as const,
+      lesson_id: 'joao-d1',
+      completed_local_date: '2026-12-23',
+      completed_at_utc: '2026-12-23T12:00:00.000Z',
+      first_try_correct_count: 9,
+      xp_earned: 15,
+      is_first_completion: false,
+      synced_at: null,
+    },
+  ];
+
+  const summary = computeProfileSocialSummary(completions, [sampleTrail], '2026-12-23');
+  assert.equal(summary.unique_lessons_count, 1);
+  assert.equal(summary.weekly_days_count, 2);
+  assert.equal(summary.weekly_xp, 65);
+  assert.equal(summary.current_trail_title, 'Quem é Jesus?');
+  assert.equal(summary.current_lesson_label, 'João 1');
+
+  const selfProfile = makeProfile({
+    display_name: 'Ian',
+    current_streak: 7,
+    longest_streak: 7,
+    total_xp: 220,
+    last_completed_local_date: '2026-12-23',
+  });
+  const milestones = computeEarnedMilestones(selfProfile, completions, [sampleTrail]);
+  assert.ok(milestones.some((m) => m.milestone_key === 'streak:3'));
+  assert.ok(milestones.some((m) => m.milestone_key === 'streak:7'));
+  assert.ok(milestones.some((m) => m.milestone_key === 'trail:quem-e-jesus-joao'));
+
+  // Ranking prioriza dias lidos na semana (constância), mesmo com menos XP
+  const ranking = buildWeeklyRanking(
+    'me',
+    selfProfile,
+    summary,
+    [
+      {
+        friendship_id: 'f1',
+        user_id: 'u-ana',
+        display_name: 'Ana',
+        avatar_type: 'preset',
+        avatar_value: 'olive',
+        current_streak: 4,
+        longest_streak: 10,
+        total_xp: 300,
+        unique_lessons_count: 6,
+        last_completed_local_date: '2026-12-23',
+        current_trail_title: 'Quem é Jesus?',
+        current_lesson_label: 'João 6',
+        weekly_key: weekWed,
+        weekly_days_count: 3,
+        weekly_xp: 45,
+        duo: null,
+      },
+      {
+        friendship_id: 'f2',
+        user_id: 'u-lucas',
+        display_name: 'Lucas',
+        avatar_type: 'initials',
+        avatar_value: null,
+        current_streak: 1,
+        longest_streak: 5,
+        total_xp: 500,
+        unique_lessons_count: 10,
+        last_completed_local_date: '2026-12-20',
+        current_trail_title: 'Atos',
+        current_lesson_label: 'Atos 1',
+        weekly_key: weekPrevSun, // semana passada -> zera na semana atual!
+        weekly_days_count: 6,
+        weekly_xp: 300,
+        duo: null,
+      },
+    ],
+    '2026-12-23'
+  );
+
+  assert.equal(ranking[0].display_name, 'Ana'); // 3 dias > 2 dias
+  assert.equal(ranking[1].display_name, 'Ian'); // 2 dias
+  assert.equal(ranking[2].display_name, 'Lucas'); // semana antiga zerada -> 0 dias
+  assert.equal(ranking[2].weekly_days_count, 0);
 });

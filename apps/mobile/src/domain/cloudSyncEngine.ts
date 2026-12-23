@@ -14,6 +14,12 @@ export interface RemoteUserProfileRow {
   streak_anchor_local_date: string | null;
   last_completed_at_utc: string | null;
   updated_at: string;
+  unique_lessons_count?: number;
+  current_trail_title?: string | null;
+  current_lesson_label?: string | null;
+  weekly_key?: string | null;
+  weekly_days_count?: number;
+  weekly_xp?: number;
 }
 
 export interface RemoteLessonCompletionRow {
