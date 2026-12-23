@@ -104,7 +104,10 @@ function RootLayoutNav() {
 
   useEffect(() => {
     const inOnboarding = segments[0] === 'onboarding';
-    const inDeepLinkCallback = segments[0] === 'auth-callback' || segments[0] === 'friend';
+    const inDeepLinkCallback =
+      segments[0] === 'auth-callback' ||
+      segments[0] === 'friend' ||
+      segments[0] === 'reset-password';
     if (!onboardingCompleted && !inOnboarding && !inDeepLinkCallback) {
       router.replace('/onboarding');
     } else if (onboardingCompleted && inOnboarding) {
@@ -146,6 +149,7 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="auth-callback" />
+        <Stack.Screen name="reset-password" />
         <Stack.Screen name="friend" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/read" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/quiz" />

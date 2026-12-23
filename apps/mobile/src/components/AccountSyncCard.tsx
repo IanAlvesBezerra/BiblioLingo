@@ -4,6 +4,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -16,8 +17,13 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { AppIcon } from '@/src/components/AppIcon';
 import { AvatarPickerModal } from '@/src/components/AvatarPickerModal';
+import { SettingsModal } from '@/src/components/SettingsModal';
 import { TactileButton } from '@/src/components/TactileButton';
 import { UserAvatar } from '@/src/components/UserAvatar';
+import {
+  PRIVACY_POLICY_URL,
+  requestPasswordReset,
+} from '@/src/services/cloudSyncService';
 import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
@@ -59,6 +65,17 @@ function GoogleLogoSvg({ size = 19 }: { size?: number }) {
   );
 }
 
+function SettingsGearSvg({ size = 18, color }: { size?: number; color: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54a.48.48 0 0 0 .48.41h3.84a.48.48 0 0 0 .48-.41l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
+
 /**
  * Card opcional de Conta & Backup em Nuvem (Supabase Auth + Sync) na tela de Perfil.
  */
@@ -90,12 +107,13 @@ export function AccountSyncCard() {
   );
 
   const [avatarModalVisible, setAvatarModalVisible] = useState(false);
+  const [settingsModalVisible, setSettingsModalVisible] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [savingName, setSavingName] = useState(false);
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [signupName, setSignupName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -142,6 +160,7 @@ export function AccountSyncCard() {
     playBubbleSound();
     setFormError(null);
     setFormInfo(null);
+    setAuthMode('login');
     setSignupName(resolvedDisplayName ?? '');
     setModalVisible(true);
   };
@@ -184,6 +203,12 @@ export function AccountSyncCard() {
     );
   };
 
+  const handleOpenPrivacyPolicy = () => {
+    Linking.openURL(PRIVACY_POLICY_URL).catch(() => {
+      Alert.alert('Política de Privacidade', PRIVACY_POLICY_URL);
+    });
+  };
+
   const handleEmailSubmit = async () => {
     setFormError(null);
     setFormInfo(null);
@@ -193,6 +218,26 @@ export function AccountSyncCard() {
       setFormError('Digite um endereço de e-mail válido.');
       return;
     }
+
+    if (authMode === 'forgot') {
+      setSubmitting(true);
+      try {
+        const res = await requestPasswordReset(trimmedEmail);
+        if (!res.ok) {
+          setFormError(res.errorMessage || 'Não foi possível enviar o e-mail de recuperação.');
+          return;
+        }
+        playBubbleSound();
+        setFormInfo(
+          'Enviamos um link de redefinição para o seu e-mail. Abra o link neste celular para escolher uma nova senha.'
+        );
+        setAuthMode('login');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     if (password.length < 6) {
       setFormError('A senha precisa ter pelo menos 6 caracteres.');
       return;
@@ -271,18 +316,32 @@ export function AccountSyncCard() {
               Conta e Backup
             </Text>
           </View>
-          {authAccount && (
-            <View style={[styles.badge, { backgroundColor: palette.successSoft }]}>
-              <Text
-                style={[
-                  styles.badgeText,
-                  { color: palette.success, fontFamily: theme.fonts.uiBold },
-                ]}
-              >
-                CONECTADO
-              </Text>
-            </View>
-          )}
+          <Pressable
+            onPress={() => {
+              playBubbleSound();
+              setSettingsModalVisible(true);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir configurações"
+            style={[
+              styles.settingsTriggerBtn,
+              {
+                backgroundColor: palette.surfaceMuted,
+                borderColor: palette.border,
+              },
+            ]}
+          >
+            <SettingsGearSvg size={16} color={palette.primary} />
+            <Text
+              style={[
+                styles.settingsTriggerText,
+                { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+              ]}
+            >
+              Ajustes
+            </Text>
+          </Pressable>
         </View>
 
         {editingName ? (
@@ -426,10 +485,10 @@ export function AccountSyncCard() {
                   <Text
                     style={[
                       styles.syncMetaText,
-                      { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                      { color: palette.success, fontFamily: theme.fonts.uiSemiBold },
                     ]}
                   >
-                    {formatSyncTimePtBR(lastCloudSyncedAt)}
+                    Conectado · {formatSyncTimePtBR(lastCloudSyncedAt)}
                   </Text>
                 </View>
               </View>
@@ -627,6 +686,12 @@ export function AccountSyncCard() {
         onRequestSignIn={openAuthModal}
       />
 
+      {/* Pop-up de Configurações */}
+      <SettingsModal
+        visible={settingsModalVisible}
+        onClose={() => setSettingsModalVisible(false)}
+      />
+
       {/* Modal de Login / Cadastro */}
       <Modal
         visible={modalVisible}
@@ -658,7 +723,11 @@ export function AccountSyncCard() {
                     { color: palette.text, fontFamily: theme.fonts.headingBold },
                   ]}
                 >
-                  {authMode === 'login' ? 'Entrar na sua conta' : 'Criar conta gratuita'}
+                  {authMode === 'login'
+                    ? 'Entrar na sua conta'
+                    : authMode === 'signup'
+                    ? 'Criar conta gratuita'
+                    : 'Recuperar senha'}
                 </Text>
                 <Pressable onPress={closeAuthModal} hitSlop={10}>
                   <Text style={[styles.closeText, { color: palette.textMuted }]}>✕</Text>
@@ -671,107 +740,112 @@ export function AccountSyncCard() {
                   { color: palette.textMuted, fontFamily: theme.fonts.ui },
                 ]}
               >
-                Seu progresso atual deste aparelho será preservado e mesclado automaticamente
-                com a sua conta.
+                {authMode === 'forgot'
+                  ? 'Digite o e-mail da sua conta para receber um link seguro de redefinição de senha.'
+                  : 'Seu progresso atual deste aparelho será preservado e mesclado automaticamente com a sua conta.'}
               </Text>
 
-              {/* Botão Google */}
-              <Pressable
-                onPress={handleGooglePress}
-                disabled={googleLoading || submitting}
-                style={({ pressed }) => [
-                  styles.googleBtn,
-                  {
-                    backgroundColor: theme.isDark ? palette.surfaceMuted : '#FFFFFF',
-                    borderColor: palette.border,
-                    opacity: pressed || googleLoading ? 0.75 : 1,
-                  },
-                ]}
-              >
-                {googleLoading ? (
-                  <ActivityIndicator size="small" color={palette.primary} />
-                ) : (
-                  <GoogleLogoSvg size={19} />
-                )}
-                <Text
-                  style={[
-                    styles.googleBtnText,
-                    { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
-                  ]}
-                >
-                  {googleLoading ? 'Conectando ao Google...' : 'Continuar com Google'}
-                </Text>
-              </Pressable>
-
-              <View style={styles.dividerRow}>
-                <View style={[styles.dividerLine, { backgroundColor: palette.border }]} />
-                <Text
-                  style={[
-                    styles.dividerText,
-                    { color: palette.textMuted, fontFamily: theme.fonts.uiMedium },
-                  ]}
-                >
-                  ou com e-mail
-                </Text>
-                <View style={[styles.dividerLine, { backgroundColor: palette.border }]} />
-              </View>
-
-              {/* Seletor Entrar / Criar conta */}
-              <View
-                style={[
-                  styles.modeTabs,
-                  { backgroundColor: palette.surfaceMuted, borderColor: palette.border },
-                ]}
-              >
-                <Pressable
-                  onPress={() => {
-                    setAuthMode('login');
-                    setFormError(null);
-                  }}
-                  style={[
-                    styles.modeTab,
-                    authMode === 'login' && {
-                      backgroundColor: palette.surface,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.modeTabText,
+              {authMode !== 'forgot' && (
+                <>
+                  {/* Botão Google */}
+                  <Pressable
+                    onPress={handleGooglePress}
+                    disabled={googleLoading || submitting}
+                    style={({ pressed }) => [
+                      styles.googleBtn,
                       {
-                        color: authMode === 'login' ? palette.primary : palette.textMuted,
-                        fontFamily: theme.fonts.uiBold,
+                        backgroundColor: theme.isDark ? palette.surfaceMuted : '#FFFFFF',
+                        borderColor: palette.border,
+                        opacity: pressed || googleLoading ? 0.75 : 1,
                       },
                     ]}
                   >
-                    Já tenho conta
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => {
-                    setAuthMode('signup');
-                    setFormError(null);
-                  }}
-                  style={[
-                    styles.modeTab,
-                    authMode === 'signup' && {
-                      backgroundColor: palette.surface,
-                    },
-                  ]}
-                >
-                  <Text
+                    {googleLoading ? (
+                      <ActivityIndicator size="small" color={palette.primary} />
+                    ) : (
+                      <GoogleLogoSvg size={19} />
+                    )}
+                    <Text
+                      style={[
+                        styles.googleBtnText,
+                        { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+                      ]}
+                    >
+                      {googleLoading ? 'Conectando ao Google...' : 'Continuar com Google'}
+                    </Text>
+                  </Pressable>
+
+                  <View style={styles.dividerRow}>
+                    <View style={[styles.dividerLine, { backgroundColor: palette.border }]} />
+                    <Text
+                      style={[
+                        styles.dividerText,
+                        { color: palette.textMuted, fontFamily: theme.fonts.uiMedium },
+                      ]}
+                    >
+                      ou com e-mail
+                    </Text>
+                    <View style={[styles.dividerLine, { backgroundColor: palette.border }]} />
+                  </View>
+
+                  {/* Seletor Entrar / Criar conta */}
+                  <View
                     style={[
-                      styles.modeTabText,
-                      {
-                        color: authMode === 'signup' ? palette.primary : palette.textMuted,
-                        fontFamily: theme.fonts.uiBold,
-                      },
+                      styles.modeTabs,
+                      { backgroundColor: palette.surfaceMuted, borderColor: palette.border },
                     ]}
                   >
-                    Criar conta
-                  </Text>
-                </Pressable>
-              </View>
+                    <Pressable
+                      onPress={() => {
+                        setAuthMode('login');
+                        setFormError(null);
+                      }}
+                      style={[
+                        styles.modeTab,
+                        authMode === 'login' && {
+                          backgroundColor: palette.surface,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.modeTabText,
+                          {
+                            color: authMode === 'login' ? palette.primary : palette.textMuted,
+                            fontFamily: theme.fonts.uiBold,
+                          },
+                        ]}
+                      >
+                        Já tenho conta
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        setAuthMode('signup');
+                        setFormError(null);
+                      }}
+                      style={[
+                        styles.modeTab,
+                        authMode === 'signup' && {
+                          backgroundColor: palette.surface,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.modeTabText,
+                          {
+                            color: authMode === 'signup' ? palette.primary : palette.textMuted,
+                            fontFamily: theme.fonts.uiBold,
+                          },
+                        ]}
+                      >
+                        Criar conta
+                      </Text>
+                    </Pressable>
+                  </View>
+                </>
+              )}
 
               {authMode === 'signup' && (
                 <View style={styles.inputGroup}>
@@ -833,33 +907,56 @@ export function AccountSyncCard() {
                 />
               </View>
 
-              <View style={styles.inputGroup}>
-                <Text
-                  style={[
-                    styles.inputLabel,
-                    { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
-                  ]}
-                >
-                  Senha
-                </Text>
-                <TextInput
-                  value={password}
-                  onChangeText={setPassword}
-                  placeholder="Mínimo de 6 caracteres"
-                  placeholderTextColor={palette.textMuted}
-                  secureTextEntry
-                  textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
-                  style={[
-                    styles.input,
-                    {
-                      backgroundColor: palette.bg,
-                      borderColor: palette.border,
-                      color: palette.text,
-                      fontFamily: theme.fonts.ui,
-                    },
-                  ]}
-                />
-              </View>
+              {authMode !== 'forgot' && (
+                <View style={styles.inputGroup}>
+                  <View style={styles.rowBetween}>
+                    <Text
+                      style={[
+                        styles.inputLabel,
+                        { color: palette.textMuted, fontFamily: theme.fonts.uiSemiBold },
+                      ]}
+                    >
+                      Senha
+                    </Text>
+                    {authMode === 'login' && (
+                      <Pressable
+                        onPress={() => {
+                          setAuthMode('forgot');
+                          setFormError(null);
+                          setFormInfo(null);
+                        }}
+                        hitSlop={8}
+                      >
+                        <Text
+                          style={[
+                            styles.forgotLinkText,
+                            { color: palette.primary, fontFamily: theme.fonts.uiSemiBold },
+                          ]}
+                        >
+                          Esqueci minha senha
+                        </Text>
+                      </Pressable>
+                    )}
+                  </View>
+                  <TextInput
+                    value={password}
+                    onChangeText={setPassword}
+                    placeholder="Mínimo de 6 caracteres"
+                    placeholderTextColor={palette.textMuted}
+                    secureTextEntry
+                    textContentType={authMode === 'signup' ? 'newPassword' : 'password'}
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: palette.bg,
+                        borderColor: palette.border,
+                        color: palette.text,
+                        fontFamily: theme.fonts.ui,
+                      },
+                    ]}
+                  />
+                </View>
+              )}
 
               {formError && (
                 <View
@@ -903,11 +1000,47 @@ export function AccountSyncCard() {
                     ? 'Aguarde...'
                     : authMode === 'login'
                     ? 'Entrar e sincronizar'
-                    : 'Criar conta e sincronizar'
+                    : authMode === 'signup'
+                    ? 'Criar conta e sincronizar'
+                    : 'Enviar link de redefinição'
                 }
                 disabled={submitting || googleLoading}
                 onPress={handleEmailSubmit}
               />
+
+              {authMode === 'forgot' ? (
+                <Pressable
+                  onPress={() => {
+                    setAuthMode('login');
+                    setFormError(null);
+                  }}
+                  style={styles.privacyFooter}
+                >
+                  <Text
+                    style={[
+                      styles.privacyLinkText,
+                      { color: palette.primary, fontFamily: theme.fonts.uiSemiBold },
+                    ]}
+                  >
+                    Voltar para entrar
+                  </Text>
+                </Pressable>
+              ) : (
+                <Pressable onPress={handleOpenPrivacyPolicy} style={styles.privacyFooter}>
+                  <Text
+                    style={[
+                      styles.privacyLinkText,
+                      { color: palette.textMuted, fontFamily: theme.fonts.ui },
+                    ]}
+                  >
+                    Ao continuar, você concorda com nossa{' '}
+                    <Text style={{ color: palette.primary, fontFamily: theme.fonts.uiSemiBold }}>
+                      Política de Privacidade
+                    </Text>
+                    .
+                  </Text>
+                </Pressable>
+              )}
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
@@ -937,16 +1070,19 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   cardTitle: { fontSize: 16, fontWeight: '800', flexShrink: 1 },
-  badge: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+  settingsTriggerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: 999,
+    borderWidth: 1,
     flexShrink: 0,
   },
-  badgeText: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+  settingsTriggerText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   body: { fontSize: 13.5, lineHeight: 20 },
   accountBox: {
@@ -1048,6 +1184,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionBtnText: { fontSize: 13, fontWeight: '700' },
+  forgotLinkText: {
+    fontSize: 12.5,
+  },
+  privacyFooter: {
+    alignItems: 'center',
+    paddingTop: 2,
+  },
+  privacyLinkText: {
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(20, 16, 13, 0.55)',

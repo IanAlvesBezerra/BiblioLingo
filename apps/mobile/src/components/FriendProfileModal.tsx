@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { AppIcon } from '@/src/components/AppIcon';
+import { ReadingCalendarCard } from '@/src/components/ReadingCalendarCard';
 import { UserAvatar } from '@/src/components/UserAvatar';
 import {
   ENCOURAGEMENT_OPTIONS,
@@ -259,6 +260,14 @@ export function FriendProfileModal({
                 />
                 <MiniStat icon="xp" value={String(friend.total_xp)} label="XP acumulado" />
               </View>
+            </View>
+
+            {/* Calendário de leituras do amigo */}
+            <View style={[styles.section, { borderTopColor: palette.border }]}>
+              <ReadingCalendarCard
+                completedDates={friend.completed_dates ?? []}
+                todayLocal={todayLocal}
+              />
             </View>
 
             {/* Ofensiva em Dupla */}

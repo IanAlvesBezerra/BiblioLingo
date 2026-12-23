@@ -175,6 +175,9 @@ export function SwipeableToast({
         onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponder: (_, gesture) =>
           Math.abs(gesture.dx) > 6 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.1,
+        onMoveShouldSetPanResponderCapture: (_, gesture) =>
+          Math.abs(gesture.dx) > 6 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.1,
+        onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           pauseCountdown();
         },

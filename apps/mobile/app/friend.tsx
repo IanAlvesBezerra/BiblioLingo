@@ -26,6 +26,7 @@ export default function FriendInviteCallbackScreen() {
   const onboardingCompleted = useAppStore((s) => s.settings.onboarding_completed);
   const setPendingInviteCode = useAppStore((s) => s.setPendingInviteCode);
   const acceptFriendInviteLink = useAppStore((s) => s.acceptFriendInviteLink);
+  const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
 
   const rawCode = Array.isArray(params.code) ? params.code[0] : params.code ?? '';
   const normalizedCode = normalizeFriendCodeInput(rawCode);
@@ -71,10 +72,11 @@ export default function FriendInviteCallbackScreen() {
   useEffect(() => {
     if (state !== 'success') return;
     const timer = setTimeout(() => {
+      setActiveMainTab('friends');
       router.replace('/(tabs)/friends');
     }, 1500);
     return () => clearTimeout(timer);
-  }, [state, router]);
+  }, [state, router, setActiveMainTab]);
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: palette.bg }]}>
@@ -137,7 +139,10 @@ export default function FriendInviteCallbackScreen() {
             <View style={styles.btnWrap}>
               <TactileButton
                 label="Ir para Amigos"
-                onPress={() => router.replace('/(tabs)/friends')}
+                onPress={() => {
+                  setActiveMainTab('friends');
+                  router.replace('/(tabs)/friends');
+                }}
               />
             </View>
           </>
@@ -165,9 +170,14 @@ export default function FriendInviteCallbackScreen() {
             <View style={styles.btnWrap}>
               <TactileButton
                 label="Entrar e adicionar amigo"
-                onPress={() =>
-                  router.replace(onboardingCompleted ? '/(tabs)/profile' : '/onboarding')
-                }
+                onPress={() => {
+                  if (onboardingCompleted) {
+                    setActiveMainTab('profile');
+                    router.replace('/(tabs)/profile');
+                  } else {
+                    router.replace('/onboarding');
+                  }
+                }}
               />
             </View>
           </>
@@ -194,7 +204,10 @@ export default function FriendInviteCallbackScreen() {
             <View style={styles.btnWrap}>
               <TactileButton
                 label="Ir para Amigos"
-                onPress={() => router.replace('/(tabs)/friends')}
+                onPress={() => {
+                  setActiveMainTab('friends');
+                  router.replace('/(tabs)/friends');
+                }}
               />
             </View>
           </>

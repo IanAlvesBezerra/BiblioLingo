@@ -20,6 +20,7 @@ export interface RemoteUserProfileRow {
   weekly_key?: string | null;
   weekly_days_count?: number;
   weekly_xp?: number;
+  completed_dates?: string[];
 }
 
 export interface RemoteLessonCompletionRow {

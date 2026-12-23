@@ -29,6 +29,7 @@ import {
   type AvatarUploadResult,
 } from '@/src/services/avatarService';
 import {
+  deleteRemoteAccount,
   getCurrentAuthAccount,
   signInWithEmailPassword,
   signInWithGoogleOAuth,
@@ -69,6 +70,8 @@ import {
   syncLocalNotifications,
 } from '@/src/services/notifications';
 
+export type MainTabKey = 'index' | 'seasonal' | 'friends' | 'profile';
+
 export interface StreakNotice {
   type: 'freeze_used' | 'streak_reset';
   title: string;
@@ -90,6 +93,7 @@ export interface LastCompletionSummary {
 interface AppStoreState {
   initialized: boolean;
   loading: boolean;
+  activeMainTab: MainTabKey;
   todayLocal: string;
   profile: UserProfile | null;
   completions: LessonCompletion[];
@@ -109,6 +113,7 @@ interface AppStoreState {
   lastCompletionSummary: LastCompletionSummary | null;
 
   bootstrap: () => Promise<void>;
+  setActiveMainTab: (tab: MainTabKey) => void;
   refreshForForeground: () => Promise<void>;
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
@@ -140,6 +145,7 @@ interface AppStoreState {
   ) => Promise<AuthActionResult>;
   signInGoogle: () => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<AuthActionResult>;
   completeLesson: (params: {
     trailId: string;
     trailCategory: TrailCategory;
@@ -158,6 +164,7 @@ interface AppStoreState {
 export const useAppStore = create<AppStoreState>((set, get) => ({
   initialized: false,
   loading: false,
+  activeMainTab: 'index',
   todayLocal: toLocalDateString(),
   profile: null,
   completions: [],
@@ -175,6 +182,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   pendingInviteCode: null,
   streakNotice: null,
   lastCompletionSummary: null,
+
+  setActiveMainTab: (tab) => set({ activeMainTab: tab }),
 
   bootstrap: async () => {
     if (get().initialized || get().loading) return;
@@ -600,6 +609,28 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       friendsOverview: null,
       profile: profile ? { ...profile, remote_user_id: null, synced_at: null } : null,
     });
+  },
+
+  deleteAccount: async () => {
+    const res = await deleteRemoteAccount();
+    if (!res.ok) {
+      return res;
+    }
+    const snap = await resetLocalData();
+    await saveSetting('onboarding_completed', true);
+    set({
+      authAccount: null,
+      lastCloudSyncedAt: null,
+      friendsOverview: null,
+      pendingInviteCode: null,
+      profile: snap.profile,
+      completions: snap.completions,
+      streakEvents: snap.streakEvents,
+      settings: { ...snap.settings, onboarding_completed: true },
+      streakNotice: null,
+      lastCompletionSummary: null,
+    });
+    return { ok: true };
   },
 
   completeLesson: async ({

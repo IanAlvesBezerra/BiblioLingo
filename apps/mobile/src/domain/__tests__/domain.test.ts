@@ -761,6 +761,7 @@ test('friendsEngine: normaliza código, calcula semana ISO, marcos e ordena rank
   assert.equal(summary.unique_lessons_count, 1);
   assert.equal(summary.weekly_days_count, 2);
   assert.equal(summary.weekly_xp, 65);
+  assert.deepEqual(summary.completed_dates, ['2026-12-21', '2026-12-23']);
   assert.equal(summary.current_trail_title, 'Quem é Jesus?');
   assert.equal(summary.current_lesson_label, 'João 1');
 

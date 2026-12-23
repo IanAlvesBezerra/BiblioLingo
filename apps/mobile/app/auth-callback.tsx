@@ -6,24 +6,50 @@ import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
 
 /**
- * Rota de retorno para deep links de autenticação (ex.: confirmação de e-mail ou Google OAuth).
+ * Rota de retorno para deep links de autenticação
+ * (confirmação de e-mail, Google OAuth ou redefinição de senha).
  */
 export default function AuthCallbackScreen() {
   const router = useRouter();
   const theme = useAppTheme();
-  const { code } = useLocalSearchParams<{ code?: string }>();
+  const params = useLocalSearchParams<{
+    code?: string | string[];
+    type?: string | string[];
+    flow?: string | string[];
+  }>();
   const syncCloudProgress = useAppStore((s) => s.syncCloudProgress);
+  const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
+
+  const code = Array.isArray(params.code) ? params.code[0] : params.code;
+  const type = Array.isArray(params.type) ? params.type[0] : params.type;
+  const flow = Array.isArray(params.flow) ? params.flow[0] : params.flow;
 
   useEffect(() => {
+    let targetRoute: '/reset-password' | '/(tabs)/profile' = '/(tabs)/profile';
+
     (async () => {
+      let isRecovery = type === 'recovery' || flow === 'recovery';
+
       if (typeof code === 'string' && code.length > 0) {
-        await completeAuthFromCode(code);
+        const res = await completeAuthFromCode(code);
+        if (res.isPasswordRecovery) {
+          isRecovery = true;
+        }
       }
+
+      if (isRecovery) {
+        targetRoute = '/reset-password';
+        return;
+      }
+
       await syncCloudProgress(true).catch(() => {});
     })().finally(() => {
-      router.replace('/(tabs)/profile');
+      if (targetRoute === '/(tabs)/profile') {
+        setActiveMainTab('profile');
+      }
+      router.replace(targetRoute);
     });
-  }, [code, router, syncCloudProgress]);
+  }, [code, type, flow, router, syncCloudProgress, setActiveMainTab]);
 
   return (
     <View

@@ -28,6 +28,9 @@ import { getSupabaseClient } from '@/src/services/supabaseClient';
 
 WebBrowser.maybeCompleteAuthSession();
 
+export const PRIVACY_POLICY_URL =
+  'https://ianalvesbezerra.github.io/BiblioLingo/privacidade/';
+
 export interface AuthAccount {
   id: string;
   email: string | null;
@@ -97,6 +100,12 @@ function mapSupabaseErrorPtBR(rawMsg: string | undefined): string {
   }
   if (msg.includes('password should be at least')) {
     return 'A senha precisa ter pelo menos 6 caracteres.';
+  }
+  if (msg.includes('new password should be different')) {
+    return 'Escolha uma nova senha diferente da anterior.';
+  }
+  if (msg.includes('rate limit') || msg.includes('over_email_send_rate_limit')) {
+    return 'Aguarde alguns instantes antes de solicitar outro e-mail.';
   }
   if (msg.includes('unable to validate email') || msg.includes('invalid email')) {
     return 'Digite um endereço de e-mail válido.';
@@ -256,18 +265,144 @@ export function getAuthRedirectUrl(): string {
 }
 
 /**
- * Conclui uma sessão OAuth caso o deep link chegue diretamente na rota /auth-callback.
+ * Conclui uma sessão OAuth ou de recuperação de senha caso o deep link chegue em /auth-callback.
  */
-export async function completeAuthFromCode(code: string): Promise<boolean> {
+export async function completeAuthFromCode(
+  code: string
+): Promise<{ ok: boolean; isPasswordRecovery: boolean }> {
   const client = getSupabaseClient();
-  if (!client || !code) return false;
+  if (!client || !code) return { ok: false, isPasswordRecovery: false };
+
+  let detectedRecovery = false;
+  const { data: sub } = client.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      detectedRecovery = true;
+    }
+  });
+
   try {
-    const { data: existing } = await client.auth.getSession();
-    if (existing.session) return true;
     const { data, error } = await client.auth.exchangeCodeForSession(code);
-    return Boolean(!error && data.session);
+    if (!error && data.session) {
+      return { ok: true, isPasswordRecovery: detectedRecovery };
+    }
+    const { data: existing } = await client.auth.getSession();
+    return {
+      ok: Boolean(existing.session),
+      isPasswordRecovery: detectedRecovery,
+    };
   } catch {
-    return false;
+    return { ok: false, isPasswordRecovery: detectedRecovery };
+  } finally {
+    sub.subscription.unsubscribe();
+  }
+}
+
+export async function requestPasswordReset(email: string): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Serviço em nuvem não configurado.' };
+  }
+  const trimmed = email.trim();
+  if (!trimmed || !trimmed.includes('@')) {
+    return { ok: false, errorMessage: 'Digite um endereço de e-mail válido.' };
+  }
+
+  try {
+    const { error } = await client.auth.resetPasswordForEmail(trimmed, {
+      redirectTo: getAuthRedirectUrl(),
+    });
+    if (error) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error.message) };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
+  }
+}
+
+export async function updateAccountPassword(
+  newPassword: string
+): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Serviço em nuvem não configurado.' };
+  }
+  if (newPassword.length < 6) {
+    return { ok: false, errorMessage: 'A nova senha precisa ter pelo menos 6 caracteres.' };
+  }
+
+  try {
+    const { data, error } = await client.auth.updateUser({ password: newPassword });
+    if (error || !data.user) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
+    }
+    return {
+      ok: true,
+      account: {
+        id: data.user.id,
+        email: data.user.email ?? null,
+        provider: (data.user.app_metadata?.provider as string | undefined) ?? 'email',
+        displayName: extractUserDisplayName(data.user),
+        googlePhotoUrl: extractUserGooglePhotoUrl(data.user),
+      },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
+  }
+}
+
+export async function deleteRemoteAccount(): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Serviço em nuvem não configurado.' };
+  }
+
+  try {
+    const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (sessionErr || !accessToken) {
+      return {
+        ok: false,
+        errorMessage: 'Sua sessão expirou. Entre novamente para excluir a conta.',
+      };
+    }
+
+    const { data, error } = await client.functions.invoke('delete-account', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    if (error) {
+      return {
+        ok: false,
+        errorMessage:
+          error.message || 'Não foi possível excluir sua conta agora. Tente novamente.',
+      };
+    }
+
+    const body = data as { ok?: boolean; error?: string } | null;
+    if (!body?.ok) {
+      return {
+        ok: false,
+        errorMessage: body?.error || 'Não foi possível excluir sua conta agora.',
+      };
+    }
+
+    await signOutAccount();
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
   }
 }
 
@@ -628,6 +763,7 @@ export async function syncUserProgressWithCloud(
       weekly_key: socialSummary.weekly_key,
       weekly_days_count: socialSummary.weekly_days_count,
       weekly_xp: socialSummary.weekly_xp,
+      completed_dates: socialSummary.completed_dates,
     };
 
     const { error: upsertProfileErr } = await client

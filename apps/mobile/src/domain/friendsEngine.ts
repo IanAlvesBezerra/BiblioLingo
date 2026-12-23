@@ -34,6 +34,7 @@ export interface FriendSummary {
   weekly_key: string | null;
   weekly_days_count: number;
   weekly_xp: number;
+  completed_dates?: string[];
   duo: FriendDuoInfo | null;
 }
 
@@ -91,6 +92,7 @@ export interface ProfileSocialSummary {
   weekly_key: string;
   weekly_days_count: number;
   weekly_xp: number;
+  completed_dates: string[];
 }
 
 export interface PendingMilestoneRecord {
@@ -175,6 +177,7 @@ export function computeProfileSocialSummary(
   todayLocal: string
 ): ProfileSocialSummary {
   const uniqueKeys = new Set<string>();
+  const allDates = new Set<string>();
   const weeklyKey = getIsoWeekKey(todayLocal);
   const weeklyDates = new Set<string>();
   let weeklyXp = 0;
@@ -182,6 +185,9 @@ export function computeProfileSocialSummary(
   let latestComp: LessonCompletion | null = null;
   for (const c of completions) {
     uniqueKeys.add(`${c.trail_id}:${c.lesson_id}`);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(c.completed_local_date)) {
+      allDates.add(c.completed_local_date);
+    }
     if (getIsoWeekKey(c.completed_local_date) === weeklyKey) {
       weeklyDates.add(c.completed_local_date);
       weeklyXp += c.xp_earned;
@@ -219,6 +225,7 @@ export function computeProfileSocialSummary(
     weekly_key: weeklyKey,
     weekly_days_count: weeklyDates.size,
     weekly_xp: weeklyXp,
+    completed_dates: Array.from(allDates).sort(),
   };
 }
 
