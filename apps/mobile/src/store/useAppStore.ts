@@ -9,6 +9,11 @@ import {
   updateProfileDisplayName,
 } from '@/src/db/repository';
 import { generateUuid } from '@/src/db/uuid';
+import {
+  computeBadgeFreezeReward,
+  evaluateAchievements,
+  type AchievementStatus,
+} from '@/src/domain/achievementsEngine';
 import { toLocalDateString } from '@/src/domain/dateUtils';
 import {
   reconcileStreakOnOpen,
@@ -87,6 +92,8 @@ export interface LastCompletionSummary {
   streakIncremented: boolean;
   newStreak: number;
   earnedNewFreeze: boolean;
+  freezesGrantedByBadges: number;
+  newlyUnlockedBadges: AchievementStatus[];
   isFirstCompletion: boolean;
 }
 
@@ -352,6 +359,11 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       set({ cloudSyncing: true });
     }
     try {
+      const maxDuoStreak = (state.friendsOverview?.friends ?? []).reduce(
+        (max, f) =>
+          Math.max(max, f.duo?.current_streak ?? 0, f.duo?.longest_streak ?? 0),
+        0
+      );
       const result = await syncUserProgressWithCloud(
         {
           profile: state.profile,
@@ -359,7 +371,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
           streakEvents: state.streakEvents,
         },
         state.trails,
-        toLocalDateString()
+        toLocalDateString(),
+        maxDuoStreak
       );
 
       if (
@@ -397,9 +410,33 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       set({ friendsLoading: true });
     }
     try {
+      const prevMaxDuo = (state.friendsOverview?.friends ?? []).reduce(
+        (max, f) => Math.max(max, f.duo?.current_streak ?? 0, f.duo?.longest_streak ?? 0),
+        0
+      );
       const overview = await fetchFriendsOverview();
       if (overview) {
         set({ friendsOverview: overview });
+        const nextMaxDuo = overview.friends.reduce(
+          (max, f) => Math.max(max, f.duo?.current_streak ?? 0, f.duo?.longest_streak ?? 0),
+          0
+        );
+        // Se acabou de desbloquear "Corda de Duas Dobras" (7d em dupla) durante a sessão, concede +1 freeze se < 2
+        const curProfile = get().profile;
+        if (prevMaxDuo < 7 && nextMaxDuo >= 7 && curProfile && state.friendsOverview) {
+          const bonus = computeBadgeFreezeReward(curProfile.streak_freezes, 1);
+          if (bonus > 0) {
+            const nowUtcIso = new Date().toISOString();
+            const rewardedProfile: UserProfile = {
+              ...curProfile,
+              streak_freezes: curProfile.streak_freezes + bonus,
+              updated_at: nowUtcIso,
+            };
+            await persistProfileAndEvents(rewardedProfile, [], nowUtcIso);
+            set({ profile: rewardedProfile });
+            get().syncCloudProgress(true).catch(() => {});
+          }
+        }
       }
     } finally {
       if (!silent) {
@@ -672,7 +709,22 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       trailCategory
     );
 
-    const updatedProfile: UserProfile = {
+    const prevMaxDuo = (state.friendsOverview?.friends ?? []).reduce(
+      (max, f) => Math.max(max, f.duo?.current_streak ?? 0, f.duo?.longest_streak ?? 0),
+      0
+    );
+    const prevUnlockedIds = new Set(
+      evaluateAchievements({
+        profile: state.profile,
+        completions: state.completions,
+        trails: state.trails,
+        maxDuoStreak: prevMaxDuo,
+      })
+        .filter((b) => b.unlocked)
+        .map((b) => b.id)
+    );
+
+    const baseUpdatedProfile: UserProfile = {
       ...streakResult.profile,
       total_xp: streakResult.profile.total_xp + xpBreakdown.totalXp,
       updated_at: nowUtcIso,
@@ -691,6 +743,25 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       synced_at: null,
     };
 
+    const nextCompletions = [newCompletion, ...state.completions];
+    const newlyUnlockedBadges = evaluateAchievements({
+      profile: baseUpdatedProfile,
+      completions: nextCompletions,
+      trails: state.trails,
+      maxDuoStreak: prevMaxDuo,
+    }).filter((b) => b.unlocked && !prevUnlockedIds.has(b.id));
+
+    // Regra: cada nova medalha desbloqueada concede +1 congelamento se o usuário tiver < 2
+    const freezesGrantedByBadges = computeBadgeFreezeReward(
+      baseUpdatedProfile.streak_freezes,
+      newlyUnlockedBadges.length
+    );
+
+    const updatedProfile: UserProfile = {
+      ...baseUpdatedProfile,
+      streak_freezes: baseUpdatedProfile.streak_freezes + freezesGrantedByBadges,
+    };
+
     const createdEvents = await persistProfileAndEvents(
       updatedProfile,
       streakResult.events,
@@ -706,11 +777,12 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       xpBreakdown,
       streakIncremented: streakResult.streakIncremented,
       newStreak: updatedProfile.current_streak,
-      earnedNewFreeze: streakResult.earnedNewFreeze,
+      earnedNewFreeze: streakResult.earnedNewFreeze || freezesGrantedByBadges > 0,
+      freezesGrantedByBadges,
+      newlyUnlockedBadges,
       isFirstCompletion,
     };
 
-    const nextCompletions = [newCompletion, ...state.completions];
     set({
       profile: updatedProfile,
       completions: nextCompletions,

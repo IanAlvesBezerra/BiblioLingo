@@ -9,8 +9,10 @@ import {
   View,
 } from 'react-native';
 import { AccountSyncCard } from '@/src/components/AccountSyncCard';
+import { AchievementsSection } from '@/src/components/AchievementsSection';
 import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
 import { ReadingCalendarCard } from '@/src/components/ReadingCalendarCard';
+import { evaluateAchievements } from '@/src/domain/achievementsEngine';
 import { DAYS_PER_NEW_FREEZE, MAX_STREAK_FREEZES } from '@/src/domain/streakEngine';
 import { getLevelProgress } from '@/src/domain/xpEngine';
 import { PRIVACY_POLICY_URL } from '@/src/services/cloudSyncService';
@@ -24,8 +26,30 @@ export default function ProfileScreen() {
   const profile = useAppStore((s) => s.profile);
   const completions = useAppStore((s) => s.completions);
   const streakEvents = useAppStore((s) => s.streakEvents);
+  const trails = useAppStore((s) => s.trails);
+  const friendsOverview = useAppStore((s) => s.friendsOverview);
   const todayLocal = useAppStore((s) => s.todayLocal);
   const resetAllProgress = useAppStore((s) => s.resetAllProgress);
+
+  const maxDuoStreak = useMemo(
+    () =>
+      (friendsOverview?.friends ?? []).reduce(
+        (max, f) => Math.max(max, f.duo?.current_streak ?? 0, f.duo?.longest_streak ?? 0),
+        0
+      ),
+    [friendsOverview]
+  );
+
+  const achievements = useMemo(
+    () =>
+      evaluateAchievements({
+        profile,
+        completions,
+        trails,
+        maxDuoStreak,
+      }),
+    [profile, completions, trails, maxDuoStreak]
+  );
 
   const levelInfo = getLevelProgress(profile?.total_xp ?? 0);
   const uniqueLessonsCount = new Set(
@@ -275,6 +299,9 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
+
+        {/* Conquistas e Medalhas */}
+        <AchievementsSection achievements={achievements} />
 
         {/* Créditos Obrigatórios BLIVRE (CC BY) & Privacidade */}
         <View

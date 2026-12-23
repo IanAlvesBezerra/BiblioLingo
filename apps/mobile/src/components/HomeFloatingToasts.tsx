@@ -4,6 +4,10 @@ import { AppIcon } from '@/src/components/AppIcon';
 import { SwipeableToast } from '@/src/components/SwipeableToast';
 import { formatSeasonEndDatePtBR } from '@/src/domain/dateUtils';
 import {
+  countPendingFriendBadges,
+  formatInteractionText,
+} from '@/src/domain/friendsEngine';
+import {
   filterActiveSeasonalTrails,
   filterMainPathTrails,
 } from '@/src/services/contentService';
@@ -13,6 +17,7 @@ import { useAppTheme } from '@/src/theme/palette';
 
 let lastDailyToastDate: string | null = null;
 let lastSeasonalToastDate: string | null = null;
+let lastFriendToastSignature: string | null = null;
 
 /**
  * Toasts flutuantes da tela inicial renderizados em camada própria ACIMA do pager horizontal,
@@ -24,6 +29,8 @@ export function HomeFloatingToasts() {
 
   const activeMainTab = useAppStore((s) => s.activeMainTab);
   const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
+  const authAccount = useAppStore((s) => s.authAccount);
+  const friendsOverview = useAppStore((s) => s.friendsOverview);
   const profile = useAppStore((s) => s.profile);
   const trails = useAppStore((s) => s.trails);
   const todayLocal = useAppStore((s) => s.todayLocal);
@@ -36,6 +43,41 @@ export function HomeFloatingToasts() {
 
   const [showDailyToast, setShowDailyToast] = useState(false);
   const [showSeasonalToast, setShowSeasonalToast] = useState(false);
+  const [showFriendToast, setShowFriendToast] = useState(false);
+
+  const pendingFriendCount = useMemo(
+    () => countPendingFriendBadges(friendsOverview, authAccount?.id ?? null),
+    [friendsOverview, authAccount?.id]
+  );
+
+  const friendToastSummary = useMemo(() => {
+    if (!friendsOverview || !authAccount?.id || pendingFriendCount === 0) return null;
+    const latestUnread = friendsOverview.interactions.find(
+      (i) => i.recipient_id === authAccount.id && !i.read_at
+    );
+    if (latestUnread) {
+      return {
+        signature: `int:${latestUnread.id}`,
+        title: `${latestUnread.sender_name || 'Um amigo'} ${formatInteractionText(
+          latestUnread.kind
+        )}`,
+        subtitle: 'Toque para abrir a aba Amigos',
+      };
+    }
+    const incomingReq = friendsOverview.incoming_requests[0];
+    if (incomingReq) {
+      return {
+        signature: `req:${incomingReq.friendship_id}`,
+        title: `${incomingReq.display_name || 'Novo amigo'} enviou um pedido de amizade`,
+        subtitle: 'Toque para responder na aba Amigos',
+      };
+    }
+    return {
+      signature: `cnt:${pendingFriendCount}`,
+      title: `Você tem ${pendingFriendCount} novidade(s) na aba Amigos`,
+      subtitle: 'Toque para conferir',
+    };
+  }, [friendsOverview, authAccount?.id, pendingFriendCount]);
 
   const completedToday = profile?.last_completed_local_date === todayLocal;
   const primarySeasonal = activeSeasonal[0] ?? null;
@@ -67,8 +109,22 @@ export function HomeFloatingToasts() {
     }
   }, [primarySeasonal, todayLocal]);
 
+  useEffect(() => {
+    if (!friendToastSummary) return;
+    if (lastFriendToastSignature !== friendToastSummary.signature) {
+      lastFriendToastSignature = friendToastSummary.signature;
+      setShowFriendToast(true);
+    }
+  }, [friendToastSummary]);
+
   if (activeMainTab !== 'index') return null;
-  if (!showDailyToast && !(showSeasonalToast && primarySeasonal)) return null;
+  if (
+    !showDailyToast &&
+    !(showSeasonalToast && primarySeasonal) &&
+    !(showFriendToast && friendToastSummary)
+  ) {
+    return null;
+  }
 
   return (
     <View pointerEvents="box-none" style={styles.toastOverlay}>
@@ -151,6 +207,48 @@ export function HomeFloatingToasts() {
             </Text>
           </View>
           <Text style={[styles.seasonalArrow, { color: palette.seasonal }]}>→</Text>
+        </SwipeableToast>
+      )}
+
+      {showFriendToast && friendToastSummary && (
+        <SwipeableToast
+          durationMs={6500}
+          entryDelayMs={420}
+          accentColor={palette.primary}
+          cardStyle={{
+            backgroundColor: palette.surface,
+            borderColor: palette.primary,
+            shadowColor: palette.shadowColor,
+          }}
+          onPress={() => {
+            playBubbleSound();
+            setShowFriendToast(false);
+            setActiveMainTab('friends');
+          }}
+          onDismiss={() => setShowFriendToast(false)}
+        >
+          <AppIcon name="olive" size={28} />
+          <View style={{ flex: 1 }}>
+            <Text
+              style={[
+                styles.dailyTitle,
+                { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+              ]}
+              numberOfLines={2}
+            >
+              {friendToastSummary.title}
+            </Text>
+            <Text
+              style={[
+                styles.dailySub,
+                { color: palette.textMuted, fontFamily: theme.fonts.ui },
+              ]}
+              numberOfLines={1}
+            >
+              {friendToastSummary.subtitle}
+            </Text>
+          </View>
+          <Text style={[styles.seasonalArrow, { color: palette.primary }]}>→</Text>
         </SwipeableToast>
       )}
     </View>

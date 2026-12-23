@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import {
+  computeBadgeFreezeReward,
+  evaluateAchievements,
+  generateStreakBadgeDefinitions,
+} from '../achievementsEngine';
 import { mergeCloudAndLocalProgress } from '../cloudSyncEngine';
 import {
   buildFriendInviteUrl,
@@ -827,4 +832,54 @@ test('friendsEngine: normaliza código, calcula semana ISO, marcos e ordena rank
   assert.equal(ranking[1].display_name, 'Ian'); // 2 dias
   assert.equal(ranking[2].display_name, 'Lucas'); // semana antiga zerada -> 0 dias
   assert.equal(ranking[2].weekly_days_count, 0);
+});
+
+test('achievementsEngine: segue regra de múltiplos de 100, 6 meses e anuais + concede freeze se < 2', () => {
+  const streakDefs = generateStreakBadgeDefinitions(1000);
+  const targetDays = streakDefs.map((d) => d.target);
+  assert.deepEqual(targetDays, [
+    7, 30, 100, 180, 200, 300, 365, 400, 500, 600, 700, 730, 800, 900, 1000,
+  ]);
+
+  // Verifica extensibilidade futura mantendo a mesma regra
+  const expandedDays = generateStreakBadgeDefinitions(1200).map((d) => d.target);
+  assert.ok(expandedDays.includes(1095)); // 3 anos
+  assert.ok(expandedDays.includes(1100));
+  assert.ok(expandedDays.includes(1200));
+
+  // Regra de congelamento: concede +1 por medalha nova apenas se tiver < 2
+  assert.equal(computeBadgeFreezeReward(0, 1), 1);
+  assert.equal(computeBadgeFreezeReward(0, 3), 2);
+  assert.equal(computeBadgeFreezeReward(1, 2), 1);
+  assert.equal(computeBadgeFreezeReward(2, 2), 0);
+
+  const badges = evaluateAchievements({
+    profile: makeProfile({ current_streak: 180, longest_streak: 180, total_xp: 500 }),
+    completions: [
+      {
+        id: 'c1',
+        trail_id: 't1',
+        trail_category: 'main_path',
+        lesson_id: 'l1',
+        completed_local_date: '2026-12-23',
+        completed_at_utc: '2026-12-23T12:00:00.000Z',
+        first_try_correct_count: 10,
+        xp_earned: 50,
+        is_first_completion: true,
+        synced_at: null,
+      },
+    ],
+    trails: [],
+    maxDuoStreak: 7,
+  });
+
+  const unlockedIds = new Set(badges.filter((b) => b.unlocked).map((b) => b.id));
+  assert.ok(unlockedIds.has('first_reading'));
+  assert.ok(unlockedIds.has('perfect_quiz'));
+  assert.ok(unlockedIds.has('streak_7'));
+  assert.ok(unlockedIds.has('streak_30'));
+  assert.ok(unlockedIds.has('streak_100'));
+  assert.ok(unlockedIds.has('streak_180'));
+  assert.ok(!unlockedIds.has('streak_200'));
+  assert.ok(unlockedIds.has('duo_7'));
 });

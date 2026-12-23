@@ -4,6 +4,7 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppIcon } from '@/src/components/AppIcon';
+import { BadgeMedal } from '@/src/components/BadgeMedal';
 import { TactileButton } from '@/src/components/TactileButton';
 import {
   DEFAULT_REMINDER_TIME,
@@ -225,6 +226,51 @@ export default function CompleteLessonScreen() {
           </Animated.View>
         )}
 
+        {/* Medalhas desbloqueadas nesta leitura */}
+        {summary && summary.newlyUnlockedBadges.length > 0 && (
+          <Animated.View
+            entering={FadeInUp.delay(170).duration(260)}
+            style={[
+              styles.badgeUnlockCard,
+              {
+                backgroundColor: palette.surface,
+                borderColor: palette.gold,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.badgeUnlockTitle,
+                { color: palette.text, fontFamily: theme.fonts.headingBold },
+              ]}
+            >
+              {summary.newlyUnlockedBadges.length === 1
+                ? 'Nova conquista desbloqueada!'
+                : `${summary.newlyUnlockedBadges.length} novas conquistas desbloqueadas!`}
+            </Text>
+            <View style={styles.badgeUnlockRow}>
+              {summary.newlyUnlockedBadges.map((badge) => (
+                <View key={badge.id} style={styles.badgeUnlockItem}>
+                  <BadgeMedal
+                    visualKind={badge.visualKind}
+                    unlocked
+                    numericTag={badge.numericTag}
+                    size={62}
+                  />
+                  <Text
+                    style={[
+                      styles.badgeUnlockName,
+                      { color: palette.text, fontFamily: theme.fonts.uiBold },
+                    ]}
+                  >
+                    {badge.title}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </Animated.View>
+        )}
+
         {summary?.earnedNewFreeze && (
           <View
             style={[
@@ -239,8 +285,9 @@ export default function CompleteLessonScreen() {
                 { color: palette.freeze, fontFamily: theme.fonts.uiSemiBold },
               ]}
             >
-              Parabéns! Você completou 7 dias seguidos e ganhou +1 Congelamento de
-              Ofensiva!
+              {summary.freezesGrantedByBadges > 0
+                ? `Bônus de conquista! Você ganhou +${summary.freezesGrantedByBadges} Congelamento de Ofensiva!`
+                : 'Parabéns! Você completou 7 dias seguidos e ganhou +1 Congelamento de Ofensiva!'}
             </Text>
           </View>
         )}
@@ -459,6 +506,33 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   freezeRewardText: { flex: 1, fontSize: 14, fontWeight: '700' },
+  badgeUnlockCard: {
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 16,
+    alignItems: 'center',
+    gap: 12,
+  },
+  badgeUnlockTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  badgeUnlockRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 16,
+  },
+  badgeUnlockItem: {
+    alignItems: 'center',
+    gap: 8,
+    maxWidth: 120,
+  },
+  badgeUnlockName: {
+    fontSize: 12.5,
+    textAlign: 'center',
+  },
   levelCard: {
     padding: 16,
     gap: 10,

@@ -35,6 +35,7 @@ export interface FriendSummary {
   weekly_days_count: number;
   weekly_xp: number;
   completed_dates?: string[];
+  earned_badge_ids?: string[];
   duo: FriendDuoInfo | null;
 }
 

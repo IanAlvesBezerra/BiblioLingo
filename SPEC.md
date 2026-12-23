@@ -1,9 +1,9 @@
 # Especificação de Produto e Arquitetura — BiblioLingo
 
-> **Versão:** 1.3 (Fase 2 — Identidade Visual, Sons e Estratégia de Notificações)  
-> **Status:** Em desenvolvimento ativo  
+> **Versão:** 2.0 (Fases 3A–3D — Sync em Nuvem, Amigos, Calendário e Conquistas)  
+> **Status:** Em evolução ativa (MVP + Pós-MVP Fase 3 concluídos)  
 > **Plataforma:** Mobile (iOS e Android via React Native + Expo)  
-> **Modelo de Dados:** Local-first (preparado para sincronização em nuvem)
+> **Modelo de Dados:** Local-first (SQLite) com sincronização opcional em nuvem (Supabase)
 
 ---
 
@@ -409,10 +409,17 @@ BiblioLingo/
 - Testar em Android e iOS via Expo Go / build interno.
 
 ### Fase 3 — Pós-MVP (Evolução)
-- **3A (Implementado):** Download dinâmico de novas trilhas (mapa principal multi-trilhas e sazonais) via manifesto `index.json` estático em `docs/content/` (GitHub Pages / Cloudflare) + cache offline `cached_trails` no SQLite + verificação `min_app_version`.
-- **3B:** Identidade final (ícone + splash) e 1º build instalável (APK Android via EAS Build).
-- **3C:** Login opcional + sincronização na nuvem (Supabase).
-- **3D:** Medalhas/conquistas, calendário mensal e estudo de licenciamento para traduções adicionais (ex.: NVI).
+- **3A (Concluído):** Download dinâmico de novas trilhas (mapa principal multi-trilhas e sazonais) via manifesto `index.json` estático em `docs/content/` (GitHub Pages) + cache offline `cached_trails` no SQLite + verificação `min_app_version` + painel local privado de revisão editorial (`content/drafts/` separado de `content/generated/`).
+- **3B (Concluído):** Identidade final (ícone adaptativo + splash + 17 ícones SVG autorais), toasts flutuantes deslizáveis, seção *Temporadas passadas*, pager horizontal fluido entre as 4 abas com barra superior fixa e builds instaláveis Android via EAS Build.
+- **3C (Concluído):** Login opcional (E-mail/Senha + Google Sign-In nativo no Android) + sincronização bidirecional via Supabase com RLS, nome de perfil, avatar híbrido ultra-comprimido (iniciais + 8 ilustrações + opt-in Google + upload 160×160 JPEG), recuperação de senha, exclusão definitiva de conta (`delete-account` Edge Function), Política de Privacidade (`docs/privacidade/`) e sistema completo de **Amigos** (4ª aba, código único + link clicável `docs/convite/`, ofensiva em dupla até 5 parcerias, ranking semanal por constância, encorajamentos, lembrete gentil 1×/dia e feed de marcos).
+- **3D (Concluído):**
+  - **Calendário mensal de dias de leitura** (no Perfil e visível para amigos, com barras verdes contínuas para sequências/semanas completas e destaque azul-gelo para dias congelados).
+  - **Modal central de Configurações** (*Ajustes* dentro de Conta e Backup) reunindo Aparência, Lembretes, Sons, Tamanho real do texto bíblico (`Literata`), Catálogo de trilhas, Usuários bloqueados e Exclusão de conta.
+  - **Sistema de Medalhas e Conquistas:**
+    - **Regra permanente de conquistas de ofensiva:** marcos iniciais (`7` e `30` dias), marca de **6 meses (`180` dias)**, uma conquista **a cada 100 dias** (`100, 200, 300...`) e uma conquista **a cada ano** (`365, 730...`). O horizonte inicial implementado vai até `1.000` dias, expansível no futuro mantendo a mesma regra.
+    - **Conquistas de leitura, compreensão, trilhas dinâmicas e comunidade** (ex.: 1ª leitura, 10/10 na 1ª tentativa, 25 leituras, 7 dias em dupla e uma medalha automática para cada trilha concluída do catálogo).
+    - **Recompensa:** cada nova medalha desbloqueada concede **+1 Congelamento de Ofensiva** caso o usuário tenha menos de 2 congelamentos.
+- **Próximas evoluções (3E / Loja):** Push Notifications remotas para interações de amigos (FCM + Edge Function), publicação na Google Play Store (Beta Fechado / Produção), build iOS e estudo de licenciamento de traduções adicionais (ex.: NVI).
 
 ---
 

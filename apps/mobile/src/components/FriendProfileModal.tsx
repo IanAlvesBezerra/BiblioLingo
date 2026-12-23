@@ -9,8 +9,10 @@ import {
   View,
 } from 'react-native';
 import { AppIcon } from '@/src/components/AppIcon';
+import { BadgeMedal } from '@/src/components/BadgeMedal';
 import { ReadingCalendarCard } from '@/src/components/ReadingCalendarCard';
 import { UserAvatar } from '@/src/components/UserAvatar';
+import { resolveBadgeDefinitionsByIds } from '@/src/domain/achievementsEngine';
 import {
   ENCOURAGEMENT_OPTIONS,
   type EncouragementKind,
@@ -40,6 +42,7 @@ export function FriendProfileModal({
   const palette = theme.colors;
 
   const profile = useAppStore((s) => s.profile);
+  const trails = useAppStore((s) => s.trails);
   const requestDuoStreak = useAppStore((s) => s.requestDuoStreak);
   const respondDuoStreak = useAppStore((s) => s.respondDuoStreak);
   const endDuoStreak = useAppStore((s) => s.endDuoStreak);
@@ -56,6 +59,10 @@ export function FriendProfileModal({
   const completedToday = friend.last_completed_local_date === todayLocal;
   const iCompletedToday = profile?.last_completed_local_date === todayLocal;
   const duo = friend.duo;
+  const friendBadges = resolveBadgeDefinitionsByIds(
+    friend.earned_badge_ids ?? [],
+    trails
+  );
 
   const handleEncourage = async (kind: EncouragementKind, label: string) => {
     setBusy(true);
@@ -269,6 +276,45 @@ export function FriendProfileModal({
                 todayLocal={todayLocal}
               />
             </View>
+
+            {/* Conquistas do amigo */}
+            {friendBadges.length > 0 && (
+              <View style={[styles.section, { borderTopColor: palette.border }]}>
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                  ]}
+                >
+                  Conquistas ({friendBadges.length})
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.badgesStrip}
+                >
+                  {friendBadges.map((badge) => (
+                    <View key={badge.id} style={styles.badgeStripItem}>
+                      <BadgeMedal
+                        visualKind={badge.visualKind}
+                        unlocked
+                        numericTag={badge.numericTag}
+                        size={48}
+                      />
+                      <Text
+                        numberOfLines={2}
+                        style={[
+                          styles.badgeStripLabel,
+                          { color: palette.textMuted, fontFamily: theme.fonts.uiMedium },
+                        ]}
+                      >
+                        {badge.title}
+                      </Text>
+                    </View>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
 
             {/* Ofensiva em Dupla */}
             <View style={[styles.section, { borderTopColor: palette.border }]}>
@@ -610,6 +656,21 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: '700' },
   body: { fontSize: 13.5, lineHeight: 20 },
   duoActiveWrap: { gap: 10 },
+  badgesStrip: {
+    flexDirection: 'row',
+    gap: 12,
+    paddingVertical: 4,
+  },
+  badgeStripItem: {
+    width: 72,
+    alignItems: 'center',
+    gap: 6,
+  },
+  badgeStripLabel: {
+    fontSize: 11,
+    textAlign: 'center',
+    lineHeight: 14,
+  },
   duoMetricRow: {
     flexDirection: 'row',
     alignItems: 'center',

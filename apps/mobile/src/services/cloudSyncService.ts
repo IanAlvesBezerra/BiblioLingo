@@ -6,6 +6,7 @@ import {
   applySyncedSnapshot,
   clearRemoteUserLink,
 } from '@/src/db/repository';
+import { evaluateAchievements } from '@/src/domain/achievementsEngine';
 import {
   mergeCloudAndLocalProgress,
   type LocalProgressInput,
@@ -673,7 +674,8 @@ export async function signOutAccount(localProfileId?: string): Promise<void> {
 export async function syncUserProgressWithCloud(
   local: LocalProgressInput,
   trails: TrailBundle[] = [],
-  todayLocal: string = toLocalDateString()
+  todayLocal: string = toLocalDateString(),
+  maxDuoStreak = 0
 ): Promise<CloudSyncResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -755,6 +757,15 @@ export async function syncUserProgressWithCloud(
       trails,
       todayLocal
     );
+    const earnedBadgeIds = evaluateAchievements({
+      profile: merged.mergedProfile,
+      completions: merged.mergedCompletions,
+      trails,
+      maxDuoStreak,
+    })
+      .filter((b) => b.unlocked)
+      .map((b) => b.id);
+
     const enrichedProfileUpload: RemoteUserProfileRow = {
       ...merged.profileToUpload,
       unique_lessons_count: socialSummary.unique_lessons_count,
@@ -764,6 +775,7 @@ export async function syncUserProgressWithCloud(
       weekly_days_count: socialSummary.weekly_days_count,
       weekly_xp: socialSummary.weekly_xp,
       completed_dates: socialSummary.completed_dates,
+      earned_badge_ids: earnedBadgeIds,
     };
 
     const { error: upsertProfileErr } = await client

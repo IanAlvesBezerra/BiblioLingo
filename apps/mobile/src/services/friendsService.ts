@@ -312,6 +312,27 @@ export async function sendGentleNudge(
   }
 }
 
+export interface BlockedUserSummary {
+  friendship_id: string;
+  user_id: string;
+  display_name: string | null;
+  avatar_type: AvatarType;
+  avatar_value: string | null;
+}
+
+export async function fetchBlockedUsers(): Promise<BlockedUserSummary[]> {
+  const client = getSupabaseClient();
+  if (!client) return [];
+
+  try {
+    const { data, error } = await client.rpc('get_my_blocked_users');
+    if (error || !Array.isArray(data)) return [];
+    return data as BlockedUserSummary[];
+  } catch {
+    return [];
+  }
+}
+
 export async function markReceivedInteractionsRead(interactionIds: string[]): Promise<void> {
   if (interactionIds.length === 0) return;
   const client = getSupabaseClient();

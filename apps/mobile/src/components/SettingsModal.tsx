@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { AppIcon } from '@/src/components/AppIcon';
+import { UserAvatar } from '@/src/components/UserAvatar';
 import {
   DEFAULT_REMINDER_TIME,
   REMINDER_PRESETS,
@@ -20,6 +21,10 @@ import {
 } from '@/src/domain/notificationEngine';
 import type { ThemeMode } from '@/src/domain/types';
 import { getConfiguredContentBaseUrl } from '@/src/services/contentSyncService';
+import {
+  fetchBlockedUsers,
+  type BlockedUserSummary,
+} from '@/src/services/friendsService';
 import { requestNotificationPermission } from '@/src/services/notifications';
 import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
@@ -78,9 +83,35 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
   const contentSyncing = useAppStore((s) => s.contentSyncing);
   const checkForNewTrails = useAppStore((s) => s.checkForNewTrails);
   const updateSetting = useAppStore((s) => s.updateSetting);
+  const removeOrBlockFriend = useAppStore((s) => s.removeOrBlockFriend);
   const deleteAccount = useAppStore((s) => s.deleteAccount);
 
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [blockedUsers, setBlockedUsers] = useState<BlockedUserSummary[]>([]);
+
+  useEffect(() => {
+    if (!visible || !authAccount) {
+      setBlockedUsers([]);
+      return;
+    }
+    let active = true;
+    fetchBlockedUsers().then((list) => {
+      if (active) setBlockedUsers(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [visible, authAccount]);
+
+  const handleUnblockUser = async (user: BlockedUserSummary) => {
+    playBubbleSound();
+    const res = await removeOrBlockFriend(user.friendship_id, false);
+    if (!res.ok) {
+      Alert.alert('Erro', res.errorMessage || 'Não foi possível desbloquear agora.');
+      return;
+    }
+    setBlockedUsers((prev) => prev.filter((u) => u.friendship_id !== user.friendship_id));
+  };
 
   const totalLessonsInstalled = trails.reduce((sum, t) => sum + t.lessons.length, 0);
   const hasRemoteUrl = Boolean(getConfiguredContentBaseUrl());
@@ -600,7 +631,64 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
               </Pressable>
             </View>
 
-            {/* 6. Exclusão de conta (apenas quando logado) */}
+            {/* 6. Usuários bloqueados (exibido apenas quando houver alguém bloqueado) */}
+            {authAccount && blockedUsers.length > 0 && (
+              <View
+                style={[styles.section, { borderTopColor: palette.border, borderTopWidth: 1 }]}
+              >
+                <Text
+                  style={[
+                    styles.sectionTitle,
+                    { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
+                  ]}
+                >
+                  Usuários bloqueados ({blockedUsers.length})
+                </Text>
+                {blockedUsers.map((u, idx) => (
+                  <View
+                    key={u.friendship_id}
+                    style={[
+                      styles.blockedRow,
+                      idx > 0 && { borderTopWidth: 1, borderTopColor: palette.border },
+                    ]}
+                  >
+                    <UserAvatar
+                      displayName={u.display_name}
+                      avatarType={u.avatar_type}
+                      avatarValue={u.avatar_value}
+                      size={36}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.rowLabel,
+                        { color: palette.text, fontFamily: theme.fonts.uiSemiBold, flex: 1 },
+                      ]}
+                    >
+                      {u.display_name || 'Usuário'}
+                    </Text>
+                    <Pressable
+                      onPress={() => handleUnblockUser(u)}
+                      style={[
+                        styles.unblockBtn,
+                        { borderColor: palette.border, backgroundColor: palette.surfaceMuted },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.unblockText,
+                          { color: palette.primary, fontFamily: theme.fonts.uiBold },
+                        ]}
+                      >
+                        Desbloquear
+                      </Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* 7. Exclusão de conta (apenas quando logado) */}
             {authAccount && (
               <View
                 style={[styles.section, { borderTopColor: palette.border, borderTopWidth: 1 }]}
@@ -747,4 +835,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   outlineBtnText: { fontSize: 13.5, fontWeight: '700' },
+  blockedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 8,
+  },
+  unblockBtn: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  unblockText: { fontSize: 12, fontWeight: '700' },
 });
