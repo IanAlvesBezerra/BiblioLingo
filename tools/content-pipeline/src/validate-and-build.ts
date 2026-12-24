@@ -58,6 +58,11 @@ function main() {
   const manifest = {
     schema_version: 1,
     generated_at: new Date().toISOString(),
+    cloud: {
+      sync_enabled: true,
+      signup_enabled: true,
+      maintenance_message: null,
+    },
     trails: approvedTrails.map((t) => ({
       id: t.id,
       version: t.version,

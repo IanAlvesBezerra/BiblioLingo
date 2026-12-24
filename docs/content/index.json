@@ -1,6 +1,11 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-22T16:25:58.263Z",
+  "cloud": {
+    "sync_enabled": true,
+    "signup_enabled": true,
+    "maintenance_message": null
+  },
   "trails": [
     {
       "id": "quem-e-jesus-joao",

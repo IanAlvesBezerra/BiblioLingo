@@ -77,6 +77,8 @@ export type CloudSyncStatus =
   | 'synced'
   | 'not_configured'
   | 'not_signed_in'
+  | 'paused'
+  | 'throttled'
   | 'offline_or_error';
 
 export interface CloudSyncResult {
@@ -120,6 +122,9 @@ function mapSupabaseErrorPtBR(rawMsg: string | undefined): string {
   if (msg.includes('unacceptable audience') || msg.includes('bad_id_token')) {
     return 'O Web Client ID configurado no app não corresponde ao Client ID do provedor Google no Supabase.';
   }
+  if (msg.includes('captcha')) {
+    return 'Confirme a verificação de segurança (CAPTCHA) antes de continuar.';
+  }
   if (msg.includes('network') || msg.includes('fetch')) {
     return 'Sem conexão com a internet no momento.';
   }
@@ -130,6 +135,14 @@ type GoogleSignInModule = typeof import('@react-native-google-signin/google-sign
 
 let cachedGoogleSignInModule: GoogleSignInModule | null | undefined;
 let googleSignInConfiguredForClientId: string | null = null;
+
+export function getTurnstileSiteKey(): string | null {
+  const envKey = process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY;
+  const extraKey = (Constants.expoConfig?.extra as Record<string, unknown> | undefined)
+    ?.turnstileSiteKey;
+  const raw = (envKey || (typeof extraKey === 'string' ? extraKey : '')).trim();
+  return raw || null;
+}
 
 function getGoogleWebClientId(): string | null {
   const envId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
@@ -162,7 +175,9 @@ function loadNativeGoogleSignInModule(): GoogleSignInModule | null {
   return cachedGoogleSignInModule;
 }
 
-async function tryNativeGoogleSignIn(): Promise<AuthActionResult | null> {
+async function tryNativeGoogleSignIn(
+  captchaToken?: string | null
+): Promise<AuthActionResult | null> {
   const client = getSupabaseClient();
   if (!client) return null;
 
@@ -203,6 +218,7 @@ async function tryNativeGoogleSignIn(): Promise<AuthActionResult | null> {
     const { data, error } = await client.auth.signInWithIdToken({
       provider: 'google',
       token: idToken,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     });
     if (error || !data.user) {
       return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
@@ -298,7 +314,10 @@ export async function completeAuthFromCode(
   }
 }
 
-export async function requestPasswordReset(email: string): Promise<AuthActionResult> {
+export async function requestPasswordReset(
+  email: string,
+  captchaToken?: string | null
+): Promise<AuthActionResult> {
   const client = getSupabaseClient();
   if (!client) {
     return { ok: false, errorMessage: 'Serviço em nuvem não configurado.' };
@@ -311,6 +330,7 @@ export async function requestPasswordReset(email: string): Promise<AuthActionRes
   try {
     const { error } = await client.auth.resetPasswordForEmail(trimmed, {
       redirectTo: getAuthRedirectUrl(),
+      ...(captchaToken ? { captchaToken } : {}),
     });
     if (error) {
       return { ok: false, errorMessage: mapSupabaseErrorPtBR(error.message) };
@@ -429,7 +449,8 @@ export async function getCurrentAuthAccount(): Promise<AuthAccount | null> {
 
 export async function signInWithEmailPassword(
   email: string,
-  password: string
+  password: string,
+  captchaToken?: string | null
 ): Promise<AuthActionResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -440,6 +461,7 @@ export async function signInWithEmailPassword(
     const { data, error } = await client.auth.signInWithPassword({
       email: email.trim(),
       password,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
     });
     if (error || !data.user) {
       return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
@@ -464,7 +486,8 @@ export async function signInWithEmailPassword(
 export async function signUpWithEmailPassword(
   email: string,
   password: string,
-  displayName?: string | null
+  displayName?: string | null,
+  captchaToken?: string | null
 ): Promise<AuthActionResult> {
   const client = getSupabaseClient();
   if (!client) {
@@ -480,6 +503,7 @@ export async function signUpWithEmailPassword(
       options: {
         emailRedirectTo: getAuthRedirectUrl(),
         data: normalizedName ? { full_name: normalizedName } : undefined,
+        ...(captchaToken ? { captchaToken } : {}),
       },
     });
     if (error) {
@@ -537,7 +561,9 @@ function parseAuthParamsFromCallbackUrl(url: string): {
   }
 }
 
-export async function signInWithGoogleOAuth(): Promise<AuthActionResult> {
+export async function signInWithGoogleOAuth(
+  captchaToken?: string | null
+): Promise<AuthActionResult> {
   const client = getSupabaseClient();
   if (!client) {
     return { ok: false, errorMessage: 'Sincronização em nuvem não configurada.' };
@@ -545,7 +571,7 @@ export async function signInWithGoogleOAuth(): Promise<AuthActionResult> {
 
   // Em builds nativos com googleWebClientId configurado, abre a janela nativa do Google
   // (sem exibir navegador ou domínio *.supabase.co). No Expo Go / Web, usa fallback OAuth.
-  const nativeResult = await tryNativeGoogleSignIn();
+  const nativeResult = await tryNativeGoogleSignIn(captchaToken);
   if (nativeResult !== null) {
     return nativeResult;
   }

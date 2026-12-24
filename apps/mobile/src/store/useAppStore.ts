@@ -14,6 +14,10 @@ import {
   evaluateAchievements,
   type AchievementStatus,
 } from '@/src/domain/achievementsEngine';
+import {
+  DEFAULT_CLOUD_FLAGS,
+  type RemoteCloudFlags,
+} from '@/src/domain/contentSyncEngine';
 import { toLocalDateString } from '@/src/domain/dateUtils';
 import {
   reconcileStreakOnOpen,
@@ -73,6 +77,13 @@ import {
 
 export type MainTabKey = 'index' | 'seasonal' | 'friends' | 'profile';
 
+const AUTO_CLOUD_SYNC_MIN_INTERVAL_MS = 60_000;
+const AUTO_FRIENDS_REFRESH_MIN_INTERVAL_MS = 45_000;
+
+let lastAutoCloudSyncMs = 0;
+let lastAutoFriendsRefreshMs = 0;
+let cloudSyncInFlight = false;
+
 export interface StreakNotice {
   type: 'freeze_used' | 'streak_reset';
   title: string;
@@ -106,6 +117,7 @@ interface AppStoreState {
   contentSyncing: boolean;
   lastContentSyncResult: ContentSyncResult | null;
   contentUpdateBanner: string | null;
+  cloudFlags: RemoteCloudFlags;
   authAccount: AuthAccount | null;
   cloudSyncing: boolean;
   lastCloudSyncedAt: string | null;
@@ -120,8 +132,8 @@ interface AppStoreState {
   refreshForForeground: () => Promise<void>;
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
-  syncCloudProgress: (silent?: boolean) => Promise<CloudSyncResult>;
-  refreshFriends: (silent?: boolean) => Promise<void>;
+  syncCloudProgress: (silent?: boolean, force?: boolean) => Promise<CloudSyncResult>;
+  refreshFriends: (silent?: boolean, force?: boolean) => Promise<void>;
   setPendingInviteCode: (code: string | null) => void;
   acceptFriendInviteLink: (code: string) => Promise<FriendActionResult>;
   sendFriendRequest: (code: string) => Promise<FriendActionResult>;
@@ -135,13 +147,18 @@ interface AppStoreState {
   updateDisplayName: (displayName: string | null) => Promise<void>;
   updateAvatar: (avatarType: AvatarType, avatarValue: string | null) => Promise<void>;
   uploadProfilePhoto: (source: 'library' | 'camera') => Promise<AvatarUploadResult>;
-  signInEmail: (email: string, password: string) => Promise<AuthActionResult>;
+  signInEmail: (
+    email: string,
+    password: string,
+    captchaToken?: string | null
+  ) => Promise<AuthActionResult>;
   signUpEmail: (
     email: string,
     password: string,
-    displayName?: string | null
+    displayName?: string | null,
+    captchaToken?: string | null
   ) => Promise<AuthActionResult>;
-  signInGoogle: () => Promise<AuthActionResult>;
+  signInGoogle: (captchaToken?: string | null) => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<AuthActionResult>;
   completeLesson: (params: {
@@ -172,6 +189,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   contentSyncing: false,
   lastContentSyncResult: null,
   contentUpdateBanner: null,
+  cloudFlags: { ...DEFAULT_CLOUD_FLAGS },
   authAccount: null,
   cloudSyncing: false,
   lastCloudSyncedAt: null,
@@ -243,14 +261,18 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
     configureNotificationHandler();
     syncLocalNotifications(finalProfile, snap.completions, snap.settings).catch(() => {});
-    // Sincronização remota silenciosa em segundo plano (nunca trava o app offline)
-    get().checkForNewTrails(true).catch(() => {});
-    if (restoredAccount) {
-      get()
-        .syncCloudProgress(true)
-        .then(() => get().refreshFriends(true))
-        .catch(() => {});
-    }
+    // Verifica o manifesto remoto primeiro (atualiza trilhas e respeita eventual botão de pânico)
+    get()
+      .checkForNewTrails(true)
+      .catch(() => {})
+      .finally(() => {
+        if (restoredAccount && get().cloudFlags.sync_enabled) {
+          get()
+            .syncCloudProgress(true)
+            .then(() => get().refreshFriends(true))
+            .catch(() => {});
+        }
+      });
   },
 
   refreshForForeground: async () => {
@@ -327,6 +349,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         trails: result.trails,
         contentSyncing: false,
         lastContentSyncResult: result,
+        cloudFlags: result.cloudFlags ?? get().cloudFlags,
         contentUpdateBanner: silent && result.status !== 'updated' ? get().contentUpdateBanner : nextBanner,
       });
 
@@ -341,11 +364,28 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   dismissContentUpdateBanner: () => set({ contentUpdateBanner: null }),
 
-  syncCloudProgress: async (silent = false) => {
+  syncCloudProgress: async (silent = false, force = false) => {
     const state = get();
     if (!state.profile) {
       return { status: 'not_signed_in' };
     }
+    if (!state.cloudFlags.sync_enabled) {
+      return {
+        status: 'paused',
+        errorMessage:
+          state.cloudFlags.maintenance_message ||
+          'A sincronização em nuvem está temporariamente pausada para manutenção. Seu progresso continua salvo no aparelho.',
+      };
+    }
+    if (cloudSyncInFlight) {
+      return { status: 'throttled' };
+    }
+    const nowMs = Date.now();
+    if (silent && !force && nowMs - lastAutoCloudSyncMs < AUTO_CLOUD_SYNC_MIN_INTERVAL_MS) {
+      return { status: 'throttled' };
+    }
+
+    cloudSyncInFlight = true;
     if (!silent) {
       set({ cloudSyncing: true });
     }
@@ -366,6 +406,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         maxDuoStreak
       );
 
+      lastAutoCloudSyncMs = Date.now();
+
       if (
         result.status === 'synced' &&
         result.profile &&
@@ -385,16 +427,29 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       }
       return result;
     } finally {
+      cloudSyncInFlight = false;
       if (!silent) {
         set({ cloudSyncing: false });
       }
     }
   },
 
-  refreshFriends: async (silent = false) => {
+  refreshFriends: async (silent = false, force = false) => {
     const state = get();
     if (!state.authAccount) {
       set({ friendsOverview: null, friendsLoading: false });
+      return;
+    }
+    if (!state.cloudFlags.sync_enabled) {
+      set({ friendsLoading: false });
+      return;
+    }
+    const nowMs = Date.now();
+    if (
+      silent &&
+      !force &&
+      nowMs - lastAutoFriendsRefreshMs < AUTO_FRIENDS_REFRESH_MIN_INTERVAL_MS
+    ) {
       return;
     }
     if (!silent) {
@@ -406,6 +461,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         0
       );
       const overview = await fetchFriendsOverview();
+      lastAutoFriendsRefreshMs = Date.now();
       if (overview) {
         set({ friendsOverview: overview });
         const nextMaxDuo = overview.friends.reduce(
@@ -425,7 +481,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
             };
             await persistProfileAndEvents(rewardedProfile, [], nowUtcIso);
             set({ profile: rewardedProfile });
-            get().syncCloudProgress(true).catch(() => {});
+            get().syncCloudProgress(true, true).catch(() => {});
           }
         }
       }
@@ -442,7 +498,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const res = await addFriendFromInviteLinkApi(code);
     if (res.ok) {
       set({ pendingInviteCode: null });
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -450,7 +506,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   sendFriendRequest: async (code) => {
     const res = await sendFriendRequestByCodeApi(code);
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -458,7 +514,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   respondFriendRequest: async (friendshipId, accept) => {
     const res = await respondFriendRequestApi(friendshipId, accept);
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -466,7 +522,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   removeOrBlockFriend: async (friendshipId, block) => {
     const res = await removeOrBlockFriendApi(friendshipId, block);
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -474,7 +530,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   requestDuoStreak: async (friendshipId) => {
     const res = await requestDuoStreakApi(friendshipId);
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -482,7 +538,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   respondDuoStreak: async (duoId, accept) => {
     const res = await respondDuoStreakApi(duoId, accept);
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -490,7 +546,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   endDuoStreak: async (duoId) => {
     const res = await endDuoStreakApi(duoId);
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -498,7 +554,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   sendNudge: async (recipientId) => {
     const res = await sendGentleNudgeApi(recipientId, toLocalDateString());
     if (res.ok) {
-      await get().refreshFriends(true);
+      await get().refreshFriends(true, true);
     }
     return res;
   },
@@ -541,7 +597,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       },
     });
     if (state.authAccount) {
-      get().syncCloudProgress(true).catch(() => {});
+      get().syncCloudProgress(true, true).catch(() => {});
     }
   },
 
@@ -560,7 +616,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       },
     });
     if (state.authAccount) {
-      get().syncCloudProgress(true).catch(() => {});
+      get().syncCloudProgress(true, true).catch(() => {});
     }
   },
 
@@ -572,11 +628,11 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     return res;
   },
 
-  signInEmail: async (email, password) => {
-    const res = await signInWithEmailPassword(email, password);
+  signInEmail: async (email, password, captchaToken) => {
+    const res = await signInWithEmailPassword(email, password, captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
-      await get().syncCloudProgress(false);
+      await get().syncCloudProgress(false, true);
       const pending = get().pendingInviteCode;
       if (pending) {
         await get().acceptFriendInviteLink(pending);
@@ -585,15 +641,23 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     return res;
   },
 
-  signUpEmail: async (email, password, displayName) => {
+  signUpEmail: async (email, password, displayName, captchaToken) => {
+    if (!get().cloudFlags.signup_enabled) {
+      return {
+        ok: false,
+        errorMessage:
+          get().cloudFlags.maintenance_message ||
+          'Novos cadastros estão temporariamente pausados. Você pode usar o app normalmente sem conta.',
+      };
+    }
     const normalized = displayName?.trim().replace(/\s+/g, ' ').slice(0, 60) || null;
     if (normalized) {
       await get().updateDisplayName(normalized);
     }
-    const res = await signUpWithEmailPassword(email, password, normalized);
+    const res = await signUpWithEmailPassword(email, password, normalized, captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
-      await get().syncCloudProgress(false);
+      await get().syncCloudProgress(false, true);
       const pending = get().pendingInviteCode;
       if (pending) {
         await get().acceptFriendInviteLink(pending);
@@ -602,11 +666,11 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     return res;
   },
 
-  signInGoogle: async () => {
-    const res = await signInWithGoogleOAuth();
+  signInGoogle: async (captchaToken) => {
+    const res = await signInWithGoogleOAuth(captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
-      await get().syncCloudProgress(false);
+      await get().syncCloudProgress(false, true);
       const pending = get().pendingInviteCode;
       if (pending) {
         await get().acceptFriendInviteLink(pending);
@@ -617,6 +681,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   signOut: async () => {
     const profile = get().profile;
+    lastAutoCloudSyncMs = 0;
+    lastAutoFriendsRefreshMs = 0;
     await signOutAccount(profile?.id);
     set({
       authAccount: null,
@@ -772,7 +838,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     // Supressão imediata das notificações restantes de hoje + reagendamento para amanhã
     syncLocalNotifications(updatedProfile, nextCompletions, state.settings).catch(() => {});
     if (state.authAccount) {
-      get().syncCloudProgress(true).catch(() => {});
+      get().syncCloudProgress(true, true).catch(() => {});
     }
 
     return summary;

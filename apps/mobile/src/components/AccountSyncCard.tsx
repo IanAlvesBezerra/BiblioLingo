@@ -19,8 +19,10 @@ import { AppIcon } from '@/src/components/AppIcon';
 import { AvatarPickerModal } from '@/src/components/AvatarPickerModal';
 import { SettingsModal } from '@/src/components/SettingsModal';
 import { TactileButton } from '@/src/components/TactileButton';
+import { TurnstileWidget } from '@/src/components/TurnstileWidget';
 import { UserAvatar } from '@/src/components/UserAvatar';
 import {
+  getTurnstileSiteKey,
   PRIVACY_POLICY_URL,
   requestPasswordReset,
 } from '@/src/services/cloudSyncService';
@@ -94,6 +96,7 @@ export function AccountSyncCard() {
   const profile = useAppStore((s) => s.profile);
   const settings = useAppStore((s) => s.settings);
   const authAccount = useAppStore((s) => s.authAccount);
+  const cloudFlags = useAppStore((s) => s.cloudFlags);
   const cloudSyncing = useAppStore((s) => s.cloudSyncing);
   const lastCloudSyncedAt = useAppStore((s) => s.lastCloudSyncedAt);
   const syncCloudProgress = useAppStore((s) => s.syncCloudProgress);
@@ -129,6 +132,14 @@ export function AccountSyncCard() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formInfo, setFormInfo] = useState<string | null>(null);
+  const turnstileSiteKey = getTurnstileSiteKey();
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((k) => k + 1);
+  };
 
   const startEditingName = () => {
     playBubbleSound();
@@ -170,6 +181,7 @@ export function AccountSyncCard() {
     setFormInfo(null);
     setAuthMode('login');
     setSignupName(resolvedDisplayName ?? '');
+    resetCaptcha();
     setModalVisible(true);
   };
 
@@ -180,11 +192,19 @@ export function AccountSyncCard() {
 
   const handleManualSync = async () => {
     playBubbleSound();
-    const res = await syncCloudProgress(false);
+    const res = await syncCloudProgress(false, true);
     if (res.status === 'synced') {
       Alert.alert(
         'Progresso sincronizado!',
         'Sua ofensiva, XP, congelamentos e leituras concluídas estão salvos com segurança na nuvem.'
+      );
+      return;
+    }
+    if (res.status === 'paused') {
+      Alert.alert(
+        'Sincronização pausada',
+        res.errorMessage ||
+          'A sincronização em nuvem está temporariamente pausada. Seu progresso continua salvo no aparelho.'
       );
       return;
     }
@@ -227,10 +247,15 @@ export function AccountSyncCard() {
       return;
     }
 
+    if (turnstileSiteKey && Platform.OS !== 'web' && !captchaToken) {
+      setFormError('Aguarde a verificação de segurança ser concluída antes de continuar.');
+      return;
+    }
+
     if (authMode === 'forgot') {
       setSubmitting(true);
       try {
-        const res = await requestPasswordReset(trimmedEmail);
+        const res = await requestPasswordReset(trimmedEmail, captchaToken);
         if (!res.ok) {
           setFormError(res.errorMessage || 'Não foi possível enviar o e-mail de recuperação.');
           return;
@@ -241,6 +266,7 @@ export function AccountSyncCard() {
         );
         setAuthMode('login');
       } finally {
+        resetCaptcha();
         setSubmitting(false);
       }
       return;
@@ -255,8 +281,8 @@ export function AccountSyncCard() {
     try {
       const res =
         authMode === 'login'
-          ? await signInEmail(trimmedEmail, password)
-          : await signUpEmail(trimmedEmail, password, signupName);
+          ? await signInEmail(trimmedEmail, password, captchaToken)
+          : await signUpEmail(trimmedEmail, password, signupName, captchaToken);
 
       if (!res.ok) {
         setFormError(res.errorMessage || 'Não foi possível concluir o acesso.');
@@ -278,6 +304,7 @@ export function AccountSyncCard() {
         'Seu progresso local e da nuvem foram sincronizados com sucesso.'
       );
     } finally {
+      resetCaptcha();
       setSubmitting(false);
     }
   };
@@ -285,9 +312,13 @@ export function AccountSyncCard() {
   const handleGooglePress = async () => {
     setFormError(null);
     setFormInfo(null);
+    if (turnstileSiteKey && Platform.OS !== 'web' && !captchaToken) {
+      setFormError('Aguarde a verificação de segurança ser concluída antes de continuar.');
+      return;
+    }
     setGoogleLoading(true);
     try {
-      const res = await signInGoogle();
+      const res = await signInGoogle(captchaToken);
       if (res.cancelled) return;
       if (!res.ok) {
         setFormError(res.errorMessage || 'Não foi possível entrar com o Google.');
@@ -299,6 +330,7 @@ export function AccountSyncCard() {
         'Seu progresso local e da nuvem foram sincronizados com sucesso.'
       );
     } finally {
+      resetCaptcha();
       setGoogleLoading(false);
     }
   };
@@ -563,17 +595,36 @@ export function AccountSyncCard() {
               </View>
             )}
 
+            {!cloudFlags.sync_enabled && (
+              <View
+                style={[
+                  styles.feedbackBanner,
+                  { backgroundColor: palette.surfaceMuted, borderColor: palette.border },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.feedbackText,
+                    { color: palette.textMuted, fontFamily: theme.fonts.uiMedium },
+                  ]}
+                >
+                  {cloudFlags.maintenance_message ||
+                    'Sincronização temporariamente pausada para manutenção. Seu progresso continua salvo neste aparelho.'}
+                </Text>
+              </View>
+            )}
+
             <View style={styles.connectedActions}>
               <Pressable
                 onPress={handleManualSync}
-                disabled={cloudSyncing}
+                disabled={cloudSyncing || !cloudFlags.sync_enabled}
                 style={[
                   styles.actionBtn,
                   {
                     flex: 1,
                     borderColor: palette.primary,
                     backgroundColor: palette.primarySoft,
-                    opacity: cloudSyncing ? 0.6 : 1,
+                    opacity: cloudSyncing || !cloudFlags.sync_enabled ? 0.6 : 1,
                   },
                 ]}
               >
@@ -965,6 +1016,18 @@ export function AccountSyncCard() {
                     ]}
                   />
                 </View>
+              )}
+
+              {turnstileSiteKey && modalVisible && (
+                <TurnstileWidget
+                  siteKey={turnstileSiteKey}
+                  resetKey={captchaResetKey}
+                  onToken={(token) => {
+                    setCaptchaToken(token);
+                    if (token) setFormError(null);
+                  }}
+                  onError={(msg) => setFormError(msg)}
+                />
               )}
 
               {formError && (

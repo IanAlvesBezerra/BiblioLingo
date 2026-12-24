@@ -45,6 +45,7 @@ import {
 import {
   compareSemver,
   computeTrailsToDownload,
+  extractCloudFlagsFromManifest,
   isCompatibleWithApp,
   isValidTrailBundle,
   mergeTrailCatalogs,
@@ -882,4 +883,29 @@ test('achievementsEngine: segue regra de múltiplos de 100, 6 meses e anuais + c
   assert.ok(unlockedIds.has('streak_180'));
   assert.ok(!unlockedIds.has('streak_200'));
   assert.ok(unlockedIds.has('duo_7'));
+});
+
+test('contentSyncEngine: extractCloudFlagsFromManifest aplica defaults e respeita botão de pânico', () => {
+  const defaultFlags = extractCloudFlagsFromManifest({
+    schema_version: 1,
+    generated_at: '2026-12-24T00:00:00Z',
+    trails: [],
+  });
+  assert.equal(defaultFlags.sync_enabled, true);
+  assert.equal(defaultFlags.signup_enabled, true);
+  assert.equal(defaultFlags.maintenance_message, null);
+
+  const pausedFlags = extractCloudFlagsFromManifest({
+    schema_version: 1,
+    generated_at: '2026-12-24T00:00:00Z',
+    cloud: {
+      sync_enabled: false,
+      signup_enabled: false,
+      maintenance_message: '  Em manutenção programada  ',
+    },
+    trails: [],
+  });
+  assert.equal(pausedFlags.sync_enabled, false);
+  assert.equal(pausedFlags.signup_enabled, false);
+  assert.equal(pausedFlags.maintenance_message, 'Em manutenção programada');
 });

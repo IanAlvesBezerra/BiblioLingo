@@ -1,16 +1,6 @@
 import Constants from 'expo-constants';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import {
-  authStorageGetItem,
-  authStorageRemoveItem,
-  authStorageSetItem,
-} from '@/src/db/repository';
-
-const sqliteAuthStorage = {
-  getItem: (key: string) => authStorageGetItem(key),
-  setItem: (key: string, value: string) => authStorageSetItem(key, value),
-  removeItem: (key: string) => authStorageRemoveItem(key),
-};
+import { secureAuthStorage } from '@/src/services/secureAuthStorage';
 
 interface SupabaseExtraConfig {
   supabaseUrl?: string;
@@ -50,7 +40,7 @@ export function getSupabaseClient(): SupabaseClient | null {
 
   cachedClient = createClient(cfg.url, cfg.publishableKey, {
     auth: {
-      storage: sqliteAuthStorage,
+      storage: secureAuthStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

@@ -12,8 +12,8 @@ import { useAppTheme } from '@/src/theme/palette';
 
 /**
  * Rota de deep link `bibliolingo://friend?code=BL-7K4M`
- * - Se o usuário já estiver logado: adiciona o amigo automaticamente e abre a aba Amigos.
- * - Se ainda não estiver logado: guarda o código pendente para conectar assim que fizer login.
+ * - Se o usuário já estiver logado: envia um pedido de amizade (exige confirmação) e abre a aba Amigos.
+ * - Se ainda não estiver logado: guarda o código pendente para enviar assim que fizer login.
  */
 export default function FriendInviteCallbackScreen() {
   const theme = useAppTheme();
@@ -124,6 +124,10 @@ export default function FriendInviteCallbackScreen() {
             >
               {result?.status === 'already_friends'
                 ? 'Vocês já são amigos!'
+                : result?.status === 'pending'
+                ? 'Pedido enviado!'
+                : result?.status === 'already_pending'
+                ? 'Pedido já enviado'
                 : 'Amigo adicionado!'}
             </Text>
             <Text
@@ -132,7 +136,11 @@ export default function FriendInviteCallbackScreen() {
                 { color: palette.textMuted, fontFamily: theme.fonts.ui },
               ]}
             >
-              {result?.friend?.display_name
+              {result?.status === 'pending' || result?.status === 'already_pending'
+                ? result?.friend?.display_name
+                  ? `Pedido de amizade enviado para ${result.friend.display_name}. Assim que aceitar, vocês aparecerão na aba Amigos.`
+                  : 'Pedido de amizade enviado! Assim que seu amigo confirmar, vocês aparecerão na aba Amigos.'
+                : result?.friend?.display_name
                 ? `${result.friend.display_name} já está na sua aba Amigos.`
                 : 'Seu amigo já está disponível na aba Amigos.'}
             </Text>
@@ -164,12 +172,12 @@ export default function FriendInviteCallbackScreen() {
                 { color: palette.textMuted, fontFamily: theme.fonts.ui },
               ]}
             >
-              Código {normalizedCode} salvo! Entre na sua conta gratuita para adicionar seu
-              amigo automaticamente.
+              Código {normalizedCode} salvo! Entre na sua conta gratuita para enviar seu
+              pedido de amizade automaticamente.
             </Text>
             <View style={styles.btnWrap}>
               <TactileButton
-                label="Entrar e adicionar amigo"
+                label="Entrar e enviar pedido"
                 onPress={() => {
                   if (onboardingCompleted) {
                     setActiveMainTab('profile');

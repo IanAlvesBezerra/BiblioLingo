@@ -17,10 +17,40 @@ export interface RemoteTrailManifestEntry {
   lesson_count: number;
 }
 
+export interface RemoteCloudFlags {
+  sync_enabled: boolean;
+  signup_enabled: boolean;
+  maintenance_message: string | null;
+}
+
+export const DEFAULT_CLOUD_FLAGS: RemoteCloudFlags = {
+  sync_enabled: true,
+  signup_enabled: true,
+  maintenance_message: null,
+};
+
 export interface RemoteContentManifest {
   schema_version: number;
   generated_at: string;
+  cloud?: Partial<RemoteCloudFlags>;
   trails: RemoteTrailManifestEntry[];
+}
+
+export function extractCloudFlagsFromManifest(
+  manifest: RemoteContentManifest
+): RemoteCloudFlags {
+  const c = manifest.cloud;
+  if (!c || typeof c !== 'object') {
+    return { ...DEFAULT_CLOUD_FLAGS };
+  }
+  return {
+    sync_enabled: typeof c.sync_enabled === 'boolean' ? c.sync_enabled : true,
+    signup_enabled: typeof c.signup_enabled === 'boolean' ? c.signup_enabled : true,
+    maintenance_message:
+      typeof c.maintenance_message === 'string' && c.maintenance_message.trim()
+        ? c.maintenance_message.trim().slice(0, 240)
+        : null,
+  };
 }
 
 /**

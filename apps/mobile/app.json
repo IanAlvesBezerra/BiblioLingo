@@ -21,9 +21,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ]
@@ -47,7 +46,17 @@
         }
       ],
       "expo-sqlite",
-      "expo-audio",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "./plugins/withAndroidHardening",
       [
         "expo-notifications",
         {
@@ -70,6 +79,7 @@
       "supabaseUrl": "https://snzgjvscashqddfhguhb.supabase.co",
       "supabasePublishableKey": "sb_publishable_G_0jm4XHMzBex3W1V-JmNg_jbHWQNqV",
       "googleWebClientId": "239874541046-3m6hgshenilod6misi6df9gq20d1467r.apps.googleusercontent.com",
+      "turnstileSiteKey": "0x4AAAAAAG_0fgNC7ID1mEEn",
       "router": {
         "asyncRoutes": {
           "web": true

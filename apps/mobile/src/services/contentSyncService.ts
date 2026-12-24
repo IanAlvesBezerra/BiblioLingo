@@ -2,9 +2,12 @@ import Constants from 'expo-constants';
 import { loadCachedTrails, upsertCachedTrail } from '@/src/db/repository';
 import {
   computeTrailsToDownload,
+  DEFAULT_CLOUD_FLAGS,
+  extractCloudFlagsFromManifest,
   isValidRemoteManifest,
   isValidTrailBundle,
   mergeTrailCatalogs,
+  type RemoteCloudFlags,
 } from '@/src/domain/contentSyncEngine';
 import type { TrailBundle } from '@/src/domain/types';
 import { getBundledTrails, setRuntimeTrails } from '@/src/services/contentService';
@@ -23,6 +26,7 @@ export interface ContentSyncResult {
   downloadedCount: number;
   updatedTrailIds: string[];
   checkedAtUtc: string;
+  cloudFlags?: RemoteCloudFlags;
 }
 
 /**
@@ -112,6 +116,8 @@ export async function syncRemoteTrailCatalog(
       };
     }
 
+    const cloudFlags = extractCloudFlagsFromManifest(manifestRaw);
+
     const localVersionsById: Record<string, number> = {};
     for (const trail of currentTrails) {
       localVersionsById[trail.id] = trail.version;
@@ -131,6 +137,7 @@ export async function syncRemoteTrailCatalog(
         downloadedCount: 0,
         updatedTrailIds: [],
         checkedAtUtc,
+        cloudFlags,
       };
     }
 
@@ -157,6 +164,7 @@ export async function syncRemoteTrailCatalog(
       downloadedCount: updatedTrailIds.length,
       updatedTrailIds,
       checkedAtUtc,
+      cloudFlags,
     };
   } catch {
     return {
@@ -165,6 +173,7 @@ export async function syncRemoteTrailCatalog(
       downloadedCount: 0,
       updatedTrailIds: [],
       checkedAtUtc,
+      cloudFlags: { ...DEFAULT_CLOUD_FLAGS },
     };
   }
 }

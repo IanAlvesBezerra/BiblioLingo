@@ -29,6 +29,9 @@ content/drafts/
 content/.review-progress.json
 content/.audit-report.json
 
+# Documentação interna de arquitetura e auditoria de segurança (nunca publicar)
+ARCHITECTURE.md
+
 # OS & Logs
 .DS_Store
 Thumbs.db
