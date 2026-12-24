@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioLingo: um capítulo da Bíblia por dia</title>
+  <meta
+    name="description"
+    content="Aplicativo gratuito para Android de leitura bíblica diária offline, com dez perguntas por capítulo, ofensiva protegida e acompanhamento com amigos."
+  />
+  <!-- Para verificar o domínio no Google Search Console, substitua o conteúdo abaixo e remova o comentário:
+  <meta name="google-site-verification" content="SEU_CODIGO_DE_VERIFICACAO_AQUI" />
+  -->
+  <meta property="og:title" content="BiblioLingo: um capítulo da Bíblia por dia" />
+  <meta
+    property="og:description"
+    content="Um capítulo da Bíblia por dia e dez perguntas rápidas para fixar o que você leu, mesmo sem internet."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ianalvesbezerra.github.io/BiblioLingo/" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      /* Paleta "Terra, Linho e Luz" — Modo Claro (Pergaminho) */
+      --bg: #F7F2E8;
+      --surface: #FBF8F2;
+      --surface-muted: #EFE7D8;
+      --border: #D8CCBA;
+      --text: #2C221B;
+      --text-muted: #5C4B3E;
+      --primary: #6E4730;
+      --primary-shadow: #4E3120;
+      --primary-on: #FBF8F2;
+      --primary-soft: #EDE2CF;
+      --success: #4D5E3C;
+      --success-shadow: #3A472D;
+      --success-soft: #E5ECDC;
+      --success-on: #FBF8F2;
+      --error: #943F2C;
+      --error-shadow: #6F2E20;
+      --error-soft: #F4E4DF;
+      --locked: #DDD2C1;
+      --locked-shadow: #C5B7A2;
+      --locked-text: #847463;
+      --streak: #B34B24;
+      --freeze: #3E5E6B;
+      --freeze-soft: #E2ECEF;
+      --gold: #C89B54;
+
+      /* Faixas cromáticas de contraste abaixo da dobra */
+      --band-roast-bg: #2E1E15;
+      --band-roast-surface: #3A271C;
+      --band-roast-border: #523A2C;
+      --band-roast-text: #F5ECE0;
+      --band-roast-muted: #D2C1AE;
+      --band-roast-accent: #E2B96D;
+
+      --band-olive-bg: #364634;
+      --band-olive-border: #4D624A;
+      --band-olive-text: #F4F5EE;
+      --band-olive-muted: #D3DEC9;
+      --band-olive-accent: #E0C27C;
+
+      /* Tipografia: estritamente 2 famílias + 3 tamanhos de corpo abaixo do herói */
+      --font-serif: "Lora", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      --size-lg: clamp(1.65rem, 2.8vw, 2.25rem);
+      --size-md: 1.1875rem;
+      --size-base: 1rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1512;
+      --surface: #251E19;
+      --surface-muted: #14100D;
+      --border: #3A3028;
+      --text: #EAE1D3;
+      --text-muted: #B8A897;
+      --primary: #C99D6F;
+      --primary-shadow: #96704B;
+      --primary-on: #1A1512;
+      --primary-soft: #2E241C;
+      --success: #99B37D;
+      --success-shadow: #667553;
+      --success-soft: #222A1C;
+      --success-on: #1A1512;
+      --error: #E0917B;
+      --error-shadow: #A86250;
+      --error-soft: #33201B;
+      --locked: #2C241E;
+      --locked-shadow: #1E1814;
+      --locked-text: #786859;
+      --streak: #EA8B57;
+      --freeze: #93B8C6;
+      --freeze-soft: #1E2A30;
+      --gold: #D8B06E;
+
+      --band-roast-bg: #120E0B;
+      --band-roast-surface: #1F1813;
+      --band-roast-border: #352A22;
+      --band-roast-text: #F0E6D8;
+      --band-roast-muted: #BDB0A1;
+      --band-roast-accent: #E2B96D;
+
+      --band-olive-bg: #232E22;
+      --band-olive-border: #384936;
+      --band-olive-text: #EDF1E8;
+      --band-olive-muted: #C2D0B7;
+      --band-olive-accent: #DFBE74;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: var(--size-base);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Cabeçalho compacto em linha única, transparente no topo e separado ao rolar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .site-header.scrolled {
+      background-color: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 72px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: var(--size-base);
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--primary);
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: var(--size-base);
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .theme-switch:hover,
+    .theme-switch:focus-visible {
+      border-color: var(--primary);
+      color: var(--text);
+      background-color: var(--surface);
+    }
+
+    /* Abertura monumental centralizada + palco interativo acima da dobra */
+    .hero {
+      padding: clamp(32px, 5vw, 56px) 0 clamp(56px, 7vw, 88px);
+      background: radial-gradient(
+        ellipse 80% 55% at 50% 0%,
+        color-mix(in srgb, var(--gold) 15%, transparent),
+        transparent 72%
+      );
+    }
+
+    .hero-head {
+      max-width: 880px;
+      margin: 0 auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.65rem, 6.4vw, 4.9rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      max-width: 56ch;
+      font-size: var(--size-md);
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* Botão tátil 3D fiel ao aplicativo BiblioLingo */
+    .tactile-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-size: var(--size-base);
+      font-weight: 700;
+      color: var(--primary-on);
+      background-color: var(--primary);
+      border: 1.5px solid var(--primary-shadow);
+      border-radius: 14px;
+      padding: 13px 26px;
+      box-shadow: 0 4px 0 var(--primary-shadow);
+      cursor: pointer;
+      transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out), opacity 150ms var(--ease-out);
+    }
+
+    .tactile-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 var(--primary-shadow);
+    }
+
+    .tactile-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--primary-shadow);
+    }
+
+    /* Palco interativo: demonstração real da leitura, quiz e constância */
+    .workbench {
+      margin: clamp(36px, 5vw, 56px) auto 0;
+      max-width: 920px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      scroll-margin-top: 88px;
+    }
+
+    section[id] {
+      scroll-margin-top: 76px;
+    }
+
+    .workbench-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      flex-wrap: wrap;
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: var(--size-base);
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .seg-tab[aria-selected="true"] {
+      background-color: var(--surface);
+      color: var(--primary);
+    }
+
+    .workbench-context {
+      font-size: var(--size-base);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .workbench-panel {
+      padding: clamp(24px, 4vw, 40px);
+    }
+
+    .workbench-panel[hidden] {
+      display: none;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .passage-title {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .scripture-block {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      line-height: 1.75;
+      color: var(--text);
+      border-left: 3px solid var(--gold);
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .verse-num {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .christ-note {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .christ-note h3 {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .christ-note p {
+      color: var(--text-muted);
+      max-width: 60ch;
+    }
+
+    /* Quiz interativo fiel ao aplicativo (seleção + Verificar resposta + animações) */
+    .quiz-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .quiz-progress-head {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background-color: var(--success);
+      transition: width 240ms var(--ease-out);
+    }
+
+    .quiz-prompt {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      will-change: transform;
+    }
+
+    @keyframes quizPulse {
+      0% { transform: scale(1); }
+      46% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes quizShake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes feedbackReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .quiz-options.anim-correct {
+      animation: quizPulse 240ms var(--ease-out);
+    }
+
+    .quiz-options.anim-wrong {
+      animation: quizShake 270ms linear;
+    }
+
+    /* Botão de alternativa 3D idêntico ao app (base estática + face móvel) */
+    .quiz-opt-base {
+      display: block;
+      width: 100%;
+      border: none;
+      padding: 0 0 3px 0;
+      border-radius: 14px;
+      background-color: var(--border);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .quiz-opt-base:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt-face {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: var(--size-base);
+      font-weight: 500;
+      line-height: 1.45;
+      transition: transform 110ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .quiz-opt-base:not(:disabled):active .quiz-opt-face {
+      transform: translateY(2.5px);
+    }
+
+    .quiz-opt-base:not(:disabled):hover .quiz-opt-face {
+      border-color: var(--primary);
+    }
+
+    .quiz-opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .quiz-opt-base.is-selected {
+      background-color: var(--primary-shadow);
+    }
+
+    .quiz-opt-base.is-selected .quiz-opt-face {
+      background-color: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quiz-opt-base.is-selected .quiz-opt-letter {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-on);
+    }
+
+    .quiz-opt-base.is-correct {
+      background-color: var(--success-shadow);
+    }
+
+    .quiz-opt-base.is-correct .quiz-opt-face {
+      background-color: var(--success-soft);
+      border-color: var(--success);
+      color: var(--text);
+    }
+
+    .quiz-opt-base.is-correct .quiz-opt-letter {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: var(--success-on);
+    }
+
+    .quiz-opt-base.is-wrong {
+      background-color: var(--error-shadow);
+    }
+
+    .quiz-opt-base.is-wrong .quiz-opt-face {
+      background-color: var(--error-soft);
+      border-color: var(--error);
+      color: var(--text);
+    }
+
+    .quiz-opt-base.is-wrong .quiz-opt-letter {
+      background-color: var(--error);
+      border-color: var(--error);
+      color: #FBF8F2;
+    }
+
+    /* Rodapé de verificação e feedback exatamente como em quiz.tsx */
+    .quiz-footer {
+      margin: 4px calc(clamp(24px, 4vw, 40px) * -1) calc(clamp(24px, 4vw, 40px) * -1);
+      padding: 18px clamp(24px, 4vw, 40px);
+      border-top: 1.5px solid var(--border);
+      background-color: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .quiz-footer.state-correct {
+      background-color: var(--success-soft);
+      border-top-color: var(--success);
+    }
+
+    .quiz-footer.state-wrong {
+      background-color: var(--error-soft);
+      border-top-color: var(--error);
+    }
+
+    .quiz-feedback-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: feedbackReveal 190ms var(--ease-out);
+    }
+
+    .quiz-feedback-panel[hidden] {
+      display: none;
+    }
+
+    .quiz-feedback-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-feedback-title {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+    }
+
+    .quiz-footer.state-correct .quiz-feedback-title {
+      color: var(--success);
+    }
+
+    .quiz-footer.state-wrong .quiz-feedback-title {
+      color: var(--error);
+    }
+
+    .quiz-verse-ref {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-feedback-body {
+      color: var(--text);
+      max-width: 65ch;
+    }
+
+    .quiz-repeat-note {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .quiz-repeat-note[hidden] {
+      display: none;
+    }
+
+    .quiz-action-btn {
+      width: 100%;
+    }
+
+    .tactile-cta.variant-success {
+      background-color: var(--success);
+      border-color: var(--success-shadow);
+      color: var(--success-on);
+      box-shadow: 0 4px 0 var(--success-shadow);
+    }
+
+    .tactile-cta.variant-success:hover {
+      box-shadow: 0 5px 0 var(--success-shadow);
+    }
+
+    .tactile-cta.variant-success:active {
+      box-shadow: 0 1px 0 var(--success-shadow);
+    }
+
+    .tactile-cta:disabled {
+      background-color: var(--locked);
+      border-color: var(--locked-shadow);
+      color: var(--locked-text);
+      box-shadow: 0 4px 0 var(--locked-shadow);
+      opacity: 0.78;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Calendário de leitura vivo dentro do palco */
+    .calendar-showcase {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .cal-frame {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .cal-header strong {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      color: var(--text);
+    }
+
+    .cal-header span {
+      color: var(--success);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .cal-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: center;
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .cal-week.full-streak {
+      background-color: var(--success);
+      color: #FBF8F2;
+      border-radius: 999px;
+      padding: 6px 0;
+    }
+
+    .cal-day {
+      text-align: center;
+      padding: 6px 0;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .cal-day.freeze {
+      background-color: var(--freeze-soft);
+      color: var(--freeze);
+      border-radius: 999px;
+    }
+
+    .cal-day.done-pill {
+      background-color: var(--success);
+      color: #FBF8F2;
+      border-radius: 999px;
+    }
+
+    .cal-day.muted {
+      color: var(--text-muted);
+      opacity: 0.55;
+      font-weight: 400;
+    }
+
+    .cal-explain {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cal-explain h3 {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cal-explain p {
+      color: var(--text-muted);
+      max-width: 58ch;
+    }
+
+    /* Faixa 2: Como funciona em espresso profundo (color-blocking editorial) */
+    .band-roast {
+      background-color: var(--band-roast-bg);
+      color: var(--band-roast-text);
+      padding: clamp(64px, 8vw, 104px) 0;
+    }
+
+    .section-intro {
+      max-width: 640px;
+      margin-bottom: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-intro h2 {
+      font-family: var(--font-serif);
+      font-size: var(--size-lg);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .band-roast .section-intro p {
+      color: var(--band-roast-muted);
+      max-width: 60ch;
+    }
+
+    .rhythm-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      border-top: 1px solid var(--band-roast-border);
+      padding-top: 32px;
+    }
+
+    .rhythm-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rhythm-item h3 {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+      color: var(--band-roast-accent);
+    }
+
+    .rhythm-item p {
+      color: var(--band-roast-muted);
+      max-width: 36ch;
+    }
+
+    /* Faixa 3: Trilhas e temporadas em verde-oliveira */
+    .band-olive {
+      background-color: var(--band-olive-bg);
+      color: var(--band-olive-text);
+      padding: clamp(64px, 8vw, 100px) 0;
+    }
+
+    .trails-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .trails-layout h2 {
+      font-family: var(--font-serif);
+      font-size: var(--size-lg);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .trails-layout > div:first-child p {
+      color: var(--band-olive-muted);
+      max-width: 44ch;
+    }
+
+    .trail-rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .trail-row {
+      padding: 20px 0;
+      border-top: 1px solid var(--band-olive-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 20px;
+    }
+
+    .trail-row:last-child {
+      border-bottom: 1px solid var(--band-olive-border);
+    }
+
+    .trail-row h3 {
+      font-family: var(--font-serif);
+      font-size: var(--size-md);
+      font-weight: 700;
+      color: var(--band-olive-text);
+      margin-bottom: 4px;
+    }
+
+    .trail-row p {
+      color: var(--band-olive-muted);
+      max-width: 48ch;
+    }
+
+    .trail-scope {
+      color: var(--band-olive-accent);
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Faixa 4: Comunidade, privacidade e dados (essencial também para transparência Google OAuth) */
+    .band-linen {
+      padding: clamp(64px, 8vw, 100px) 0;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .trust-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .trust-col h2 {
+      font-family: var(--font-serif);
+      font-size: var(--size-lg);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .trust-col p {
+      color: var(--text-muted);
+      max-width: 58ch;
+    }
+
+    .text-link {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      align-self: flex-start;
+      transition: opacity 150ms var(--ease-out);
+    }
+
+    .text-link:hover {
+      opacity: 0.78;
+    }
+
+    /* Rodapé enxuto */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: color 150ms var(--ease-out);
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    /* Responsividade mobile e tablet */
+    @media (max-width: 860px) {
+      .panel-grid,
+      .calendar-showcase,
+      .rhythm-list,
+      .trails-layout,
+      .trust-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .christ-note {
+        border-top: 1px solid var(--border);
+        padding-top: 20px;
+      }
+
+      .trail-row {
+        flex-direction: column;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 18px;
+      }
+
+      .nav-bar {
+        height: 64px;
+        gap: 10px;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .nav-links .hide-sm {
+        display: none;
+      }
+
+      .brand-name {
+        font-size: 1.2rem;
+      }
+
+      .theme-switch span {
+        display: none;
+      }
+
+      .workbench-bar {
+        padding: 14px 16px;
+      }
+
+      .segmented-tabs {
+        width: 100%;
+      }
+
+      .seg-tab {
+        flex: 1;
+        padding: 8px 10px;
+        text-align: center;
+      }
+
+      .workbench-panel {
+        padding: 20px 16px;
+      }
+
+      .quiz-footer {
+        margin: 4px -16px -20px;
+        padding: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-bar">
+      <a class="brand" href="#topo" aria-label="BiblioLingo, início">
+        <img class="brand-icon" src="assets/icon.png" alt="Ícone do BiblioLingo" width="36" height="36" />
+        <span class="brand-name">BiblioLingo</span>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li class="hide-sm"><a href="#experiencia">Experiência</a></li>
+          <li class="hide-sm"><a href="#trilhas">Trilhas</a></li>
+          <li><a href="./privacidade/">Privacidade</a></li>
+        </ul>
+      </nav>
+
+      <button
+        type="button"
+        class="theme-switch"
+        id="themeToggle"
+        aria-label="Alternar entre tema claro e escuro"
+      >
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span id="themeLabel">Tema escuro</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="topo">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <h1>Leia a Bíblia todos os dias com calma.</h1>
+          <p class="hero-lead">
+            Um capítulo da Bíblia por dia e dez perguntas rápidas para fixar o que você leu. Tudo funciona offline, e você ainda pode acompanhar a leitura com amigos.
+          </p>
+          <a class="tactile-cta" href="#experiencia">Experimentar uma lição</a>
+        </div>
+
+        <div class="workbench" id="experiencia" aria-label="Demonstração interativa do BiblioLingo">
+          <div class="workbench-bar">
+            <div class="segmented-tabs" role="tablist" aria-label="Etapas da leitura diária">
+              <button
+                type="button"
+                class="seg-tab"
+                role="tab"
+                id="tab-leitura"
+                aria-selected="true"
+                aria-controls="panel-leitura"
+                data-tab="leitura"
+              >
+                Leitura
+              </button>
+              <button
+                type="button"
+                class="seg-tab"
+                role="tab"
+                id="tab-quiz"
+                aria-selected="false"
+                aria-controls="panel-quiz"
+                data-tab="quiz"
+              >
+                Quiz
+              </button>
+              <button
+                type="button"
+                class="seg-tab"
+                role="tab"
+                id="tab-constancia"
+                aria-selected="false"
+                aria-controls="panel-constancia"
+                data-tab="constancia"
+              >
+                Constância
+              </button>
+            </div>
+            <span class="workbench-context" id="workbenchContext">João 1:1-5 · Tradução BLIVRE</span>
+          </div>
+
+          <div class="workbench-panel" role="tabpanel" id="panel-leitura" aria-labelledby="tab-leitura">
+            <div class="panel-grid">
+              <div>
+                <h2 class="passage-title">O Verbo eterno e o Cordeiro de Deus</h2>
+                <div class="scripture-block">
+                  <p><span class="verse-num">1</span>No princípio era a Palavra, e a Palavra estava com Deus, e a Palavra era Deus.</p>
+                  <p><span class="verse-num">2</span>Esta estava no princípio com Deus.</p>
+                  <p><span class="verse-num">3</span>Por esta foram feitas todas as coisas, e sem ela não se fez coisa nenhuma do que foi feito.</p>
+                  <p><span class="verse-num">4</span>Nela estava a vida, e a vida era a luz dos seres humanos.</p>
+                  <p><span class="verse-num">5</span>E a luz brilha nas trevas; e as trevas não a compreenderam.</p>
+                </div>
+              </div>
+              <div class="christ-note">
+                <h3>Conexão com Cristo</h3>
+                <p>
+                  Antes de contar qualquer milagre, João mostra quem Jesus é desde o princípio: o próprio Criador entrando na história. No BiblioLingo, cada capítulo traz uma nota curta explicando como aquela passagem se liga a Cristo.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="workbench-panel" role="tabpanel" id="panel-quiz" aria-labelledby="tab-quiz" hidden>
+            <div class="quiz-stage">
+              <div class="quiz-progress-head">
+                <div class="quiz-progress-meta">
+                  <span id="quizCounter">0 / 10 dominadas</span>
+                  <span>Múltipla escolha</span>
+                </div>
+                <div class="quiz-progress-track" aria-hidden="true">
+                  <div class="quiz-progress-fill" id="quizProgressFill"></div>
+                </div>
+              </div>
+
+              <p class="quiz-prompt">
+                De acordo com o texto, qual é a relação da Palavra (o Verbo) com a criação do universo?
+              </p>
+
+              <div class="quiz-options" id="quizOptions" role="radiogroup" aria-label="Alternativas da pergunta">
+                <button type="button" class="quiz-opt-base" data-index="0" role="radio" aria-checked="false">
+                  <span class="quiz-opt-face">
+                    <span class="quiz-opt-letter">A</span>
+                    <span>A Palavra foi criada logo após os anjos.</span>
+                  </span>
+                </button>
+                <button type="button" class="quiz-opt-base" data-index="1" role="radio" aria-checked="false">
+                  <span class="quiz-opt-face">
+                    <span class="quiz-opt-letter">B</span>
+                    <span>Por meio da Palavra foram feitas todas as coisas.</span>
+                  </span>
+                </button>
+                <button type="button" class="quiz-opt-base" data-index="2" role="radio" aria-checked="false">
+                  <span class="quiz-opt-face">
+                    <span class="quiz-opt-letter">C</span>
+                    <span>A Palavra ajudou os profetas na criação.</span>
+                  </span>
+                </button>
+                <button type="button" class="quiz-opt-base" data-index="3" role="radio" aria-checked="false">
+                  <span class="quiz-opt-face">
+                    <span class="quiz-opt-letter">D</span>
+                    <span>A Palavra apenas testemunhou a criação do mundo.</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="quiz-footer" id="quizFooter">
+                <div class="quiz-feedback-panel" id="quizFeedbackPanel" hidden aria-live="polite">
+                  <div class="quiz-feedback-head">
+                    <strong class="quiz-feedback-title" id="quizFeedbackTitle"></strong>
+                    <span class="quiz-verse-ref">João 1:3</span>
+                  </div>
+                  <p class="quiz-feedback-body">
+                    O texto afirma claramente que por meio da Palavra foram feitas todas as coisas, e sem ela nada do que foi feito se fez.
+                  </p>
+                  <p class="quiz-repeat-note" id="quizRepeatNote" hidden>
+                    Esta pergunta voltará no final da rodada para fixação.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="tactile-cta quiz-action-btn"
+                  id="quizActionBtn"
+                  disabled
+                >
+                  Verificar resposta
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="workbench-panel" role="tabpanel" id="panel-constancia" aria-labelledby="tab-constancia" hidden>
+            <div class="calendar-showcase">
+              <div class="cal-frame" aria-label="Exemplo de calendário de dias de leitura">
+                <div class="cal-header">
+                  <strong>Calendário de dias de leitura</strong>
+                  <span>14 dias seguidos</span>
+                </div>
+                <div class="cal-weekdays" aria-hidden="true">
+                  <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+                </div>
+                <div class="cal-week full-streak">
+                  <span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span>
+                  <span class="cal-day">4</span><span class="cal-day">5</span><span class="cal-day">6</span><span class="cal-day">7</span>
+                </div>
+                <div class="cal-week">
+                  <span class="cal-day freeze">8</span><span class="cal-day done-pill">9</span><span class="cal-day done-pill">10</span>
+                  <span class="cal-day done-pill">11</span><span class="cal-day done-pill">12</span><span class="cal-day done-pill">13</span><span class="cal-day done-pill">14</span>
+                </div>
+                <div class="cal-week">
+                  <span class="cal-day done-pill">15</span><span class="cal-day muted">16</span><span class="cal-day muted">17</span>
+                  <span class="cal-day muted">18</span><span class="cal-day muted">19</span><span class="cal-day muted">20</span><span class="cal-day muted">21</span>
+                </div>
+              </div>
+              <div class="cal-explain">
+                <h3>Sua sequência protegida nos dias corridos</h3>
+                <p>
+                  Faltou um dia? O congelamento segura sua ofensiva automaticamente, como no dia 8 ao lado. A cada sete dias de leitura e a cada nova medalha, você ganha mais um congelamento (até dois guardados).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-roast" id="como-funciona">
+      <div class="container">
+        <div class="section-intro">
+          <h2>Cinco a dez minutos por dia, no seu ritmo</h2>
+          <p>
+            Você abre o capítulo do dia na tradução livre em português (BLIVRE), lê com tranquilidade e responde às perguntas logo em seguida.
+          </p>
+        </div>
+
+        <div class="rhythm-list">
+          <div class="rhythm-item">
+            <h3>Leitura limpa, mesmo sem internet</h3>
+            <p>
+              O texto usa uma fonte pensada para leitura longa, com tamanho ajustável e modo claro ou escuro. Depois de baixadas, todas as trilhas ficam salvas no celular.
+            </p>
+          </div>
+          <div class="rhythm-item">
+            <h3>Dez perguntas, sem perder vidas</h3>
+            <p>
+              As perguntas conferem o que você acabou de ler no capítulo. Se errar alguma, não tem punição: ela volta no fim da lição junto com uma explicação curta.
+            </p>
+          </div>
+          <div class="rhythm-item">
+            <h3>Leitura junto com amigos</h3>
+            <p>
+              Você pode adicionar família ou amigos por link, ver o calendário de leitura deles, manter uma sequência em dupla e mandar um lembrete quando alguém ainda não leu hoje.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-olive" id="trilhas">
+      <div class="container trails-layout">
+        <div>
+          <h2>Livros completos e trilhas para cada época do ano</h2>
+          <p>
+            O mapa principal vai livro por livro, um capítulo por lição. Em datas específicas do ano, o app também abre trilhas sazonais opcionais.
+          </p>
+        </div>
+
+        <div class="trail-rows">
+          <div class="trail-row">
+            <div>
+              <h3>Quem é Jesus?</h3>
+              <p>Todo o Evangelho de João, dos primeiros sinais até a ressurreição.</p>
+            </div>
+            <span class="trail-scope">João 1 a 21</span>
+          </div>
+          <div class="trail-row">
+            <div>
+              <h3>Como Jesus continua agindo pela Igreja</h3>
+              <p>O livro de Atos capítulo a capítulo, da descida do Espírito Santo às viagens missionárias.</p>
+            </div>
+            <span class="trail-scope">Atos 1 a 28</span>
+          </div>
+          <div class="trail-row">
+            <div>
+              <h3>Trilhas sazonais</h3>
+              <p>Planos especiais como Advento e um capítulo por dia de Provérbios. Se você ler por lá, o dia também conta na sua ofensiva.</p>
+            </div>
+            <span class="trail-scope">Advento e Provérbios</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-linen" id="privacidade">
+      <div class="container trust-grid">
+        <div class="trust-col">
+          <h2>Gratuito e sem anúncios</h2>
+          <p>
+            O BiblioLingo é um projeto independente para Android. Você não precisa criar conta para usar o app: todo o seu progresso fica salvo no próprio celular.
+          </p>
+          <a class="text-link" href="./privacidade/">Ler a Política de Privacidade completa</a>
+        </div>
+
+        <div class="trust-col">
+          <h2>Como o app usa sua conta Google ou e-mail</h2>
+          <p>
+            Entrar com e-mail ou conta Google é opcional e serve apenas para salvar seu progresso na nuvem e conectar amigos. No login com o Google, o app pede só nome, e-mail e foto de perfil, e sua foto só aparece se você confirmar.
+          </p>
+          <p>
+            A qualquer momento, você pode sair da conta ou excluir definitivamente seus dados na nuvem direto nos Ajustes do aplicativo.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>BiblioLingo · Leitura bíblica diária com tradução BLIVRE (CC BY 4.0)</span>
+      <div class="footer-links">
+        <a href="./privacidade/">Política de Privacidade</a>
+        <a href="./convite/">Convite de amigos</a>
+        <a href="https://github.com/IanAlvesBezerra/BiblioLingo" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var header = document.getElementById('siteHeader');
+      var onScroll = function () {
+        if (window.scrollY > 12) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Alternância de tema Pergaminho / Vigília respeitando preferência do sistema
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('themeToggle');
+      var themeLabel = document.getElementById('themeLabel');
+      var themeIcon = document.getElementById('themeIcon');
+      var prefersDark =
+        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var currentTheme = prefersDark ? 'dark' : 'light';
+
+      function applyTheme(mode) {
+        currentTheme = mode;
+        if (mode === 'dark') {
+          root.setAttribute('data-theme', 'dark');
+          themeLabel.textContent = 'Tema claro';
+          themeIcon.innerHTML =
+            '<circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" />' +
+            '<path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />';
+        } else {
+          root.removeAttribute('data-theme');
+          themeLabel.textContent = 'Tema escuro';
+          themeIcon.innerHTML =
+            '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />';
+        }
+      }
+      applyTheme(currentTheme);
+
+      themeBtn.addEventListener('click', function () {
+        applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+      });
+
+      // Controle segmentado do palco interativo
+      var tabs = document.querySelectorAll('.seg-tab');
+      var contextLabel = document.getElementById('workbenchContext');
+      var contextByTab = {
+        leitura: 'João 1:1-5 · Tradução BLIVRE',
+        quiz: 'Pergunta 1 de 10',
+        constancia: 'Ofensiva protegida com congelamento',
+      };
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-tab');
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            var panelId = t.getAttribute('aria-controls');
+            var panel = document.getElementById(panelId);
+            if (panel) panel.hidden = !active;
+          });
+          if (contextByTab[target]) {
+            contextLabel.textContent = contextByTab[target];
+          }
+        });
+      });
+
+      // Sistema de pergunta fiel ao quiz.tsx (selecionar -> Verificar resposta -> animações + feedback)
+      var CORRECT_INDEX = 1;
+      var quizOptionsWrap = document.getElementById('quizOptions');
+      var quizOpts = Array.prototype.slice.call(document.querySelectorAll('.quiz-opt-base'));
+      var quizFooter = document.getElementById('quizFooter');
+      var quizFeedbackPanel = document.getElementById('quizFeedbackPanel');
+      var quizFeedbackTitle = document.getElementById('quizFeedbackTitle');
+      var quizRepeatNote = document.getElementById('quizRepeatNote');
+      var quizActionBtn = document.getElementById('quizActionBtn');
+      var quizCounter = document.getElementById('quizCounter');
+      var quizProgressFill = document.getElementById('quizProgressFill');
+
+      var selectedIdx = null;
+      var checked = false;
+
+      function resetQuizDemo() {
+        selectedIdx = null;
+        checked = false;
+        quizOptionsWrap.classList.remove('anim-correct', 'anim-wrong');
+        quizOpts.forEach(function (btn) {
+          btn.disabled = false;
+          btn.setAttribute('aria-checked', 'false');
+          btn.classList.remove('is-selected', 'is-correct', 'is-wrong');
+        });
+        quizFooter.classList.remove('state-correct', 'state-wrong');
+        quizFeedbackPanel.hidden = true;
+        quizRepeatNote.hidden = true;
+        quizActionBtn.disabled = true;
+        quizActionBtn.textContent = 'Verificar resposta';
+        quizActionBtn.classList.remove('variant-success');
+        quizCounter.textContent = '0 / 10 dominadas';
+        quizProgressFill.style.width = '0%';
+      }
+
+      quizOpts.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (checked) return;
+          selectedIdx = Number(btn.getAttribute('data-index'));
+          quizOpts.forEach(function (o, i) {
+            var active = i === selectedIdx;
+            o.classList.toggle('is-selected', active);
+            o.setAttribute('aria-checked', active ? 'true' : 'false');
+          });
+          quizActionBtn.disabled = false;
+        });
+      });
+
+      quizActionBtn.addEventListener('click', function () {
+        if (checked) {
+          resetQuizDemo();
+          return;
+        }
+        if (selectedIdx === null) return;
+
+        checked = true;
+        var isCorrect = selectedIdx === CORRECT_INDEX;
+
+        quizOpts.forEach(function (o, i) {
+          o.disabled = true;
+          o.classList.remove('is-selected');
+          if (i === CORRECT_INDEX) {
+            o.classList.add('is-correct');
+          } else if (i === selectedIdx && !isCorrect) {
+            o.classList.add('is-wrong');
+          }
+        });
+
+        // Reinicia a animação CSS para disparar a cada verificação
+        quizOptionsWrap.classList.remove('anim-correct', 'anim-wrong');
+        void quizOptionsWrap.offsetWidth;
+        quizOptionsWrap.classList.add(isCorrect ? 'anim-correct' : 'anim-wrong');
+
+        quizFooter.classList.toggle('state-correct', isCorrect);
+        quizFooter.classList.toggle('state-wrong', !isCorrect);
+        quizFeedbackTitle.textContent = isCorrect
+          ? '✓ Resposta certa!'
+          : 'Vamos revisar juntos';
+        quizRepeatNote.hidden = isCorrect;
+        quizFeedbackPanel.hidden = false;
+
+        if (isCorrect) {
+          quizCounter.textContent = '1 / 10 dominadas';
+          quizProgressFill.style.width = '10%';
+          quizActionBtn.textContent = 'Responder novamente';
+          quizActionBtn.classList.add('variant-success');
+        } else {
+          quizActionBtn.textContent = 'Tentar novamente';
+          quizActionBtn.classList.remove('variant-success');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
