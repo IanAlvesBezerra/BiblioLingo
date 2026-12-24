@@ -5,7 +5,7 @@ import { getSupabaseClient } from '@/src/services/supabaseClient';
 
 export interface FriendLookupResult {
   found: boolean;
-  reason?: 'not_authenticated' | 'not_found' | 'self' | 'error';
+  reason?: 'not_authenticated' | 'not_found' | 'self' | 'rate_limited' | 'error';
   user?: {
     user_id: string;
     display_name: string | null;
@@ -265,6 +265,13 @@ export async function sendGentleNudge(
           ok: false,
           status: 'already_nudged_today',
           errorMessage: 'Você já enviou um lembrete gentil para este amigo hoje.',
+        };
+      }
+      if (error.code === 'P0001') {
+        return {
+          ok: false,
+          status: 'rate_limited',
+          errorMessage: 'Você atingiu o limite diário de lembretes. Tente novamente amanhã.',
         };
       }
       return { ok: false, errorMessage: 'Não foi possível enviar o lembrete agora.' };

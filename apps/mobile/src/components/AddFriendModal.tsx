@@ -90,6 +90,11 @@ export function AddFriendModal({
       if (!res.found) {
         if (res.reason === 'self') {
           setFeedback({ type: 'error', text: 'Esse é o seu próprio código de amigo.' });
+        } else if (res.reason === 'rate_limited') {
+          setFeedback({
+            type: 'error',
+            text: 'Muitas buscas seguidas. Aguarde alguns minutos e tente novamente.',
+          });
         } else {
           setFeedback({
             type: 'error',
