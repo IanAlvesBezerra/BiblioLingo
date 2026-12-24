@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   Share,
@@ -12,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TactileButton } from '@/src/components/TactileButton';
 import { UserAvatar } from '@/src/components/UserAvatar';
 import {
@@ -40,6 +40,8 @@ export function AddFriendModal({
 }: AddFriendModalProps) {
   const theme = useAppTheme();
   const palette = theme.colors;
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const sendFriendRequest = useAppStore((s) => s.sendFriendRequest);
   const respondFriendRequest = useAppStore((s) => s.respondFriendRequest);
@@ -151,13 +153,11 @@ export function AddFriendModal({
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
       animationType="slide"
       onRequestClose={resetAndClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.backdrop}
-      >
+      <KeyboardAvoidingView behavior="padding" style={styles.backdrop}>
         <View
           style={[
             styles.sheet,
@@ -165,8 +165,12 @@ export function AddFriendModal({
           ]}
         >
           <ScrollView
+            ref={scrollRef}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={styles.content}
+            contentContainerStyle={[
+              styles.content,
+              { paddingBottom: Math.max(30, insets.bottom + 14) },
+            ]}
           >
             <View style={styles.headerRow}>
               <Text
@@ -252,6 +256,11 @@ export function AddFriendModal({
                   onChangeText={(txt) => {
                     setCodeInput(txt.toUpperCase());
                     setFeedback(null);
+                  }}
+                  onFocus={() => {
+                    setTimeout(() => {
+                      scrollRef.current?.scrollToEnd({ animated: true });
+                    }, 120);
                   }}
                   placeholder="Ex.: BL-7K4M"
                   placeholderTextColor={palette.textMuted}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -14,6 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { AppIcon } from '@/src/components/AppIcon';
 import { AvatarPickerModal } from '@/src/components/AvatarPickerModal';
@@ -92,6 +93,14 @@ function SettingsGearSvg({ size = 18, color }: { size?: number; color: string })
 export function AccountSyncCard() {
   const theme = useAppTheme();
   const palette = theme.colors;
+  const insets = useSafeAreaInsets();
+  const authScrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  const scrollAuthModalToInputs = () => {
+    setTimeout(() => {
+      authScrollRef.current?.scrollToEnd({ animated: true });
+    }, 120);
+  };
 
   const profile = useAppStore((s) => s.profile);
   const settings = useAppStore((s) => s.settings);
@@ -756,13 +765,11 @@ export function AccountSyncCard() {
       <Modal
         visible={modalVisible}
         transparent
+        statusBarTranslucent
         animationType="slide"
         onRequestClose={closeAuthModal}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.modalBackdrop}
-        >
+        <KeyboardAvoidingView behavior="padding" style={styles.modalBackdrop}>
           <View
             style={[
               styles.modalSheet,
@@ -773,8 +780,12 @@ export function AccountSyncCard() {
             ]}
           >
             <ScrollView
+              ref={authScrollRef}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={styles.modalContent}
+              contentContainerStyle={[
+                styles.modalContent,
+                { paddingBottom: Math.max(28, insets.bottom + 14) },
+              ]}
             >
               <View style={styles.rowBetween}>
                 <Text
@@ -920,6 +931,7 @@ export function AccountSyncCard() {
                   <TextInput
                     value={signupName}
                     onChangeText={setSignupName}
+                    onFocus={scrollAuthModalToInputs}
                     placeholder="Como gostaria de ser chamado?"
                     placeholderTextColor={palette.textMuted}
                     maxLength={60}
@@ -949,6 +961,7 @@ export function AccountSyncCard() {
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
+                  onFocus={scrollAuthModalToInputs}
                   placeholder="voce@exemplo.com"
                   placeholderTextColor={palette.textMuted}
                   autoCapitalize="none"
@@ -1001,6 +1014,7 @@ export function AccountSyncCard() {
                   <TextInput
                     value={password}
                     onChangeText={setPassword}
+                    onFocus={scrollAuthModalToInputs}
                     placeholder="Mínimo de 6 caracteres"
                     placeholderTextColor={palette.textMuted}
                     secureTextEntry

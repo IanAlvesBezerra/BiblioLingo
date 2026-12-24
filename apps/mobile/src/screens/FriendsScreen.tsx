@@ -588,7 +588,7 @@ export default function FriendsScreen() {
                           {friend.duo?.current_streak ?? 0}
                         </Text>
                       </View>
-                      <ChevronRightIcon color={palette.primary} size={16} />
+                      <ChevronRightIcon color={palette.textMuted} size={17} />
                     </Pressable>
                   );
                 })}
@@ -753,17 +753,7 @@ export default function FriendsScreen() {
                           </Text>
                         </View>
 
-                        <View
-                          style={[
-                            styles.profileChevronBadge,
-                            {
-                              backgroundColor: palette.surfaceMuted,
-                              borderColor: palette.border,
-                            },
-                          ]}
-                        >
-                          <ChevronRightIcon color={palette.primary} size={15} />
-                        </View>
+                        <ChevronRightIcon color={palette.textMuted} size={18} />
                       </Pressable>
 
                       {!doneToday && (
@@ -910,7 +900,7 @@ export default function FriendsScreen() {
                   {entry.weekly_days_count} {entry.weekly_days_count === 1 ? 'dia' : 'dias'}
                 </Text>
                 {!entry.is_self && (
-                  <ChevronRightIcon color={palette.primary} size={15} />
+                  <ChevronRightIcon color={palette.textMuted} size={17} />
                 )}
               </Pressable>
             ))}
@@ -1228,15 +1218,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 14,
     paddingVertical: 14,
-  },
-  profileChevronBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
   },
   friendCardFooter: {
     borderTopWidth: 1,

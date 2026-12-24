@@ -684,6 +684,40 @@ test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois a
   assert.equal(both.mergedProfile.current_streak, 10);
   assert.equal(both.mergedProfile.longest_streak, 14); // preserva o recorde maior da nuvem!
   assert.equal(both.mergedProfile.total_xp, 530);
+
+  // Caso 3: conta recém-logada com 0 leituras/0 XP altera avatar de iniciais para preset/foto
+  const linkedZeroXpLocal = makeProfile({
+    remote_user_id: 'remote-uid-new',
+    avatar_type: 'preset',
+    avatar_value: 'dove',
+    updated_at: '2026-12-24T14:25:00.000Z',
+  });
+  const remoteInitialsOnly = {
+    user_id: 'remote-uid-new',
+    display_name: 'Maria',
+    avatar_type: 'initials' as const,
+    avatar_value: null,
+    current_streak: 0,
+    longest_streak: 0,
+    streak_freezes: 1,
+    days_toward_next_freeze: 0,
+    total_xp: 0,
+    last_completed_local_date: null,
+    streak_anchor_local_date: null,
+    last_completed_at_utc: null,
+    updated_at: '2026-12-24T14:20:00.000Z',
+  };
+  const updatedZeroXp = mergeCloudAndLocalProgress(
+    { profile: linkedZeroXpLocal, completions: [], streakEvents: [] },
+    { profile: remoteInitialsOnly, completions: [], streakEvents: [] },
+    'remote-uid-new',
+    '2026-12-24T14:25:01.000Z'
+  );
+  assert.equal(updatedZeroXp.mergedProfile.avatar_type, 'preset');
+  assert.equal(updatedZeroXp.mergedProfile.avatar_value, 'dove');
+  assert.equal(updatedZeroXp.profileToUpload.avatar_type, 'preset');
+  assert.equal(updatedZeroXp.profileToUpload.avatar_value, 'dove');
+  assert.equal(updatedZeroXp.mergedProfile.updated_at, '2026-12-24T14:25:01.000Z');
 });
 
 test('friendsEngine: normaliza código, calcula semana ISO, marcos e ordena ranking semanal por constância', () => {

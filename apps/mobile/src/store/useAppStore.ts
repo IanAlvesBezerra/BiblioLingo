@@ -586,7 +586,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const state = get();
     if (!state.profile) return;
     const normalized = rawName?.trim().replace(/\s+/g, ' ').slice(0, 60) || null;
-    const nowIso = new Date().toISOString();
+    const prevUpdatedMs = Date.parse(state.profile.updated_at || '');
+    const nowIso = new Date(
+      Math.max(Date.now(), Number.isFinite(prevUpdatedMs) ? prevUpdatedMs + 1000 : 0)
+    ).toISOString();
     await updateProfileDisplayName(state.profile.id, normalized, nowIso);
     set({
       profile: {
@@ -604,7 +607,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   updateAvatar: async (avatarType, avatarValue) => {
     const state = get();
     if (!state.profile) return;
-    const nowIso = new Date().toISOString();
+    const prevUpdatedMs = Date.parse(state.profile.updated_at || '');
+    const nowIso = new Date(
+      Math.max(Date.now(), Number.isFinite(prevUpdatedMs) ? prevUpdatedMs + 1000 : 0)
+    ).toISOString();
     await updateProfileAvatar(state.profile.id, avatarType, avatarValue, nowIso);
     set({
       profile: {

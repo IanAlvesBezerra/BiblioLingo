@@ -171,7 +171,6 @@ export function mergeCloudAndLocalProgress(
   const localAvatarValue: string | null = lp.avatar_value ?? null;
   const remoteAvatarType: AvatarType = rp?.avatar_type ?? 'initials';
   const remoteAvatarValue: string | null = rp?.avatar_value ?? null;
-  const localHasCustomAvatar = localAvatarType !== 'initials';
   const remoteHasCustomAvatar = remoteAvatarType !== 'initials';
 
   const sumMergedXp = mergedCompletions.reduce((sum, c) => sum + c.xp_earned, 0);
@@ -180,23 +179,26 @@ export function mergeCloudAndLocalProgress(
     lp.total_xp === 0 &&
     lp.current_streak === 0 &&
     lp.last_completed_local_date === null;
+  const isAlreadyLinkedSameAccount = lp.remote_user_id === remoteUserId;
 
   let mergedAvatarType: AvatarType;
   let mergedAvatarValue: string | null;
   if (!rp) {
     mergedAvatarType = localAvatarType;
     mergedAvatarValue = localAvatarValue;
-  } else if (localIsFresh) {
-    mergedAvatarType = remoteAvatarType;
-    mergedAvatarValue = remoteAvatarValue;
-  } else if (
-    lp.remote_user_id !== remoteUserId &&
-    !localHasCustomAvatar &&
-    remoteHasCustomAvatar
-  ) {
-    mergedAvatarType = remoteAvatarType;
-    mergedAvatarValue = remoteAvatarValue;
-  } else if (lp.updated_at >= rp.updated_at) {
+  } else if (!isAlreadyLinkedSameAccount) {
+    // Primeiro login neste aparelho: restaura avatar remoto se customizado,
+    // senão preserva um avatar escolhido localmente antes de logar.
+    if (remoteHasCustomAvatar) {
+      mergedAvatarType = remoteAvatarType;
+      mergedAvatarValue = remoteAvatarValue;
+    } else {
+      mergedAvatarType = localAvatarType;
+      mergedAvatarValue = localAvatarValue;
+    }
+  } else if (lp.updated_at >= (rp.updated_at || '')) {
+    // Aparelho já vinculado à mesma conta: edição local mais recente sempre vence,
+    // mesmo quando o usuário ainda tem 0 XP / 0 leituras concluídas.
     mergedAvatarType = localAvatarType;
     mergedAvatarValue = localAvatarValue;
   } else {
@@ -235,7 +237,10 @@ export function mergeCloudAndLocalProgress(
       last_completed_local_date: rp.last_completed_local_date,
       streak_anchor_local_date: rp.streak_anchor_local_date,
       last_completed_at_utc: rp.last_completed_at_utc,
-      updated_at: rp.updated_at || syncedAtUtc,
+      updated_at:
+        isAlreadyLinkedSameAccount && lp.updated_at >= (rp.updated_at || '')
+          ? syncedAtUtc
+          : rp.updated_at || syncedAtUtc,
       synced_at: syncedAtUtc,
     };
   } else {
