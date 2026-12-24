@@ -308,10 +308,12 @@ export function AccountSyncCard() {
 
       setPassword('');
       setModalVisible(false);
-      Alert.alert(
-        'Conta conectada!',
-        'Seu progresso local e da nuvem foram sincronizados com sucesso.'
-      );
+      if (!res.conflictPending) {
+        Alert.alert(
+          'Conta conectada!',
+          'Seu progresso local e da nuvem foram sincronizados com sucesso.'
+        );
+      }
     } finally {
       resetCaptcha();
       setSubmitting(false);
@@ -334,10 +336,12 @@ export function AccountSyncCard() {
         return;
       }
       setModalVisible(false);
-      Alert.alert(
-        'Conectado com Google!',
-        'Seu progresso local e da nuvem foram sincronizados com sucesso.'
-      );
+      if (!res.conflictPending) {
+        Alert.alert(
+          'Conectado com Google!',
+          'Seu progresso local e da nuvem foram sincronizados com sucesso.'
+        );
+      }
     } finally {
       resetCaptcha();
       setGoogleLoading(false);

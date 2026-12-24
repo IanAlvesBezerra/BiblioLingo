@@ -1,4 +1,14 @@
+import { INITIAL_STREAK_FREEZES } from './streakEngine';
 import type { AvatarType, LessonCompletion, StreakEvent, UserProfile } from './types';
+
+export interface ProgressComparisonSummary {
+  totalXp: number;
+  currentStreak: number;
+  longestStreak: number;
+  uniqueLessonsCount: number;
+  lastCompletedDate: string | null;
+  hasProgress: boolean;
+}
 
 export interface RemoteUserProfileRow {
   user_id: string;
@@ -88,6 +98,208 @@ function normalizeDisplayName(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const trimmed = raw.trim().replace(/\s+/g, ' ').slice(0, 60);
   return trimmed || null;
+}
+
+export function hasLocalProgress(local: LocalProgressInput): boolean {
+  const lp = local.profile;
+  return (
+    local.completions.length > 0 ||
+    lp.total_xp > 0 ||
+    lp.current_streak > 0 ||
+    lp.longest_streak > 0 ||
+    lp.last_completed_local_date !== null
+  );
+}
+
+export function summarizeProgressForComparison(
+  profile: {
+    total_xp: number;
+    current_streak: number;
+    longest_streak: number;
+    last_completed_local_date: string | null;
+  } | null,
+  completions: Array<{ trail_id: string; lesson_id: string }>
+): ProgressComparisonSummary {
+  const uniqueKeys = new Set<string>();
+  for (const c of completions) {
+    uniqueKeys.add(`${c.trail_id}:${c.lesson_id}`);
+  }
+  const totalXp = profile?.total_xp ?? 0;
+  const currentStreak = profile?.current_streak ?? 0;
+  const longestStreak = profile?.longest_streak ?? 0;
+  const lastCompletedDate = profile?.last_completed_local_date ?? null;
+  const uniqueLessonsCount = uniqueKeys.size;
+  const hasProgress =
+    uniqueLessonsCount > 0 ||
+    totalXp > 0 ||
+    currentStreak > 0 ||
+    longestStreak > 0 ||
+    lastCompletedDate !== null;
+
+  return {
+    totalXp,
+    currentStreak,
+    longestStreak,
+    uniqueLessonsCount,
+    lastCompletedDate,
+    hasProgress,
+  };
+}
+
+/**
+ * Verifica se o progresso salvo na conta da nuvem difere do progresso local atual.
+ * Retorna `false` quando o progresso local é 0 (neste caso aplica a nuvem automaticamente sem perguntar).
+ */
+export function isCloudProgressDifferent(
+  local: LocalProgressInput,
+  remote: RemoteProgressInput
+): boolean {
+  if (!hasLocalProgress(local)) {
+    return false;
+  }
+
+  const lp = local.profile;
+  const rp = remote.profile;
+
+  if (!rp) {
+    // Conta na nuvem ainda está zerada enquanto o aparelho local tem progresso
+    return true;
+  }
+
+  if (
+    lp.total_xp !== rp.total_xp ||
+    lp.current_streak !== rp.current_streak ||
+    lp.longest_streak !== rp.longest_streak ||
+    (lp.last_completed_local_date ?? null) !== (rp.last_completed_local_date ?? null)
+  ) {
+    return true;
+  }
+
+  const localLessonKeys = new Set(
+    local.completions.map((c) => `${c.trail_id}:${c.lesson_id}`)
+  );
+  const remoteLessonKeys = new Set(
+    remote.completions.map((c) => `${c.trail_id}:${c.lesson_id}`)
+  );
+
+  if (localLessonKeys.size !== remoteLessonKeys.size) {
+    return true;
+  }
+  for (const key of localLessonKeys) {
+    if (!remoteLessonKeys.has(key)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Constrói o snapshot puro da conta na nuvem (descartando integralmente o progresso local
+ * anterior do aparelho) quando o usuário opta por aplicar o progresso salvo na nuvem.
+ */
+export function buildCloudReplacementSnapshot(
+  localProfileId: string,
+  remote: RemoteProgressInput,
+  remoteUserId: string,
+  syncedAtUtc: string,
+  fallbackDisplayName?: string | null
+): {
+  profile: UserProfile;
+  completions: LessonCompletion[];
+  streakEvents: StreakEvent[];
+  profileToUpload: RemoteUserProfileRow;
+  shouldUpsertRemoteProfile: boolean;
+} {
+  const completions: LessonCompletion[] = remote.completions
+    .map((r) => ({
+      id: r.id,
+      trail_id: r.trail_id,
+      trail_category: r.trail_category,
+      lesson_id: r.lesson_id,
+      completed_local_date: r.completed_local_date,
+      completed_at_utc: r.completed_at_utc,
+      first_try_correct_count: r.first_try_correct_count,
+      xp_earned: r.xp_earned,
+      is_first_completion: r.is_first_completion,
+      synced_at: syncedAtUtc,
+    }))
+    .sort((a, b) => b.completed_at_utc.localeCompare(a.completed_at_utc));
+
+  const streakEvents: StreakEvent[] = remote.streakEvents
+    .map((r) => ({
+      id: r.id,
+      event_date: r.event_date,
+      event_type: r.event_type,
+      source_trail_category: r.source_trail_category,
+      created_at_utc: r.created_at_utc,
+      synced_at: syncedAtUtc,
+    }))
+    .sort((a, b) => b.created_at_utc.localeCompare(a.created_at_utc));
+
+  const rp = remote.profile;
+  const resolvedName =
+    normalizeDisplayName(rp?.display_name) || normalizeDisplayName(fallbackDisplayName);
+
+  const profile: UserProfile = rp
+    ? {
+        id: localProfileId,
+        remote_user_id: remoteUserId,
+        display_name: resolvedName,
+        avatar_type: rp.avatar_type ?? 'initials',
+        avatar_value: rp.avatar_value ?? null,
+        current_streak: rp.current_streak,
+        longest_streak: Math.max(rp.longest_streak, rp.current_streak),
+        streak_freezes: rp.streak_freezes,
+        days_toward_next_freeze: rp.days_toward_next_freeze,
+        total_xp: rp.total_xp,
+        last_completed_local_date: rp.last_completed_local_date,
+        streak_anchor_local_date: rp.streak_anchor_local_date,
+        last_completed_at_utc: rp.last_completed_at_utc,
+        updated_at: rp.updated_at || syncedAtUtc,
+        synced_at: syncedAtUtc,
+      }
+    : {
+        id: localProfileId,
+        remote_user_id: remoteUserId,
+        display_name: resolvedName,
+        avatar_type: 'initials',
+        avatar_value: null,
+        current_streak: 0,
+        longest_streak: 0,
+        streak_freezes: INITIAL_STREAK_FREEZES,
+        days_toward_next_freeze: 0,
+        total_xp: 0,
+        last_completed_local_date: null,
+        streak_anchor_local_date: null,
+        last_completed_at_utc: null,
+        updated_at: syncedAtUtc,
+        synced_at: syncedAtUtc,
+      };
+
+  const profileToUpload: RemoteUserProfileRow = {
+    user_id: remoteUserId,
+    display_name: profile.display_name,
+    avatar_type: profile.avatar_type,
+    avatar_value: profile.avatar_value,
+    current_streak: profile.current_streak,
+    longest_streak: profile.longest_streak,
+    streak_freezes: profile.streak_freezes,
+    days_toward_next_freeze: profile.days_toward_next_freeze,
+    total_xp: profile.total_xp,
+    last_completed_local_date: profile.last_completed_local_date,
+    streak_anchor_local_date: profile.streak_anchor_local_date,
+    last_completed_at_utc: profile.last_completed_at_utc,
+    updated_at: profile.updated_at,
+  };
+
+  return {
+    profile,
+    completions,
+    streakEvents,
+    profileToUpload,
+    shouldUpsertRemoteProfile: !rp,
+  };
 }
 
 export function mergeCloudAndLocalProgress(

@@ -5,12 +5,15 @@ import { Platform } from 'react-native';
 import {
   applySyncedSnapshot,
   clearRemoteUserLink,
+  replaceLocalWithSyncedSnapshot,
 } from '@/src/db/repository';
 import { evaluateAchievements } from '@/src/domain/achievementsEngine';
 import {
+  buildCloudReplacementSnapshot,
   mergeCloudAndLocalProgress,
   type LocalProgressInput,
   type RemoteLessonCompletionRow,
+  type RemoteProgressInput,
   type RemoteStreakEventRow,
   type RemoteUserProfileRow,
 } from '@/src/domain/cloudSyncEngine';
@@ -69,6 +72,7 @@ export interface AuthActionResult {
   ok: boolean;
   account?: AuthAccount;
   needsEmailConfirmation?: boolean;
+  conflictPending?: boolean;
   cancelled?: boolean;
   errorMessage?: string;
 }
@@ -79,7 +83,16 @@ export type CloudSyncStatus =
   | 'not_signed_in'
   | 'paused'
   | 'throttled'
+  | 'conflict_pending'
   | 'offline_or_error';
+
+export interface RemoteProgressFetchResult {
+  status: 'ok' | 'not_configured' | 'not_signed_in' | 'offline_or_error';
+  userId?: string;
+  fallbackDisplayName?: string | null;
+  remote?: RemoteProgressInput;
+  errorMessage?: string;
+}
 
 export interface CloudSyncResult {
   status: CloudSyncStatus;
@@ -688,6 +701,166 @@ export async function signOutAccount(localProfileId?: string): Promise<void> {
   }
   if (localProfileId) {
     await clearRemoteUserLink(localProfileId);
+  }
+}
+
+/**
+ * Lê o snapshot atual da conta logada na nuvem sem alterar nada local ou remotamente.
+ * Usado logo após o login para detectar divergência entre progresso local e progresso da conta.
+ */
+export async function fetchRemoteProgressSnapshot(): Promise<RemoteProgressFetchResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { status: 'not_configured' };
+  }
+
+  try {
+    const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+    const user = sessionData.session?.user;
+    if (sessionErr || !user) {
+      return { status: 'not_signed_in' };
+    }
+
+    const userId = user.id;
+    const [profileRes, completionsRes, eventsRes] = await Promise.all([
+      client
+        .from('user_profiles')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle<RemoteUserProfileRow>(),
+      client
+        .from('lesson_completions')
+        .select('*')
+        .eq('user_id', userId)
+        .order('completed_at_utc', { ascending: false })
+        .returns<RemoteLessonCompletionRow[]>(),
+      client
+        .from('streak_events')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at_utc', { ascending: false })
+        .limit(200)
+        .returns<RemoteStreakEventRow[]>(),
+    ]);
+
+    if (profileRes.error || completionsRes.error || eventsRes.error) {
+      const errMsg =
+        profileRes.error?.message ||
+        completionsRes.error?.message ||
+        eventsRes.error?.message;
+      return { status: 'offline_or_error', errorMessage: errMsg };
+    }
+
+    return {
+      status: 'ok',
+      userId,
+      fallbackDisplayName: extractUserDisplayName(user),
+      remote: {
+        profile: profileRes.data ?? null,
+        completions: completionsRes.data ?? [],
+        streakEvents: eventsRes.data ?? [],
+      },
+    };
+  } catch (err) {
+    return {
+      status: 'offline_or_error',
+      errorMessage: err instanceof Error ? err.message : 'Erro de conexão.',
+    };
+  }
+}
+
+/**
+ * Aplica exclusivamente o progresso salvo na nuvem para a conta logada,
+ * substituindo integralmente os dados locais do aparelho (sem mesclar leituras locais).
+ */
+export async function applyRemoteCloudProgressOnly(
+  localProfileId: string,
+  remote: RemoteProgressInput,
+  trails: TrailBundle[] = [],
+  todayLocal: string = toLocalDateString(),
+  maxDuoStreak = 0
+): Promise<CloudSyncResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { status: 'not_configured' };
+  }
+
+  try {
+    const { data: sessionData, error: sessionErr } = await client.auth.getSession();
+    const user = sessionData.session?.user;
+    if (sessionErr || !user) {
+      return { status: 'not_signed_in' };
+    }
+
+    const userId = user.id;
+    const syncedAtUtc = new Date().toISOString();
+    const fallbackDisplayName = extractUserDisplayName(user);
+
+    const replacement = buildCloudReplacementSnapshot(
+      localProfileId,
+      remote,
+      userId,
+      syncedAtUtc,
+      fallbackDisplayName
+    );
+
+    // Se a conta ainda não tinha linha em user_profiles (conta nova zerada), inicializa zerada na nuvem
+    if (replacement.shouldUpsertRemoteProfile) {
+      const socialSummary = computeProfileSocialSummary(
+        replacement.completions,
+        trails,
+        todayLocal
+      );
+      const earnedBadgeIds = evaluateAchievements({
+        profile: replacement.profile,
+        completions: replacement.completions,
+        trails,
+        maxDuoStreak,
+      })
+        .filter((b) => b.unlocked)
+        .map((b) => b.id);
+
+      const { error: upsertErr } = await client.from('user_profiles').upsert(
+        {
+          ...replacement.profileToUpload,
+          unique_lessons_count: socialSummary.unique_lessons_count,
+          current_trail_title: socialSummary.current_trail_title,
+          current_lesson_label: socialSummary.current_lesson_label,
+          weekly_key: socialSummary.weekly_key,
+          weekly_days_count: socialSummary.weekly_days_count,
+          weekly_xp: socialSummary.weekly_xp,
+          completed_dates: socialSummary.completed_dates,
+          earned_badge_ids: earnedBadgeIds,
+        },
+        { onConflict: 'user_id' }
+      );
+      if (upsertErr) {
+        return { status: 'offline_or_error', errorMessage: upsertErr.message };
+      }
+    }
+
+    await client
+      .rpc('reconcile_my_duo_streaks', { p_today_date: todayLocal })
+      .then(() => {});
+
+    await replaceLocalWithSyncedSnapshot(
+      replacement.profile,
+      replacement.completions,
+      replacement.streakEvents
+    );
+
+    return {
+      status: 'synced',
+      profile: replacement.profile,
+      completions: replacement.completions,
+      streakEvents: replacement.streakEvents,
+      syncedAtUtc,
+    };
+  } catch (err) {
+    return {
+      status: 'offline_or_error',
+      errorMessage: err instanceof Error ? err.message : 'Erro de conexão.',
+    };
   }
 }
 

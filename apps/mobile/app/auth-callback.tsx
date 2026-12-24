@@ -17,7 +17,7 @@ export default function AuthCallbackScreen() {
     type?: string | string[];
     flow?: string | string[];
   }>();
-  const syncCloudProgress = useAppStore((s) => s.syncCloudProgress);
+  const syncAfterAuthCallback = useAppStore((s) => s.syncAfterAuthCallback);
   const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
 
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
@@ -42,14 +42,14 @@ export default function AuthCallbackScreen() {
         return;
       }
 
-      await syncCloudProgress(true).catch(() => {});
+      await syncAfterAuthCallback().catch(() => {});
     })().finally(() => {
       if (targetRoute === '/(tabs)/profile') {
         setActiveMainTab('profile');
       }
       router.replace(targetRoute);
     });
-  }, [code, type, flow, router, syncCloudProgress, setActiveMainTab]);
+  }, [code, type, flow, router, syncAfterAuthCallback, setActiveMainTab]);
 
   return (
     <View

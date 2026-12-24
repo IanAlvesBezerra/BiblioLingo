@@ -6,7 +6,12 @@ import {
   evaluateAchievements,
   generateStreakBadgeDefinitions,
 } from '../achievementsEngine';
-import { mergeCloudAndLocalProgress } from '../cloudSyncEngine';
+import {
+  buildCloudReplacementSnapshot,
+  hasLocalProgress,
+  isCloudProgressDifferent,
+  mergeCloudAndLocalProgress,
+} from '../cloudSyncEngine';
 import {
   buildFriendInviteUrl,
   buildFriendShareMessage,
@@ -718,6 +723,114 @@ test('cloudSyncEngine: restaura progresso remoto em celular novo e mescla dois a
   assert.equal(updatedZeroXp.profileToUpload.avatar_type, 'preset');
   assert.equal(updatedZeroXp.profileToUpload.avatar_value, 'dove');
   assert.equal(updatedZeroXp.mergedProfile.updated_at, '2026-12-24T14:25:01.000Z');
+});
+
+test('cloudSyncEngine: detecta divergência ao logar (exceto quando local é 0) e aplica progresso puro da nuvem', () => {
+  const zeroLocal = makeProfile();
+  const remoteWithProgress = {
+    user_id: 'uid-cloud',
+    display_name: 'Ana',
+    avatar_type: 'preset' as const,
+    avatar_value: 'olive',
+    current_streak: 5,
+    longest_streak: 8,
+    streak_freezes: 2,
+    days_toward_next_freeze: 1,
+    total_xp: 250,
+    last_completed_local_date: '2026-12-23',
+    streak_anchor_local_date: '2026-12-23',
+    last_completed_at_utc: '2026-12-23T18:00:00.000Z',
+    updated_at: '2026-12-23T18:00:00.000Z',
+  };
+  const remoteComp = {
+    id: 'r-c1',
+    user_id: 'uid-cloud',
+    trail_id: 'quem-e-jesus-joao',
+    trail_category: 'main_path' as const,
+    lesson_id: 'joao-d1',
+    completed_local_date: '2026-12-23',
+    completed_at_utc: '2026-12-23T18:00:00.000Z',
+    first_try_correct_count: 10,
+    xp_earned: 50,
+    is_first_completion: true,
+  };
+
+  // 1. Progresso local zerado -> NÃO pergunta conflito (aplica nuvem direto)
+  assert.equal(hasLocalProgress({ profile: zeroLocal, completions: [], streakEvents: [] }), false);
+  assert.equal(
+    isCloudProgressDifferent(
+      { profile: zeroLocal, completions: [], streakEvents: [] },
+      { profile: remoteWithProgress, completions: [remoteComp], streakEvents: [] }
+    ),
+    false
+  );
+
+  // 2. Progresso local idêntico ao da nuvem -> NÃO pergunta conflito
+  const matchingLocal = makeProfile({
+    current_streak: 5,
+    longest_streak: 8,
+    total_xp: 250,
+    last_completed_local_date: '2026-12-23',
+  });
+  const matchingComp = { ...remoteComp, synced_at: null };
+  assert.equal(
+    isCloudProgressDifferent(
+      { profile: matchingLocal, completions: [matchingComp], streakEvents: [] },
+      { profile: remoteWithProgress, completions: [remoteComp], streakEvents: [] }
+    ),
+    false
+  );
+
+  // 3. Progresso local > 0 e nuvem diferente -> DETECTA conflito
+  const otherLocal = makeProfile({
+    current_streak: 2,
+    longest_streak: 2,
+    total_xp: 100,
+    last_completed_local_date: '2026-12-24',
+  });
+  assert.equal(
+    isCloudProgressDifferent(
+      { profile: otherLocal, completions: [], streakEvents: [] },
+      { profile: remoteWithProgress, completions: [remoteComp], streakEvents: [] }
+    ),
+    true
+  );
+
+  // 4. Progresso local > 0 e nuvem zerada (conta nova ou sem leituras) -> DETECTA conflito
+  assert.equal(
+    isCloudProgressDifferent(
+      { profile: otherLocal, completions: [], streakEvents: [] },
+      { profile: null, completions: [], streakEvents: [] }
+    ),
+    true
+  );
+
+  // 5. Aplicar progresso puro da nuvem substitui totalmente os dados locais
+  const replaced = buildCloudReplacementSnapshot(
+    'local-id-1',
+    { profile: remoteWithProgress, completions: [remoteComp], streakEvents: [] },
+    'uid-cloud',
+    '2026-12-24T15:00:00.000Z'
+  );
+  assert.equal(replaced.profile.total_xp, 250);
+  assert.equal(replaced.profile.current_streak, 5);
+  assert.equal(replaced.profile.avatar_type, 'preset');
+  assert.equal(replaced.completions.length, 1);
+  assert.equal(replaced.shouldUpsertRemoteProfile, false);
+
+  // 6. Aplicar conta zerada da nuvem zera o progresso local sem subir lixo antigo
+  const replacedZero = buildCloudReplacementSnapshot(
+    'local-id-1',
+    { profile: null, completions: [], streakEvents: [] },
+    'uid-empty',
+    '2026-12-24T15:00:00.000Z',
+    'Maria'
+  );
+  assert.equal(replacedZero.profile.total_xp, 0);
+  assert.equal(replacedZero.profile.current_streak, 0);
+  assert.equal(replacedZero.profile.display_name, 'Maria');
+  assert.equal(replacedZero.completions.length, 0);
+  assert.equal(replacedZero.shouldUpsertRemoteProfile, true);
 });
 
 test('friendsEngine: normaliza código, calcula semana ISO, marcos e ordena ranking semanal por constância', () => {

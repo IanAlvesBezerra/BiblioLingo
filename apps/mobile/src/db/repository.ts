@@ -581,6 +581,109 @@ export async function applySyncedSnapshot(
   });
 }
 
+/**
+ * Substitui atomicamente todo o progresso local no SQLite pelo snapshot vindo da nuvem
+ * (remove conclusões, eventos de ofensiva e marcadores antigos do aparelho antes de gravar).
+ */
+export async function replaceLocalWithSyncedSnapshot(
+  profile: UserProfile,
+  completions: LessonCompletion[],
+  streakEvents: StreakEvent[]
+): Promise<void> {
+  if (Platform.OS === 'web') {
+    const snap = readWebSnapshot();
+    snap.profile = profile;
+    snap.completions = completions;
+    snap.streakEvents = streakEvents;
+    writeWebSnapshot(snap);
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.removeItem(WEB_BOOKMARKS_KEY);
+    }
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM lesson_completions');
+    await db.runAsync('DELETE FROM streak_events');
+    await db.runAsync('DELETE FROM reading_bookmarks');
+
+    await db.runAsync(
+      `UPDATE user_profile SET
+        remote_user_id = ?,
+        display_name = ?,
+        avatar_type = ?,
+        avatar_value = ?,
+        current_streak = ?,
+        longest_streak = ?,
+        streak_freezes = ?,
+        days_toward_next_freeze = ?,
+        total_xp = ?,
+        last_completed_local_date = ?,
+        streak_anchor_local_date = ?,
+        last_completed_at_utc = ?,
+        updated_at = ?,
+        synced_at = ?
+      WHERE id = ?`,
+      [
+        profile.remote_user_id,
+        profile.display_name,
+        profile.avatar_type,
+        profile.avatar_value,
+        profile.current_streak,
+        profile.longest_streak,
+        profile.streak_freezes,
+        profile.days_toward_next_freeze,
+        profile.total_xp,
+        profile.last_completed_local_date,
+        profile.streak_anchor_local_date,
+        profile.last_completed_at_utc,
+        profile.updated_at,
+        profile.synced_at,
+        profile.id,
+      ]
+    );
+
+    for (const c of completions) {
+      await db.runAsync(
+        `INSERT INTO lesson_completions (
+          id, trail_id, trail_category, lesson_id, completed_local_date,
+          completed_at_utc, first_try_correct_count, xp_earned,
+          is_first_completion, synced_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          c.id,
+          c.trail_id,
+          c.trail_category,
+          c.lesson_id,
+          c.completed_local_date,
+          c.completed_at_utc,
+          c.first_try_correct_count,
+          c.xp_earned,
+          c.is_first_completion ? 1 : 0,
+          c.synced_at,
+        ]
+      );
+    }
+
+    for (const ev of streakEvents) {
+      await db.runAsync(
+        `INSERT INTO streak_events (
+          id, event_date, event_type, source_trail_category, created_at_utc, synced_at
+        ) VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          ev.id,
+          ev.event_date,
+          ev.event_type,
+          ev.source_trail_category,
+          ev.created_at_utc,
+          ev.synced_at,
+        ]
+      );
+    }
+  });
+}
+
 export async function updateProfileDisplayName(
   profileId: string,
   displayName: string | null,

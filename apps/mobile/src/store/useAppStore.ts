@@ -15,6 +15,12 @@ import {
   type AchievementStatus,
 } from '@/src/domain/achievementsEngine';
 import {
+  isCloudProgressDifferent,
+  summarizeProgressForComparison,
+  type ProgressComparisonSummary,
+  type RemoteProgressInput,
+} from '@/src/domain/cloudSyncEngine';
+import {
   DEFAULT_CLOUD_FLAGS,
   type RemoteCloudFlags,
 } from '@/src/domain/contentSyncEngine';
@@ -38,7 +44,9 @@ import {
   type AvatarUploadResult,
 } from '@/src/services/avatarService';
 import {
+  applyRemoteCloudProgressOnly,
   deleteRemoteAccount,
+  fetchRemoteProgressSnapshot,
   getCurrentAuthAccount,
   signInWithEmailPassword,
   signInWithGoogleOAuth,
@@ -90,6 +98,13 @@ export interface StreakNotice {
   message: string;
 }
 
+export interface PendingCloudConflict {
+  account: AuthAccount;
+  remote: RemoteProgressInput;
+  localSummary: ProgressComparisonSummary;
+  cloudSummary: ProgressComparisonSummary;
+}
+
 export interface LastCompletionSummary {
   trailId: string;
   lessonId: string;
@@ -121,6 +136,7 @@ interface AppStoreState {
   authAccount: AuthAccount | null;
   cloudSyncing: boolean;
   lastCloudSyncedAt: string | null;
+  pendingCloudConflict: PendingCloudConflict | null;
   friendsOverview: FriendsOverview | null;
   friendsLoading: boolean;
   pendingInviteCode: string | null;
@@ -133,6 +149,10 @@ interface AppStoreState {
   checkForNewTrails: (silent?: boolean) => Promise<ContentSyncResult>;
   dismissContentUpdateBanner: () => void;
   syncCloudProgress: (silent?: boolean, force?: boolean) => Promise<CloudSyncResult>;
+  syncAfterAuthCallback: () => Promise<void>;
+  resolveCloudConflict: (
+    choice: 'use_cloud' | 'merge' | 'cancel'
+  ) => Promise<CloudSyncResult>;
   refreshFriends: (silent?: boolean, force?: boolean) => Promise<void>;
   setPendingInviteCode: (code: string | null) => void;
   acceptFriendInviteLink: (code: string) => Promise<FriendActionResult>;
@@ -193,6 +213,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   authAccount: null,
   cloudSyncing: false,
   lastCloudSyncedAt: null,
+  pendingCloudConflict: null,
   friendsOverview: null,
   friendsLoading: false,
   pendingInviteCode: null,
@@ -368,6 +389,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const state = get();
     if (!state.profile) {
       return { status: 'not_signed_in' };
+    }
+    if (state.pendingCloudConflict) {
+      return { status: 'conflict_pending' };
     }
     if (!state.cloudFlags.sync_enabled) {
       return {
@@ -634,10 +658,154 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     return res;
   },
 
+  syncAfterAuthCallback: async () => {
+    const account = await getCurrentAuthAccount();
+    if (!account) return;
+    set({ authAccount: account });
+
+    const state = get();
+    if (!state.profile || !state.cloudFlags.sync_enabled) {
+      return;
+    }
+
+    const remoteRes = await fetchRemoteProgressSnapshot();
+    if (remoteRes.status === 'ok' && remoteRes.remote) {
+      const localInput = {
+        profile: state.profile,
+        completions: state.completions,
+        streakEvents: state.streakEvents,
+      };
+      if (isCloudProgressDifferent(localInput, remoteRes.remote)) {
+        set({
+          pendingCloudConflict: {
+            account,
+            remote: remoteRes.remote,
+            localSummary: summarizeProgressForComparison(
+              state.profile,
+              state.completions
+            ),
+            cloudSummary: summarizeProgressForComparison(
+              remoteRes.remote.profile,
+              remoteRes.remote.completions
+            ),
+          },
+        });
+        return;
+      }
+    }
+
+    await get().syncCloudProgress(false, true);
+    const pending = get().pendingInviteCode;
+    if (pending) {
+      await get().acceptFriendInviteLink(pending);
+    }
+  },
+
+  resolveCloudConflict: async (choice) => {
+    const conflict = get().pendingCloudConflict;
+    if (!conflict) {
+      return { status: 'synced' };
+    }
+
+    if (choice === 'cancel') {
+      set({ pendingCloudConflict: null });
+      await get().signOut();
+      return { status: 'not_signed_in' };
+    }
+
+    if (choice === 'merge') {
+      set({ pendingCloudConflict: null });
+      const res = await get().syncCloudProgress(false, true);
+      const pending = get().pendingInviteCode;
+      if (pending) {
+        await get().acceptFriendInviteLink(pending);
+      }
+      return res;
+    }
+
+    // choice === 'use_cloud': substitui integralmente o progresso local pelo salvo na nuvem
+    const state = get();
+    if (!state.profile) {
+      set({ pendingCloudConflict: null });
+      return { status: 'not_signed_in' };
+    }
+
+    set({ cloudSyncing: true });
+    try {
+      const res = await applyRemoteCloudProgressOnly(
+        state.profile.id,
+        conflict.remote,
+        state.trails,
+        toLocalDateString()
+      );
+      if (
+        res.status === 'synced' &&
+        res.profile &&
+        res.completions &&
+        res.streakEvents
+      ) {
+        await saveSetting('google_avatar_prompt_dismissed', false);
+        const account = await getCurrentAuthAccount();
+        lastAutoCloudSyncMs = Date.now();
+        set((prev) => ({
+          pendingCloudConflict: null,
+          profile: res.profile ?? prev.profile,
+          completions: res.completions ?? prev.completions,
+          streakEvents: res.streakEvents ?? prev.streakEvents,
+          authAccount: account ?? conflict.account,
+          lastCloudSyncedAt: res.syncedAtUtc ?? res.profile?.synced_at ?? null,
+          settings: {
+            ...prev.settings,
+            google_avatar_prompt_dismissed: false,
+          },
+          streakNotice: null,
+          lastCompletionSummary: null,
+        }));
+        syncLocalNotifications(res.profile, res.completions, get().settings).catch(() => {});
+        get().refreshFriends(true, true).catch(() => {});
+        const pending = get().pendingInviteCode;
+        if (pending) {
+          await get().acceptFriendInviteLink(pending);
+        }
+      }
+      return res;
+    } finally {
+      set({ cloudSyncing: false });
+    }
+  },
+
   signInEmail: async (email, password, captchaToken) => {
     const res = await signInWithEmailPassword(email, password, captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
+      const state = get();
+      if (state.profile && state.cloudFlags.sync_enabled) {
+        const remoteRes = await fetchRemoteProgressSnapshot();
+        if (remoteRes.status === 'ok' && remoteRes.remote) {
+          const localInput = {
+            profile: state.profile,
+            completions: state.completions,
+            streakEvents: state.streakEvents,
+          };
+          if (isCloudProgressDifferent(localInput, remoteRes.remote)) {
+            set({
+              pendingCloudConflict: {
+                account: res.account,
+                remote: remoteRes.remote,
+                localSummary: summarizeProgressForComparison(
+                  state.profile,
+                  state.completions
+                ),
+                cloudSummary: summarizeProgressForComparison(
+                  remoteRes.remote.profile,
+                  remoteRes.remote.completions
+                ),
+              },
+            });
+            return { ...res, conflictPending: true };
+          }
+        }
+      }
       await get().syncCloudProgress(false, true);
       const pending = get().pendingInviteCode;
       if (pending) {
@@ -663,6 +831,34 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const res = await signUpWithEmailPassword(email, password, normalized, captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
+      const state = get();
+      if (state.profile && state.cloudFlags.sync_enabled) {
+        const remoteRes = await fetchRemoteProgressSnapshot();
+        if (remoteRes.status === 'ok' && remoteRes.remote) {
+          const localInput = {
+            profile: state.profile,
+            completions: state.completions,
+            streakEvents: state.streakEvents,
+          };
+          if (isCloudProgressDifferent(localInput, remoteRes.remote)) {
+            set({
+              pendingCloudConflict: {
+                account: res.account,
+                remote: remoteRes.remote,
+                localSummary: summarizeProgressForComparison(
+                  state.profile,
+                  state.completions
+                ),
+                cloudSummary: summarizeProgressForComparison(
+                  remoteRes.remote.profile,
+                  remoteRes.remote.completions
+                ),
+              },
+            });
+            return { ...res, conflictPending: true };
+          }
+        }
+      }
       await get().syncCloudProgress(false, true);
       const pending = get().pendingInviteCode;
       if (pending) {
@@ -676,6 +872,34 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const res = await signInWithGoogleOAuth(captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
+      const state = get();
+      if (state.profile && state.cloudFlags.sync_enabled) {
+        const remoteRes = await fetchRemoteProgressSnapshot();
+        if (remoteRes.status === 'ok' && remoteRes.remote) {
+          const localInput = {
+            profile: state.profile,
+            completions: state.completions,
+            streakEvents: state.streakEvents,
+          };
+          if (isCloudProgressDifferent(localInput, remoteRes.remote)) {
+            set({
+              pendingCloudConflict: {
+                account: res.account,
+                remote: remoteRes.remote,
+                localSummary: summarizeProgressForComparison(
+                  state.profile,
+                  state.completions
+                ),
+                cloudSummary: summarizeProgressForComparison(
+                  remoteRes.remote.profile,
+                  remoteRes.remote.completions
+                ),
+              },
+            });
+            return { ...res, conflictPending: true };
+          }
+        }
+      }
       await get().syncCloudProgress(false, true);
       const pending = get().pendingInviteCode;
       if (pending) {
@@ -693,6 +917,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     set({
       authAccount: null,
       lastCloudSyncedAt: null,
+      pendingCloudConflict: null,
       friendsOverview: null,
       profile: profile ? { ...profile, remote_user_id: null, synced_at: null } : null,
     });

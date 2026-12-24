@@ -23,6 +23,7 @@ import { useEffect } from 'react';
 import { ActivityIndicator, AppState, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
+import { CloudSyncConflictModal } from '@/src/components/CloudSyncConflictModal';
 import { preloadSoundEffects } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
@@ -155,6 +156,7 @@ function RootLayoutNav() {
         <Stack.Screen name="lesson/[trailId]/[lessonId]/quiz" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/complete" />
       </Stack>
+      <CloudSyncConflictModal />
     </ThemeProvider>
   );
 }
