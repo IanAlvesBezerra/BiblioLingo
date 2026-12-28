@@ -33,7 +33,7 @@ import { getSupabaseClient } from '@/src/services/supabaseClient';
 WebBrowser.maybeCompleteAuthSession();
 
 export const PRIVACY_POLICY_URL =
-  'https://ianalvesbezerra.github.io/BiblioLingo/privacidade/';
+  'https://bibliolingo.com.br/privacidade/';
 
 export interface AuthAccount {
   id: string;

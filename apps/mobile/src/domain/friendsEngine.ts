@@ -118,7 +118,7 @@ export interface WeeklyRankingEntry {
 export const STREAK_MILESTONE_DAYS = [3, 7, 14, 30, 60, 100, 365] as const;
 
 export const FRIEND_INVITE_BASE_URL =
-  'https://ianalvesbezerra.github.io/BiblioLingo/convite/';
+  'https://bibliolingo.com.br/convite/';
 
 export function normalizeFriendCodeInput(raw: string): string {
   const clean = (raw || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();

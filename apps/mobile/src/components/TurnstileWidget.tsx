@@ -3,7 +3,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { useAppTheme } from '@/src/theme/palette';
 
-const TURNSTILE_ORIGIN = 'https://ianalvesbezerra.github.io';
+const TURNSTILE_ORIGIN = 'https://bibliolingo.com.br';
 
 export interface TurnstileWidgetProps {
   siteKey: string;
@@ -90,7 +90,7 @@ function isAllowedTurnstileUrl(url: string): boolean {
 
 /**
  * Widget Cloudflare Turnstile embutido para React Native (via WebView isolada).
- * Usa a origem `https://ianalvesbezerra.github.io`, compatível com o hostname
+ * Usa a origem `https://bibliolingo.com.br`, compatível com o hostname
  * configurado no painel do Cloudflare Turnstile.
  */
 export function TurnstileWidget({

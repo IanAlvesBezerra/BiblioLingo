@@ -839,9 +839,9 @@ test('friendsEngine: normaliza código, calcula semana ISO, marcos e ordena rank
   assert.equal(normalizeFriendCodeInput(' BL7K4M '), 'BL-7K4M');
   assert.equal(
     buildFriendInviteUrl('7k4m'),
-    'https://ianalvesbezerra.github.io/BiblioLingo/convite/?code=BL-7K4M'
+    'https://bibliolingo.com.br/convite/?code=BL-7K4M'
   );
-  assert.ok(buildFriendShareMessage('7k4m').includes('https://ianalvesbezerra.github.io/BiblioLingo/convite/?code=BL-7K4M'));
+  assert.ok(buildFriendShareMessage('7k4m').includes('https://bibliolingo.com.br/convite/?code=BL-7K4M'));
 
   // 2026-12-21 (segunda) e 2026-12-23 (quarta) estão na mesma semana ISO
   const weekMon = getIsoWeekKey('2026-12-21');

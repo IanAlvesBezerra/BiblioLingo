@@ -30,7 +30,7 @@ export interface ContentSyncResult {
 }
 
 /**
- * URL base do catálogo remoto estático (ex.: https://<usuario>.github.io/BiblioLingo/content).
+ * URL base do catálogo remoto estático (ex.: https://bibliolingo.com.br/content).
  * Configurável via EXPO_PUBLIC_CONTENT_BASE_URL ou app.json -> expo.extra.contentBaseUrl.
  */
 export function getConfiguredContentBaseUrl(): string | null {
