@@ -24,10 +24,6 @@ export default function MainMapScreen() {
 
   const completions = useAppStore((s) => s.completions);
   const trails = useAppStore((s) => s.trails);
-  const streakNotice = useAppStore((s) => s.streakNotice);
-  const dismissStreakNotice = useAppStore((s) => s.dismissStreakNotice);
-  const contentUpdateBanner = useAppStore((s) => s.contentUpdateBanner);
-  const dismissContentUpdateBanner = useAppStore((s) => s.dismissContentUpdateBanner);
 
   const mainTrails = useMemo(() => filterMainPathTrails(trails), [trails]);
 
@@ -97,105 +93,6 @@ export default function MainMapScreen() {
     <View style={[styles.safe, { backgroundColor: palette.bg }]}>
       <View style={styles.bodyWrap}>
         <ScrollView nestedScrollEnabled contentContainerStyle={styles.scrollContent}>
-          {/* Aviso de novas trilhas baixadas em segundo plano */}
-          {contentUpdateBanner && (
-            <View
-              style={[
-                styles.noticeCard,
-                {
-                  borderRadius: 16,
-                  backgroundColor: palette.successSoft,
-                  borderColor: palette.success,
-                },
-              ]}
-            >
-              <View style={{ flex: 1, gap: 2 }}>
-                <View style={styles.inlineTitleRow}>
-                  <AppIcon name="sparkles" size={22} />
-                  <Text
-                    style={[
-                      styles.noticeTitle,
-                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                    ]}
-                  >
-                    Novidades no catálogo
-                  </Text>
-                </View>
-                <Text
-                  style={[
-                    styles.noticeBody,
-                    { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                  ]}
-                >
-                  {contentUpdateBanner}
-                </Text>
-              </View>
-              <Pressable onPress={dismissContentUpdateBanner} style={styles.dismissBtn}>
-                <Text
-                  style={[
-                    styles.dismissText,
-                    { color: palette.text, fontFamily: theme.fonts.uiBold },
-                  ]}
-                >
-                  OK
-                </Text>
-              </Pressable>
-            </View>
-          )}
-
-          {/* Aviso de Freeze ou Reset de Ofensiva */}
-          {streakNotice && (
-            <View
-              style={[
-                styles.noticeCard,
-                {
-                  borderRadius: 16,
-                  backgroundColor:
-                    streakNotice.type === 'freeze_used'
-                      ? palette.freezeSoft
-                      : palette.warningSoft,
-                  borderColor:
-                    streakNotice.type === 'freeze_used' ? palette.freeze : palette.warning,
-                },
-              ]}
-            >
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={styles.inlineTitleRow}>
-                  <AppIcon
-                    name={streakNotice.type === 'freeze_used' ? 'freeze' : 'flame'}
-                    size={22}
-                  />
-                  <Text
-                    style={[
-                      styles.noticeTitle,
-                      { color: palette.text, fontFamily: theme.fonts.headingSemiBold },
-                    ]}
-                  >
-                    {streakNotice.title}
-                  </Text>
-                </View>
-                <Text
-                  style={[
-                    styles.noticeBody,
-                    { color: palette.textMuted, fontFamily: theme.fonts.ui },
-                  ]}
-                >
-                  {streakNotice.message}
-                </Text>
-              </View>
-              <Pressable onPress={dismissStreakNotice} style={styles.dismissBtn}>
-                <Text
-                  style={[
-                    styles.dismissText,
-                    { color: palette.text, fontFamily: theme.fonts.uiBold },
-                  ]}
-                >
-                  OK
-                </Text>
-              </Pressable>
-            </View>
-          )}
-
           {/* Renderização sequencial de TODAS as trilhas do Mapa Principal */}
         {mainTrails.map((trail, trailIdx) => {
           const completedCount = trail.lessons.filter((l) =>
@@ -538,14 +435,6 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative',
   },
-  toastOverlay: {
-    position: 'absolute',
-    top: 10,
-    left: 16,
-    right: 16,
-    zIndex: 20,
-    gap: 8,
-  },
   scrollContent: {
     paddingHorizontal: 20,
     paddingVertical: 16,
@@ -555,27 +444,6 @@ const styles = StyleSheet.create({
   trailSection: {
     gap: 12,
   },
-  noticeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    borderWidth: 1.5,
-    gap: 12,
-  },
-  inlineTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  noticeTitle: { fontSize: 15, fontWeight: '800', flexShrink: 1 },
-  noticeBody: { fontSize: 13, lineHeight: 19 },
-  dismissBtn: { paddingHorizontal: 10, paddingVertical: 6 },
-  dismissText: { fontWeight: '800', fontSize: 13 },
-  dailyTitle: { fontSize: 14.5, fontWeight: '800' },
-  dailySub: { fontSize: 12.5, lineHeight: 17.5, marginTop: 2 },
-  seasonalKicker: { fontSize: 12, fontWeight: '700' },
-  seasonalTitle: { fontSize: 15, fontWeight: '700', marginTop: 2 },
-  seasonalArrow: { fontSize: 20, fontWeight: '800' },
   trailHeader: {
     padding: 20,
     gap: 6,

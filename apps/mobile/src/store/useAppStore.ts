@@ -5,9 +5,14 @@ import {
   persistProfileAndEvents,
   resetLocalData,
   saveSetting,
+  saveToastHistory,
   updateProfileAvatar,
   updateProfileDisplayName,
 } from '@/src/db/repository';
+import {
+  recordToastShown,
+  type ToastHistoryMap,
+} from '@/src/domain/toastPolicyEngine';
 import { generateUuid } from '@/src/db/uuid';
 import {
   computeBadgeFreezeReward,
@@ -133,6 +138,7 @@ interface AppStoreState {
   completions: LessonCompletion[];
   streakEvents: StreakEvent[];
   settings: AppSettings;
+  toastHistory: ToastHistoryMap;
   trails: TrailBundle[];
   contentSyncing: boolean;
   lastContentSyncResult: ContentSyncResult | null;
@@ -201,6 +207,7 @@ interface AppStoreState {
     value: AppSettings[K]
   ) => Promise<void>;
   dismissStreakNotice: () => void;
+  recordToastDisplay: (toastKey: string, nowMs?: number) => void;
   resetAllProgress: () => Promise<void>;
 }
 
@@ -213,6 +220,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   completions: [],
   streakEvents: [],
   settings: { ...DEFAULT_SETTINGS },
+  toastHistory: {},
   trails: getAllTrails(),
   contentSyncing: false,
   lastContentSyncResult: null,
@@ -282,6 +290,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       completions: snap.completions,
       streakEvents: finalEvents,
       settings: snap.settings,
+      toastHistory: snap.toastHistory,
       trails: localTrails,
       authAccount: restoredAccount,
       lastCloudSyncedAt: finalProfile.synced_at,
@@ -370,7 +379,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     try {
       const result = await syncRemoteTrailCatalog(get().trails);
       const nextBanner =
-        result.status === 'updated' && result.downloadedCount > 0
+        silent && result.status === 'updated' && result.downloadedCount > 0
           ? result.downloadedCount === 1
             ? '1 trilha nova ou atualizada já está disponível offline!'
             : `${result.downloadedCount} trilhas novas ou atualizadas já estão disponíveis offline!`
@@ -381,7 +390,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
         contentSyncing: false,
         lastContentSyncResult: result,
         cloudFlags: result.cloudFlags ?? get().cloudFlags,
-        contentUpdateBanner: silent && result.status !== 'updated' ? get().contentUpdateBanner : nextBanner,
+        contentUpdateBanner: nextBanner,
       });
 
       if (result.status === 'updated') {
@@ -1130,6 +1139,18 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   dismissStreakNotice: () => set({ streakNotice: null }),
 
+  recordToastDisplay: (toastKey, nowMs = Date.now()) => {
+    const state = get();
+    const nextHistory = recordToastShown(
+      state.toastHistory,
+      toastKey,
+      state.todayLocal,
+      nowMs
+    );
+    set({ toastHistory: nextHistory });
+    saveToastHistory(nextHistory).catch(() => {});
+  },
+
   resetAllProgress: async () => {
     const snap = await resetLocalData();
     set({
@@ -1137,6 +1158,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       completions: snap.completions,
       streakEvents: snap.streakEvents,
       settings: snap.settings,
+      toastHistory: snap.toastHistory,
+      contentUpdateBanner: null,
       streakNotice: null,
       lastCompletionSummary: null,
     });

@@ -3,6 +3,7 @@ import { getSqliteDb } from './database';
 import { generateUuid } from './uuid';
 import { INITIAL_STREAK_FREEZES, type PendingStreakEvent } from '@/src/domain/streakEngine';
 import { isValidTrailBundle } from '@/src/domain/contentSyncEngine';
+import { parseToastHistory, type ToastHistoryMap } from '@/src/domain/toastPolicyEngine';
 import type {
   AppSettings,
   AvatarType,
@@ -17,7 +18,10 @@ export interface AppSnapshot {
   completions: LessonCompletion[];
   streakEvents: StreakEvent[];
   settings: AppSettings;
+  toastHistory: ToastHistoryMap;
 }
+
+const TOAST_HISTORY_SETTING_KEY = 'toast_history_json';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   onboarding_completed: false,
@@ -74,6 +78,7 @@ function readWebSnapshot(): AppSnapshot {
         completions: parsed.completions ?? [],
         streakEvents: parsed.streakEvents ?? [],
         settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+        toastHistory: parsed.toastHistory ?? {},
       };
     }
   }
@@ -82,6 +87,7 @@ function readWebSnapshot(): AppSnapshot {
     completions: [],
     streakEvents: [],
     settings: { ...DEFAULT_SETTINGS },
+    toastHistory: {},
   };
   writeWebSnapshot(fresh);
   return fresh;
@@ -210,12 +216,14 @@ export async function loadAppSnapshot(): Promise<AppSnapshot> {
   const settingsRows = await db.getAllAsync<{ key: string; value: string }>(
     'SELECT key, value FROM user_settings'
   );
+  const toastHistoryRow = settingsRows.find((r) => r.key === TOAST_HISTORY_SETTING_KEY);
 
   return {
     profile,
     completions,
     streakEvents,
     settings: parseSettingsRows(settingsRows),
+    toastHistory: parseToastHistory(toastHistoryRow?.value),
   };
 }
 
@@ -341,6 +349,24 @@ export async function saveSetting<K extends keyof AppSettings>(
      VALUES (?, ?, ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
     [key, serialized, nowIso]
+  );
+}
+
+export async function saveToastHistory(history: ToastHistoryMap): Promise<void> {
+  const nowIso = new Date().toISOString();
+  if (Platform.OS === 'web') {
+    const snap = readWebSnapshot();
+    snap.toastHistory = history;
+    writeWebSnapshot(snap);
+    return;
+  }
+
+  const db = await getSqliteDb();
+  await db.runAsync(
+    `INSERT INTO user_settings (key, value, updated_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    [TOAST_HISTORY_SETTING_KEY, JSON.stringify(history), nowIso]
   );
 }
 

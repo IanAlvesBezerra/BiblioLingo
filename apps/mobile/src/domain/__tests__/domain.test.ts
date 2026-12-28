@@ -55,7 +55,15 @@ import {
   isValidTrailBundle,
   mergeTrailCatalogs,
 } from '../contentSyncEngine';
-import type { Question, TrailBundle, UserProfile } from '../types';
+import {
+  DEFAULT_TOAST_COOLDOWN_MS,
+  isSeasonalToastFulfilled,
+  parseToastHistory,
+  pickPendingSeasonalTrail,
+  recordToastShown,
+  shouldShowToast,
+} from '../toastPolicyEngine';
+import type { LessonCompletion, Question, TrailBundle, UserProfile } from '../types';
 
 function makeProfile(overrides: Partial<UserProfile> = {}): UserProfile {
   return {
@@ -1055,4 +1063,127 @@ test('contentSyncEngine: extractCloudFlagsFromManifest aplica defaults e respeit
   assert.equal(pausedFlags.sync_enabled, false);
   assert.equal(pausedFlags.signup_enabled, false);
   assert.equal(pausedFlags.maintenance_message, 'Em manutenção programada');
+});
+
+test('toastPolicyEngine: limita a 2x/dia, aplica cooldown entre reaberturas e reseta no dia seguinte', () => {
+  const day1 = '2026-12-28';
+  const day2 = '2026-12-29';
+  const t0800 = Date.parse('2026-12-28T11:00:00Z');
+  const t0810 = t0800 + 10 * 60 * 1000;
+  const t1159 = t0800 + DEFAULT_TOAST_COOLDOWN_MS - 60 * 1000;
+  const t1205 = t0800 + DEFAULT_TOAST_COOLDOWN_MS + 5 * 60 * 1000;
+  const t1800 = t1205 + DEFAULT_TOAST_COOLDOWN_MS + 60 * 60 * 1000;
+  const tNextDay = Date.parse('2026-12-29T11:00:00Z');
+
+  let history = parseToastHistory(null);
+  assert.deepEqual(history, {});
+  assert.deepEqual(parseToastHistory('{invalido'), {});
+
+  // 1ª exibição do dia: liberada
+  assert.equal(shouldShowToast(history, 'daily_reading', day1, t0800), true);
+  history = recordToastShown(history, 'daily_reading', day1, t0800);
+
+  // Fechou e reabriu 10min ou 3h59 depois: bloqueado pelo cooldown
+  assert.equal(shouldShowToast(history, 'daily_reading', day1, t0810), false);
+  assert.equal(shouldShowToast(history, 'daily_reading', day1, t1159), false);
+
+  // Passou o cooldown (>4h): 2ª exibição liberada
+  assert.equal(shouldShowToast(history, 'daily_reading', day1, t1205), true);
+  history = recordToastShown(history, 'daily_reading', day1, t1205);
+
+  // Mesmo passando mais de 4h depois da 2ª vez: bloqueado pelo limite máximo de 2x/dia
+  assert.equal(shouldShowToast(history, 'daily_reading', day1, t1800), false);
+
+  // Outro dia: volta a permitir e prune remove o registro antigo
+  assert.equal(shouldShowToast(history, 'daily_reading', day2, tNextDay), true);
+  history = recordToastShown(history, 'friend_activity', day2, tNextDay);
+  assert.equal(history.daily_reading, undefined);
+  assert.equal(history.friend_activity.countToday, 1);
+
+  // Serialização e restauração do SQLite preservam contagem e cooldown
+  const roundTripped = parseToastHistory(JSON.stringify(history));
+  assert.equal(shouldShowToast(roundTripped, 'friend_activity', day2, tNextDay + 5000), false);
+
+  // Se o objetivo já foi cumprido, nunca exibe mesmo na 1ª vez do dia
+  assert.equal(
+    shouldShowToast({}, 'daily_reading', day2, tNextDay, { isFulfilled: true }),
+    false
+  );
+});
+
+test('toastPolicyEngine: suprime toast sazonal se trilha foi concluída ou já lida hoje', () => {
+  const seasonalTrail: TrailBundle = {
+    id: 'advento',
+    version: 1,
+    min_app_version: '1.0.0',
+    category: 'seasonal',
+    title: 'Advento',
+    subtitle: 'Promessa',
+    theme_color: '#6E4730',
+    season_start_mmdd: '12-01',
+    season_end_mmdd: '12-31',
+    lessons: [
+      {
+        id: 'adv-1',
+        day_number: 1,
+        title: 'Dia 1',
+        estimated_minutes: 3,
+        passage: {
+          translation_id: 'blivre',
+          book: 'Isaías',
+          chapter: 9,
+          verses_range: '1-7',
+          reference_label: 'Isaías 9:1-7',
+          verses: [{ number: 1, text: 'Texto' }],
+        },
+        questions: [],
+      },
+      {
+        id: 'adv-2',
+        day_number: 2,
+        title: 'Dia 2',
+        estimated_minutes: 3,
+        passage: {
+          translation_id: 'blivre',
+          book: 'Lucas',
+          chapter: 1,
+          verses_range: '26-38',
+          reference_label: 'Lucas 1:26-38',
+          verses: [{ number: 26, text: 'Texto' }],
+        },
+        questions: [],
+      },
+    ],
+  };
+
+  const makeComp = (lessonId: string, localDate: string): LessonCompletion => ({
+    id: `c-${lessonId}`,
+    trail_id: 'advento',
+    trail_category: 'seasonal',
+    lesson_id: lessonId,
+    completed_local_date: localDate,
+    completed_at_utc: `${localDate}T12:00:00Z`,
+    first_try_correct_count: 10,
+    xp_earned: 50,
+    is_first_completion: true,
+    synced_at: null,
+  });
+
+  // Nenhuma conclusão: pendente e não cumprido
+  assert.equal(pickPendingSeasonalTrail([seasonalTrail], [])?.id, 'advento');
+  assert.equal(isSeasonalToastFulfilled(seasonalTrail, [], '2026-12-28'), false);
+
+  // Leu dia 1 hoje: objetivo sazonal do dia já cumprido
+  const readToday = [makeComp('adv-1', '2026-12-28')];
+  assert.equal(isSeasonalToastFulfilled(seasonalTrail, readToday, '2026-12-28'), true);
+
+  // Leu dia 1 ontem, mas falta dia 2: hoje volta a lembrar
+  const readYesterday = [makeComp('adv-1', '2026-12-27')];
+  assert.equal(pickPendingSeasonalTrail([seasonalTrail], readYesterday)?.id, 'advento');
+  assert.equal(isSeasonalToastFulfilled(seasonalTrail, readYesterday, '2026-12-28'), false);
+
+  // Concluiu todas as lições da sazonal: nunca mais aparece
+  const allDone = [makeComp('adv-1', '2026-12-26'), makeComp('adv-2', '2026-12-27')];
+  assert.equal(pickPendingSeasonalTrail([seasonalTrail], allDone), null);
+  assert.equal(isSeasonalToastFulfilled(seasonalTrail, allDone, '2026-12-28'), true);
 });
