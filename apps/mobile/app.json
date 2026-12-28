@@ -14,7 +14,6 @@
     "android": {
       "package": "com.ianalvesbezerra.bibliolingo",
       "versionCode": 1,
-      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#6E4730",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

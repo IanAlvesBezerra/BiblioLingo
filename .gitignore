@@ -6,6 +6,8 @@ node_modules/
 .env.local
 .env.*.local
 *firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
 
 # Expo / React Native
 .expo/
