@@ -14,6 +14,7 @@
     "android": {
       "package": "com.ianalvesbezerra.bibliolingo",
       "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#6E4730",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -64,7 +65,7 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#6E4730",
           "defaultChannel": "daily-reminders",
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": true
         }
       ],
       [

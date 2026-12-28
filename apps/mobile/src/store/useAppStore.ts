@@ -82,6 +82,11 @@ import {
   configureNotificationHandler,
   syncLocalNotifications,
 } from '@/src/services/notifications';
+import {
+  sendRemoteFriendPush,
+  syncDevicePushToken,
+  unregisterDevicePushToken,
+} from '@/src/services/pushTokenService';
 
 export type MainTabKey = 'index' | 'seasonal' | 'friends' | 'profile';
 
@@ -156,7 +161,10 @@ interface AppStoreState {
   refreshFriends: (silent?: boolean, force?: boolean) => Promise<void>;
   setPendingInviteCode: (code: string | null) => void;
   acceptFriendInviteLink: (code: string) => Promise<FriendActionResult>;
-  sendFriendRequest: (code: string) => Promise<FriendActionResult>;
+  sendFriendRequest: (
+    code: string,
+    recipientUserId?: string
+  ) => Promise<FriendActionResult>;
   respondFriendRequest: (friendshipId: string, accept: boolean) => Promise<FriendActionResult>;
   removeOrBlockFriend: (friendshipId: string, block: boolean) => Promise<FriendActionResult>;
   requestDuoStreak: (friendshipId: string) => Promise<FriendActionResult>;
@@ -288,6 +296,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       .catch(() => {})
       .finally(() => {
         if (restoredAccount && get().cloudFlags.sync_enabled) {
+          syncDevicePushToken(get().settings.social_push_enabled, false).catch(() => {});
           get()
             .syncCloudProgress(true)
             .then(() => get().refreshFriends(true))
@@ -302,7 +311,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
     const currentDate = toLocalDateString();
     if (currentDate === state.todayLocal) {
-      if (state.authAccount) {
+      if (state.authAccount && state.cloudFlags.sync_enabled) {
+        syncDevicePushToken(state.settings.social_push_enabled, false).catch(() => {});
         get().refreshFriends(true).catch(() => {});
       }
       return;
@@ -527,9 +537,15 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     return res;
   },
 
-  sendFriendRequest: async (code) => {
+  sendFriendRequest: async (code, recipientUserId) => {
     const res = await sendFriendRequestByCodeApi(code);
     if (res.ok) {
+      if (res.status === 'pending' && recipientUserId) {
+        sendRemoteFriendPush({
+          kind: 'friend_request',
+          recipientId: recipientUserId,
+        }).catch(() => {});
+      }
       await get().refreshFriends(true, true);
     }
     return res;
@@ -554,6 +570,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   requestDuoStreak: async (friendshipId) => {
     const res = await requestDuoStreakApi(friendshipId);
     if (res.ok) {
+      if (res.status === 'pending') {
+        sendRemoteFriendPush({ kind: 'duo_invite', friendshipId }).catch(() => {});
+      }
       await get().refreshFriends(true, true);
     }
     return res;
@@ -578,6 +597,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   sendNudge: async (recipientId) => {
     const res = await sendGentleNudgeApi(recipientId, toLocalDateString());
     if (res.ok) {
+      sendRemoteFriendPush({ kind: 'gentle_nudge', recipientId }).catch(() => {});
       await get().refreshFriends(true, true);
     }
     return res;
@@ -662,6 +682,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const account = await getCurrentAuthAccount();
     if (!account) return;
     set({ authAccount: account });
+    syncDevicePushToken(get().settings.social_push_enabled, false).catch(() => {});
 
     const state = get();
     if (!state.profile || !state.cloudFlags.sync_enabled) {
@@ -778,6 +799,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const res = await signInWithEmailPassword(email, password, captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
+      syncDevicePushToken(get().settings.social_push_enabled, false).catch(() => {});
       const state = get();
       if (state.profile && state.cloudFlags.sync_enabled) {
         const remoteRes = await fetchRemoteProgressSnapshot();
@@ -831,6 +853,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const res = await signUpWithEmailPassword(email, password, normalized, captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
+      syncDevicePushToken(get().settings.social_push_enabled, false).catch(() => {});
       const state = get();
       if (state.profile && state.cloudFlags.sync_enabled) {
         const remoteRes = await fetchRemoteProgressSnapshot();
@@ -872,6 +895,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const res = await signInWithGoogleOAuth(captchaToken);
     if (res.ok && res.account) {
       set({ authAccount: res.account });
+      syncDevicePushToken(get().settings.social_push_enabled, false).catch(() => {});
       const state = get();
       if (state.profile && state.cloudFlags.sync_enabled) {
         const remoteRes = await fetchRemoteProgressSnapshot();
@@ -913,6 +937,7 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
     const profile = get().profile;
     lastAutoCloudSyncMs = 0;
     lastAutoFriendsRefreshMs = 0;
+    await unregisterDevicePushToken();
     await signOutAccount(profile?.id);
     set({
       authAccount: null,
@@ -1089,6 +1114,17 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       key === 'risk_alert_enabled'
     ) {
       syncLocalNotifications(get().profile, get().completions, nextSettings).catch(() => {});
+    }
+
+    if (
+      get().authAccount &&
+      (key === 'social_push_enabled' || (key === 'reminder_enabled' && value === true))
+    ) {
+      syncDevicePushToken(
+        nextSettings.social_push_enabled,
+        key === 'social_push_enabled' && Boolean(value),
+        true
+      ).catch(() => {});
     }
   },
 

@@ -128,6 +128,7 @@ export interface AppSettings {
   reminder_enabled: boolean;
   reminder_time: string | null;
   risk_alert_enabled: boolean;
+  social_push_enabled: boolean;
   notification_prompt_dismissed: boolean;
   google_avatar_prompt_dismissed: boolean;
 }

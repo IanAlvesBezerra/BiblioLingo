@@ -1,10 +1,11 @@
 # Dependencies
 node_modules/
 
-# Environment variables (nunca commitar chaves de API)
+# Environment variables (nunca commitar chaves de API ou chaves privadas Firebase)
 .env
 .env.local
 .env.*.local
+*firebase-adminsdk*.json
 
 # Expo / React Native
 .expo/

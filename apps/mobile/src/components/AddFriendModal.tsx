@@ -128,7 +128,7 @@ export function AddFriendModal({
         return;
       }
 
-      const res = await sendFriendRequest(lookup.user.friend_code);
+      const res = await sendFriendRequest(lookup.user.friend_code, lookup.user.user_id);
       if (!res.ok) {
         setFeedback({ type: 'error', text: res.errorMessage || 'Não foi possível enviar.' });
         return;

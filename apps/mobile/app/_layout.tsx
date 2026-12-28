@@ -16,6 +16,7 @@ import {
 } from '@expo-google-fonts/lora';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
+import * as Notifications from 'expo-notifications';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -102,6 +103,37 @@ function RootLayoutNav() {
   const router = useRouter();
   const segments = useSegments();
   const onboardingCompleted = useAppStore((s) => s.settings.onboarding_completed);
+  const setActiveMainTab = useAppStore((s) => s.setActiveMainTab);
+  const refreshFriends = useAppStore((s) => s.refreshFriends);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+
+    const handleNotificationData = (data: Record<string, unknown> | undefined) => {
+      if (data?.screen === 'friends') {
+        setActiveMainTab('friends');
+        refreshFriends(true, true).catch(() => {});
+        router.replace('/(tabs)/friends');
+      }
+    };
+
+    Notifications.getLastNotificationResponseAsync()
+      .then((response) => {
+        if (response) {
+          handleNotificationData(
+            response.notification.request.content.data as Record<string, unknown> | undefined
+          );
+        }
+      })
+      .catch(() => {});
+
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      handleNotificationData(
+        response.notification.request.content.data as Record<string, unknown> | undefined
+      );
+    });
+    return () => sub.remove();
+  }, [router, setActiveMainTab, refreshFriends]);
 
   useEffect(() => {
     const inOnboarding = segments[0] === 'onboarding';

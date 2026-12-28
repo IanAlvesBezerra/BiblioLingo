@@ -9,6 +9,7 @@ import type { AppSettings, LessonCompletion, UserProfile } from '@/src/domain/ty
 import { getMainPathTrails } from '@/src/services/contentService';
 
 const CHANNEL_ID = 'daily-reminders';
+export const SOCIAL_CHANNEL_ID = 'social-friends';
 let handlerConfigured = false;
 
 export function configureNotificationHandler(): void {
@@ -29,7 +30,7 @@ export function configureNotificationHandler(): void {
   }
 }
 
-async function ensureAndroidChannel(): Promise<void> {
+export async function ensureAndroidChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
   try {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
@@ -37,6 +38,12 @@ async function ensureAndroidChannel(): Promise<void> {
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 180, 80, 180],
       lightColor: '#C89B54',
+    });
+    await Notifications.setNotificationChannelAsync(SOCIAL_CHANNEL_ID, {
+      name: 'Amigos e lembretes',
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 160, 80, 160],
+      lightColor: '#6E4730',
     });
   } catch {
     // Ignora caso não suportado
@@ -46,7 +53,7 @@ async function ensureAndroidChannel(): Promise<void> {
 export async function requestNotificationPermission(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   configureNotificationHandler();
-  await ensureAndroidChannel();
+  await ensureAndroidChannels();
 
   try {
     const current = await Notifications.getPermissionsAsync();
@@ -103,7 +110,7 @@ export async function syncLocalNotifications(
       return 0;
     }
 
-    await ensureAndroidChannel();
+    await ensureAndroidChannels();
 
     const now = new Date();
     const todayLocal = toLocalDateString(now);

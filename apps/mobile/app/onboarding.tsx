@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,9 +11,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppIcon, type AppIconName } from '@/src/components/AppIcon';
+import { AuthModal } from '@/src/components/AuthModal';
 import { TactileButton } from '@/src/components/TactileButton';
 import { ThemeToggleButton } from '@/src/components/ThemeToggleButton';
 import { filterMainPathTrails } from '@/src/services/contentService';
+import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
 
@@ -25,11 +28,17 @@ export default function OnboardingScreen() {
   const updateDisplayName = useAppStore((s) => s.updateDisplayName);
   const firstMainTrailTitle = filterMainPathTrails(trails)[0]?.title ?? 'Quem é Jesus?';
   const [nameInput, setNameInput] = useState('');
+  const [authModalVisible, setAuthModalVisible] = useState(false);
 
   const handleStart = async () => {
     if (nameInput.trim()) {
       await updateDisplayName(nameInput.trim());
     }
+    await updateSetting('onboarding_completed', true);
+    router.replace('/(tabs)');
+  };
+
+  const handleAuthenticatedFromOnboarding = async () => {
     await updateSetting('onboarding_completed', true);
     router.replace('/(tabs)');
   };
@@ -151,6 +160,28 @@ export default function OnboardingScreen() {
 
         <View style={styles.footer}>
           <TactileButton label="Começar minha jornada" onPress={handleStart} />
+          <Pressable
+            onPress={() => {
+              playBubbleSound();
+              setAuthModalVisible(true);
+            }}
+            style={({ pressed }) => [
+              styles.loginBtn,
+              {
+                borderColor: palette.primary,
+                backgroundColor: pressed ? palette.primarySoft : palette.surface,
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.loginBtnText,
+                { color: palette.primary, fontFamily: theme.fonts.uiBold },
+              ]}
+            >
+              Já tenho conta · Entrar
+            </Text>
+          </Pressable>
           <Text
             style={[
               styles.note,
@@ -162,6 +193,14 @@ export default function OnboardingScreen() {
         </View>
       </ScrollView>
       </KeyboardAvoidingView>
+
+      <AuthModal
+        visible={authModalVisible}
+        onClose={() => setAuthModalVisible(false)}
+        initialDisplayName={nameInput.trim() || null}
+        onAuthenticated={handleAuthenticatedFromOnboarding}
+        suppressSuccessAlert
+      />
     </SafeAreaView>
   );
 }
@@ -281,8 +320,20 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   footer: {
-    gap: 12,
+    gap: 10,
     marginTop: 8,
+  },
+  loginBtn: {
+    minHeight: 46,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  loginBtnText: {
+    fontSize: 14.5,
+    fontWeight: '700',
   },
   note: {
     fontSize: 13,

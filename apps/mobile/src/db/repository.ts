@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reminder_enabled: false,
   reminder_time: '20:30',
   risk_alert_enabled: true,
+  social_push_enabled: true,
   notification_prompt_dismissed: false,
   google_avatar_prompt_dismissed: false,
 };
@@ -124,6 +125,9 @@ function parseSettingsRows(rows: Array<{ key: string; value: string }>): AppSett
         break;
       case 'risk_alert_enabled':
         settings.risk_alert_enabled = row.value !== 'false';
+        break;
+      case 'social_push_enabled':
+        settings.social_push_enabled = row.value !== 'false';
         break;
       case 'notification_prompt_dismissed':
         settings.notification_prompt_dismissed = row.value === 'true';

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import { AppIcon } from '@/src/components/AppIcon';
 import { UserAvatar } from '@/src/components/UserAvatar';
 import {
@@ -88,6 +90,22 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
 
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [blockedUsers, setBlockedUsers] = useState<BlockedUserSummary[]>([]);
+  const [osNotifGranted, setOsNotifGranted] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!visible || Platform.OS === 'web') return;
+    let active = true;
+    Notifications.getPermissionsAsync()
+      .then((perm) => {
+        if (active) setOsNotifGranted(perm.granted);
+      })
+      .catch(() => {
+        if (active) setOsNotifGranted(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [visible]);
 
   useEffect(() => {
     if (!visible || !authAccount) {
@@ -130,6 +148,7 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
         return;
       }
       playBubbleSound();
+      setOsNotifGranted(true);
       if (!settings.reminder_time) {
         await updateSetting('reminder_time', DEFAULT_REMINDER_TIME);
       }
@@ -140,6 +159,25 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
 
     await updateSetting('reminder_enabled', false);
   };
+
+  const handleToggleSocialPush = async (enabled: boolean) => {
+    if (enabled) {
+      const granted = await requestNotificationPermission();
+      setOsNotifGranted(granted);
+      if (!granted) {
+        Alert.alert(
+          'Permissão necessária',
+          'Ative as notificações do BiblioLingo nas configurações do seu celular para receber avisos de amigos.'
+        );
+        return;
+      }
+      playBubbleSound();
+    }
+    await updateSetting('social_push_enabled', enabled);
+  };
+
+  const effectiveSocialPushEnabled =
+    settings.social_push_enabled && osNotifGranted !== false;
 
   const handleCheckNewTrails = async () => {
     playBubbleSound();
@@ -476,6 +514,37 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
                       thumbColor={palette.primaryOn}
                     />
                   </View>
+                </View>
+              )}
+
+              {authAccount && (
+                <View style={[styles.riskRow, { borderTopColor: palette.border }]}>
+                  <View style={{ flex: 1, paddingRight: 10 }}>
+                    <Text
+                      style={[
+                        styles.rowLabel,
+                        { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+                      ]}
+                    >
+                      Avisos de amigos (push)
+                    </Text>
+                    <Text
+                      style={[
+                        styles.mutedSmall,
+                        { color: palette.textMuted, marginTop: 2, fontFamily: theme.fonts.ui },
+                      ]}
+                    >
+                      {osNotifGranted === false
+                        ? 'Ative para liberar a permissão do Android e receber lembretes e convites de amigos'
+                        : 'Receba lembretes de leitura, pedidos de amizade e convites de dupla mesmo com o app fechado'}
+                    </Text>
+                  </View>
+                  <Switch
+                    value={effectiveSocialPushEnabled}
+                    onValueChange={handleToggleSocialPush}
+                    trackColor={{ false: palette.border, true: palette.primary }}
+                    thumbColor={palette.primaryOn}
+                  />
                 </View>
               )}
             </View>
