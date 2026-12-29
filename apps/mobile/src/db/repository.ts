@@ -796,6 +796,7 @@ export async function resetLocalData(): Promise<AppSnapshot> {
     DELETE FROM streak_events;
     DELETE FROM user_settings;
     DELETE FROM reading_bookmarks;
+    DELETE FROM auth_storage;
   `);
   return loadAppSnapshot();
 }

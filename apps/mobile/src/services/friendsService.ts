@@ -303,6 +303,33 @@ export async function fetchBlockedUsers(): Promise<BlockedUserSummary[]> {
   }
 }
 
+export async function rotateMyFriendCode(): Promise<{
+  ok: boolean;
+  friend_code?: string;
+  errorMessage?: string;
+}> {
+  const client = getSupabaseClient();
+  if (!client) return { ok: false, errorMessage: 'Serviço em nuvem indisponível.' };
+
+  try {
+    const { data, error } = await client.rpc('rotate_my_friend_code');
+    if (error || !data) {
+      return {
+        ok: false,
+        errorMessage: error?.message || 'Não foi possível gerar um novo código agora.',
+      };
+    }
+    const res = data as { ok: boolean; friend_code?: string; error?: string };
+    return {
+      ok: res.ok,
+      friend_code: res.friend_code,
+      errorMessage: res.error,
+    };
+  } catch {
+    return { ok: false, errorMessage: 'Sem conexão no momento.' };
+  }
+}
+
 export async function markReceivedInteractionsRead(interactionIds: string[]): Promise<void> {
   if (interactionIds.length === 0) return;
   const client = getSupabaseClient();

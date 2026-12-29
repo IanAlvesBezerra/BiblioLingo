@@ -66,13 +66,11 @@ export async function syncDevicePushToken(
       perms = await Notifications.requestPermissionsAsync();
     }
     if (!perms.granted) {
-      // Se o usuário desativou e já tínhamos token em cache, marca como desativado no servidor
+      // Se o usuário desativou e já tínhamos token em cache, marca como desativado via RPC segura
       if (!enabled && cachedExpoPushToken) {
-        await client
-          .from('user_push_tokens')
-          .update({ enabled: false, updated_at: new Date().toISOString() })
-          .eq('user_id', userId)
-          .eq('expo_push_token', cachedExpoPushToken);
+        await client.rpc('disable_my_push_token', {
+          p_token: cachedExpoPushToken,
+        });
       }
       return { ok: false };
     }
@@ -86,16 +84,11 @@ export async function syncDevicePushToken(
 
     cachedExpoPushToken = expoPushToken;
 
-    const { error } = await client.from('user_push_tokens').upsert(
-      {
-        user_id: userId,
-        expo_push_token: expoPushToken,
-        platform: Platform.OS,
-        enabled,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'user_id,expo_push_token' }
-    );
+    const { error } = await client.rpc('register_my_push_token', {
+      p_token: expoPushToken,
+      p_platform: Platform.OS,
+      p_enabled: enabled,
+    });
 
     if (error) {
       return { ok: false };

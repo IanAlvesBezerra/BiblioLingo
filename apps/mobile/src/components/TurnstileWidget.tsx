@@ -82,10 +82,16 @@ function buildTurnstileHtml(siteKey: string, theme: 'light' | 'dark'): string {
 
 function isAllowedTurnstileUrl(url: string): boolean {
   if (!url || url === 'about:blank') return true;
-  return (
-    url.startsWith(`${TURNSTILE_ORIGIN}`) ||
-    url.startsWith('https://challenges.cloudflare.com/')
-  );
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return false;
+    return (
+      parsed.hostname === 'bibliolingo.com.br' ||
+      parsed.hostname === 'challenges.cloudflare.com'
+    );
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -159,6 +165,10 @@ export function TurnstileWidget({
         }}
         javaScriptEnabled
         domStorageEnabled
+        allowFileAccess={false}
+        allowFileAccessFromFileURLs={false}
+        allowUniversalAccessFromFileURLs={false}
+        mixedContentMode="never"
         scrollEnabled={false}
         bounces={false}
         showsVerticalScrollIndicator={false}

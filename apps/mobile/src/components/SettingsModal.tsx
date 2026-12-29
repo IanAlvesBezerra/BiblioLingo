@@ -22,6 +22,7 @@ import {
   shiftTimeMinutes,
 } from '@/src/domain/notificationEngine';
 import type { ThemeMode } from '@/src/domain/types';
+import { signOutOtherDevices } from '@/src/services/cloudSyncService';
 import { getConfiguredContentBaseUrl } from '@/src/services/contentSyncService';
 import {
   fetchBlockedUsers,
@@ -89,6 +90,7 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
   const deleteAccount = useAppStore((s) => s.deleteAccount);
 
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [signingOutOthers, setSigningOutOthers] = useState(false);
   const [blockedUsers, setBlockedUsers] = useState<BlockedUserSummary[]>([]);
   const [osNotifGranted, setOsNotifGranted] = useState<boolean | null>(null);
 
@@ -203,6 +205,40 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
     Alert.alert(
       'Sem conexão no momento',
       'Não foi possível verificar agora, mas suas trilhas já baixadas continuam 100% disponíveis offline.'
+    );
+  };
+
+  const handleSignOutOtherDevices = () => {
+    Alert.alert(
+      'Encerrar outras sessões?',
+      'Todos os outros celulares ou navegadores conectados na sua conta serão desconectados. Este aparelho continuará conectado.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Desconectar outros',
+          style: 'destructive',
+          onPress: async () => {
+            setSigningOutOthers(true);
+            try {
+              const res = await signOutOtherDevices();
+              if (!res.ok) {
+                Alert.alert(
+                  'Não foi possível encerrar',
+                  res.errorMessage || 'Verifique sua conexão e tente novamente.'
+                );
+                return;
+              }
+              playBubbleSound();
+              Alert.alert(
+                'Sessões encerradas',
+                'Todos os outros aparelhos foram desconectados da sua conta.'
+              );
+            } finally {
+              setSigningOutOthers(false);
+            }
+          },
+        },
+      ]
     );
   };
 
@@ -757,20 +793,44 @@ export function SettingsModal({ visible, onClose }: SettingsModalProps) {
               </View>
             )}
 
-            {/* 7. Exclusão de conta (apenas quando logado) */}
+            {/* 7. Segurança e exclusão de conta (apenas quando logado) */}
             {authAccount && (
               <View
                 style={[styles.section, { borderTopColor: palette.border, borderTopWidth: 1 }]}
               >
                 <Pressable
+                  onPress={handleSignOutOtherDevices}
+                  disabled={signingOutOthers || deletingAccount}
+                  style={[
+                    styles.outlineBtn,
+                    {
+                      borderColor: palette.border,
+                      backgroundColor: palette.surfaceMuted,
+                      opacity: signingOutOthers || deletingAccount ? 0.6 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.outlineBtnText,
+                      { color: palette.text, fontFamily: theme.fonts.uiSemiBold },
+                    ]}
+                  >
+                    {signingOutOthers
+                      ? 'Encerrando outras sessões...'
+                      : 'Encerrar sessão em outros aparelhos'}
+                  </Text>
+                </Pressable>
+
+                <Pressable
                   onPress={handleDeleteAccount}
-                  disabled={deletingAccount}
+                  disabled={deletingAccount || signingOutOthers}
                   style={[
                     styles.outlineBtn,
                     {
                       borderColor: palette.error,
                       backgroundColor: palette.surface,
-                      opacity: deletingAccount ? 0.6 : 1,
+                      opacity: deletingAccount || signingOutOthers ? 0.6 : 1,
                     },
                   ]}
                 >

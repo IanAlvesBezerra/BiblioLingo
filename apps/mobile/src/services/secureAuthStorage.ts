@@ -14,6 +14,10 @@ import {
 
 const MAX_CHUNK_UTF8_BYTES = 1800;
 
+const SECURE_STORE_OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
+
 function sanitizeKey(rawKey: string): string {
   const clean = rawKey.replace(/[^A-Za-z0-9._-]/g, '_');
   return clean.length > 0 ? clean : 'supabase_auth_key';
@@ -68,48 +72,48 @@ function chunkItemKey(baseKey: string, index: number): string {
 }
 
 async function readFromSecureStore(baseKey: string): Promise<string | null> {
-  const countRaw = await SecureStore.getItemAsync(chunkCountKey(baseKey));
+  const countRaw = await SecureStore.getItemAsync(chunkCountKey(baseKey), SECURE_STORE_OPTIONS);
   if (countRaw !== null) {
     const count = Number.parseInt(countRaw, 10);
     if (!Number.isFinite(count) || count <= 0) return null;
     const parts: string[] = [];
     for (let i = 0; i < count; i += 1) {
-      const part = await SecureStore.getItemAsync(chunkItemKey(baseKey, i));
+      const part = await SecureStore.getItemAsync(chunkItemKey(baseKey, i), SECURE_STORE_OPTIONS);
       if (part === null) return null;
       parts.push(part);
     }
     return parts.join('');
   }
 
-  return SecureStore.getItemAsync(baseKey);
+  return SecureStore.getItemAsync(baseKey, SECURE_STORE_OPTIONS);
 }
 
 async function writeToSecureStore(baseKey: string, value: string): Promise<void> {
-  const prevCountRaw = await SecureStore.getItemAsync(chunkCountKey(baseKey));
+  const prevCountRaw = await SecureStore.getItemAsync(chunkCountKey(baseKey), SECURE_STORE_OPTIONS);
   const prevCount = prevCountRaw ? Number.parseInt(prevCountRaw, 10) || 0 : 0;
 
   const chunks = splitIntoUtf8Chunks(value);
   for (let i = 0; i < chunks.length; i += 1) {
-    await SecureStore.setItemAsync(chunkItemKey(baseKey, i), chunks[i]);
+    await SecureStore.setItemAsync(chunkItemKey(baseKey, i), chunks[i], SECURE_STORE_OPTIONS);
   }
-  await SecureStore.setItemAsync(chunkCountKey(baseKey), String(chunks.length));
+  await SecureStore.setItemAsync(chunkCountKey(baseKey), String(chunks.length), SECURE_STORE_OPTIONS);
 
   // Remove eventuais chunks antigos excedentes ou chave simples legada
   for (let i = chunks.length; i < prevCount; i += 1) {
-    await SecureStore.deleteItemAsync(chunkItemKey(baseKey, i)).catch(() => {});
+    await SecureStore.deleteItemAsync(chunkItemKey(baseKey, i), SECURE_STORE_OPTIONS).catch(() => {});
   }
-  await SecureStore.deleteItemAsync(baseKey).catch(() => {});
+  await SecureStore.deleteItemAsync(baseKey, SECURE_STORE_OPTIONS).catch(() => {});
 }
 
 async function deleteFromSecureStore(baseKey: string): Promise<void> {
-  const prevCountRaw = await SecureStore.getItemAsync(chunkCountKey(baseKey));
+  const prevCountRaw = await SecureStore.getItemAsync(chunkCountKey(baseKey), SECURE_STORE_OPTIONS);
   const prevCount = prevCountRaw ? Number.parseInt(prevCountRaw, 10) || 0 : 0;
 
   for (let i = 0; i < prevCount; i += 1) {
-    await SecureStore.deleteItemAsync(chunkItemKey(baseKey, i)).catch(() => {});
+    await SecureStore.deleteItemAsync(chunkItemKey(baseKey, i), SECURE_STORE_OPTIONS).catch(() => {});
   }
-  await SecureStore.deleteItemAsync(chunkCountKey(baseKey)).catch(() => {});
-  await SecureStore.deleteItemAsync(baseKey).catch(() => {});
+  await SecureStore.deleteItemAsync(chunkCountKey(baseKey), SECURE_STORE_OPTIONS).catch(() => {});
+  await SecureStore.deleteItemAsync(baseKey, SECURE_STORE_OPTIONS).catch(() => {});
 }
 
 export const secureAuthStorage = {
@@ -125,7 +129,7 @@ export const secureAuthStorage = {
         return secureValue;
       }
 
-      // Migração transparente: se a sessão estava no SQLite legado, move para Keystore/Keychain e apaga do SQLite
+      // Migração transparente unidirecional: move do SQLite legado para Keystore/Keychain e apaga do SQLite
       const legacyValue = await legacyGetItem(key);
       if (legacyValue !== null) {
         await writeToSecureStore(baseKey, legacyValue);
@@ -134,7 +138,7 @@ export const secureAuthStorage = {
       }
       return null;
     } catch {
-      return legacyGetItem(key);
+      return null;
     }
   },
 
@@ -145,12 +149,9 @@ export const secureAuthStorage = {
     }
 
     const baseKey = sanitizeKey(key);
-    try {
-      await writeToSecureStore(baseKey, value);
-      await legacyRemoveItem(key).catch(() => {});
-    } catch {
-      await legacySetItem(key, value);
-    }
+    // Nunca faz downgrade silencioso para SQLite em texto puro no mobile nativo
+    await writeToSecureStore(baseKey, value);
+    await legacyRemoveItem(key).catch(() => {});
   },
 
   async removeItem(key: string): Promise<void> {

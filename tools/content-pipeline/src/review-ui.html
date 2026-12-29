@@ -865,8 +865,14 @@
       return trail.lessons.find((l) => l.id === state.selectedLessonId) || trail.lessons[0] || null;
     }
 
+    function reviewHeaders(extra = {}) {
+      const meta = document.querySelector('meta[name="review-csrf-token"]');
+      const token = meta ? meta.getAttribute('content') || '' : '';
+      return { 'X-Review-Token': token, ...extra };
+    }
+
     async function fetchTrails(preserveSelection = true) {
-      const res = await fetch('/api/trails');
+      const res = await fetch('/api/trails', { headers: reviewHeaders() });
       const data = await res.json();
       state.trails = data.trails || [];
       state.progress = data.progress || { approvedQuestions: {} };
@@ -886,7 +892,7 @@
     async function saveTrail(trail, successMsg = 'Trilha salva com sucesso!') {
       const res = await fetch(`/api/trails/${encodeURIComponent(trail.id)}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: reviewHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(trail),
       });
       const data = await res.json();
@@ -905,7 +911,7 @@
     async function updateProgress(updates) {
       const res = await fetch('/api/review-progress', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: reviewHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ updates }),
       });
       const data = await res.json();
@@ -1594,7 +1600,10 @@
       btn.disabled = true;
       btn.textContent = 'Empacotando...';
       try {
-        const res = await fetch('/api/build-bundles', { method: 'POST' });
+        const res = await fetch('/api/build-bundles', {
+          method: 'POST',
+          headers: reviewHeaders(),
+        });
         const data = await res.json();
         document.getElementById('modal-title').textContent = data.ok
           ? '✓ Empacotamento concluído!'

@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';"
+  />
   <title>Convite de amizade · BiblioLingo</title>
   <meta name="description" content="Aceite o convite para caminhar na leitura bíblica diária juntos no BiblioLingo." />
   <meta property="og:title" content="Convite de amizade no BiblioLingo" />
@@ -178,7 +182,11 @@
       var params = new URLSearchParams(window.location.search);
       var raw = (params.get('code') || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
       var code = '';
-      if (raw.length === 4) {
+      if (raw.length === 8) {
+        code = 'BL-' + raw.slice(0, 4) + '-' + raw.slice(4);
+      } else if (raw.length === 10 && raw.indexOf('BL') === 0) {
+        code = 'BL-' + raw.slice(2, 6) + '-' + raw.slice(6);
+      } else if (raw.length === 4) {
         code = 'BL-' + raw;
       } else if (raw.length === 6 && raw.indexOf('BL') === 0) {
         code = 'BL-' + raw.slice(2);

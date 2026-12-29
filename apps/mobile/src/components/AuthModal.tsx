@@ -148,7 +148,7 @@ export function AuthModal({
         }
         playBubbleSound();
         setFormInfo(
-          'Enviamos um link de redefinição para o seu e-mail. Abra o link neste celular para escolher uma nova senha.'
+          'Se houver uma conta associada a este e-mail, enviaremos um link de redefinição. Abra o link neste celular para escolher uma nova senha.'
         );
         setAuthMode('login');
       } finally {
@@ -158,8 +158,8 @@ export function AuthModal({
       return;
     }
 
-    if (password.length < 6) {
-      setFormError('A senha precisa ter pelo menos 6 caracteres.');
+    if (password.length < 8) {
+      setFormError('A senha precisa ter pelo menos 8 caracteres.');
       return;
     }
 
@@ -177,7 +177,7 @@ export function AuthModal({
 
       if (res.needsEmailConfirmation) {
         setFormInfo(
-          'Conta criada! Verifique sua caixa de entrada e clique no link de confirmação para ativar seu login.'
+          'Verifique sua caixa de entrada e clique no link enviado para ativar sua conta.'
         );
         setAuthMode('login');
         return;
@@ -483,7 +483,7 @@ export function AuthModal({
                   value={password}
                   onChangeText={setPassword}
                   onFocus={scrollAuthModalToInputs}
-                  placeholder="Mínimo de 6 caracteres"
+                  placeholder="Mínimo de 8 caracteres"
                   placeholderTextColor={palette.textMuted}
                   secureTextEntry
                   textContentType={authMode === 'signup' ? 'newPassword' : 'password'}

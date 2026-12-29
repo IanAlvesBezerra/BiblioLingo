@@ -34,8 +34,8 @@ export default function ResetPasswordScreen() {
 
   const handleSave = async () => {
     setErrorText(null);
-    if (password.length < 6) {
-      setErrorText('A nova senha precisa ter pelo menos 6 caracteres.');
+    if (password.length < 8) {
+      setErrorText('A nova senha precisa ter pelo menos 8 caracteres.');
       return;
     }
     if (password !== confirmPassword) {
@@ -112,7 +112,7 @@ export default function ResetPasswordScreen() {
               <TextInput
                 value={password}
                 onChangeText={setPassword}
-                placeholder="Mínimo de 6 caracteres"
+                placeholder="Mínimo de 8 caracteres"
                 placeholderTextColor={palette.textMuted}
                 secureTextEntry
                 textContentType="newPassword"

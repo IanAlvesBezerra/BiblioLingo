@@ -149,7 +149,7 @@ export async function pickCompressAndUploadAvatar(
       .upload(storagePath, bytes, {
         contentType: 'image/jpeg',
         upsert: true,
-        cacheControl: '31536000',
+        cacheControl: '3600',
       });
 
     if (uploadError) {
@@ -172,5 +172,24 @@ export async function pickCompressAndUploadAvatar(
       errorMessage:
         err instanceof Error ? err.message : 'Não foi possível atualizar sua foto de perfil.',
     };
+  }
+}
+
+/**
+ * Remove a foto personalizada `<user_id>/avatar.jpg` do bucket `avatars`
+ * quando o usuário troca para iniciais, avatar ilustrado ou foto do Google.
+ */
+export async function removeUploadedAvatar(): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) return;
+
+  try {
+    const { data: sessionData } = await client.auth.getSession();
+    const userId = sessionData.session?.user?.id;
+    if (!userId) return;
+
+    await client.storage.from('avatars').remove([`${userId}/avatar.jpg`]);
+  } catch {
+    // Melhor esforço — nunca bloqueia a troca de avatar local
   }
 }

@@ -17,6 +17,7 @@ import {
   renderPresetArtwork,
   type AvatarPresetId,
 } from '@/src/components/UserAvatar';
+import { removeUploadedAvatar } from '@/src/services/avatarService';
 import { playBubbleSound } from '@/src/services/soundEffects';
 import { useAppStore } from '@/src/store/useAppStore';
 import { useAppTheme } from '@/src/theme/palette';
@@ -57,12 +58,18 @@ export function AvatarPickerModal({
 
   const handleSelectInitials = async () => {
     playBubbleSound();
+    if (currentType === 'uploaded') {
+      removeUploadedAvatar().catch(() => {});
+    }
     await updateAvatar('initials', null);
     onClose();
   };
 
   const handleSelectPreset = async (presetId: AvatarPresetId) => {
     playBubbleSound();
+    if (currentType === 'uploaded') {
+      removeUploadedAvatar().catch(() => {});
+    }
     await updateAvatar('preset', presetId);
     onClose();
   };
@@ -70,6 +77,9 @@ export function AvatarPickerModal({
   const handleUseGooglePhoto = async () => {
     if (!googlePhotoUrl) return;
     playBubbleSound();
+    if (currentType === 'uploaded') {
+      removeUploadedAvatar().catch(() => {});
+    }
     await updateAvatar('google', googlePhotoUrl);
     await updateSetting('google_avatar_prompt_dismissed', true);
     onClose();

@@ -1,4 +1,5 @@
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -21,6 +22,8 @@ const PIPELINE_ROOT = path.resolve(__dirname, "..");
 
 const HOST = "127.0.0.1";
 const PORT = Number.parseInt(process.env.REVIEW_PORT || "4321", 10);
+const SESSION_TOKEN = crypto.randomBytes(24).toString("hex");
+const ALLOWED_HOSTS = new Set([`${HOST}:${PORT}`, `localhost:${PORT}`]);
 
 interface ReviewProgressMap {
   // Chave: `${trailId}::${questionId}` -> true se revisada e aprovada pelo editor
@@ -191,19 +194,38 @@ function runBuildBundles(): Promise<{ ok: boolean; output: string }> {
 }
 
 const server = http.createServer(async (req, res) => {
+  const hostHeader = (req.headers.host || "").toLowerCase();
+  if (!ALLOWED_HOSTS.has(hostHeader)) {
+    sendJson(res, 403, { error: "Host não autorizado." });
+    return;
+  }
+
   const urlObj = new URL(req.url || "/", `http://${HOST}:${PORT}`);
   const pathname = urlObj.pathname;
 
   try {
-    // 1. Página principal do painel editorial
+    // 1. Página principal do painel editorial (injeta token anti-CSRF da sessão)
     if (req.method === "GET" && pathname === "/") {
-      const html = fs.readFileSync(UI_HTML_PATH, "utf8");
+      const rawHtml = fs.readFileSync(UI_HTML_PATH, "utf8");
+      const html = rawHtml.replace(
+        "<head>",
+        `<head>\n  <meta name="review-csrf-token" content="${SESSION_TOKEN}" />`
+      );
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
       });
       res.end(html);
       return;
+    }
+
+    // Todas as rotas /api/* exigem o token anti-CSRF da sessão atual
+    if (pathname.startsWith("/api/")) {
+      const clientToken = req.headers["x-review-token"];
+      if (typeof clientToken !== "string" || clientToken !== SESSION_TOKEN) {
+        sendJson(res, 403, { error: "Token de sessão inválido ou ausente. Recarregue a página." });
+        return;
+      }
     }
 
     // 2. Listar todas as trilhas + progresso de revisão + relatório de auditoria IA

@@ -2,12 +2,14 @@
 node_modules/
 
 # Environment variables (nunca commitar chaves de API ou chaves privadas Firebase)
-.env
-.env.local
-.env.*.local
+.env*
+!.env.example
+!**/.env.example
 *firebase-adminsdk*.json
 google-services.json
 GoogleService-Info.plist
+local.properties
+secrets.gradle
 
 # Expo / React Native
 .expo/
@@ -16,9 +18,11 @@ web-build/
 expo-env.d.ts
 *.orig.*
 *.jks
+*.keystore
 *.p8
 *.p12
 *.key
+*.pem
 *.mobileprovision
 
 # Native build folders (se gerados via prebuild)

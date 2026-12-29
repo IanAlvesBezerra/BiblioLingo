@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -21,6 +22,7 @@ import {
 } from '@/src/domain/friendsEngine';
 import {
   lookupUserByFriendCode,
+  rotateMyFriendCode,
   type FriendLookupResult,
 } from '@/src/services/friendsService';
 import { playBubbleSound } from '@/src/services/soundEffects';
@@ -45,10 +47,12 @@ export function AddFriendModal({
 
   const sendFriendRequest = useAppStore((s) => s.sendFriendRequest);
   const respondFriendRequest = useAppStore((s) => s.respondFriendRequest);
+  const refreshFriends = useAppStore((s) => s.refreshFriends);
 
   const [codeInput, setCodeInput] = useState('');
   const [searching, setSearching] = useState(false);
   const [sending, setSending] = useState(false);
+  const [rotating, setRotating] = useState(false);
   const [lookup, setLookup] = useState<FriendLookupResult | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; text: string } | null>(
     null
@@ -75,10 +79,40 @@ export function AddFriendModal({
     }
   };
 
+  const handleRotateCode = () => {
+    Alert.alert(
+      'Gerar novo código de amigo?',
+      'Links ou códigos que você compartilhou antes deixarão de funcionar para novos convites. Suas amizades atuais continuam intactas.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Gerar novo código',
+          onPress: async () => {
+            setRotating(true);
+            try {
+              const res = await rotateMyFriendCode();
+              if (!res.ok) {
+                Alert.alert(
+                  'Não foi possível alterar',
+                  res.errorMessage || 'Tente novamente mais tarde.'
+                );
+                return;
+              }
+              playBubbleSound();
+              await refreshFriends(true, true).catch(() => {});
+            } finally {
+              setRotating(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleLookup = async () => {
     const normalized = normalizeFriendCodeInput(codeInput);
     if (normalized.length < 4) {
-      setFeedback({ type: 'error', text: 'Digite o código de 4 caracteres (ex.: BL-7K4M).' });
+      setFeedback({ type: 'error', text: 'Digite o código do seu amigo (ex.: BL-7K4M-9P2Q).' });
       setLookup(null);
       return;
     }
@@ -213,19 +247,24 @@ export function AddFriendModal({
               >
                 <Text
                   selectable
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   style={[
                     styles.myCodeText,
-                    { color: palette.primary, fontFamily: theme.fonts.uiBold },
+                    { color: palette.primary, fontFamily: theme.fonts.uiBold, flex: 1 },
                   ]}
                 >
                   {myFriendCode || 'Gerando...'}
                 </Text>
                 <Pressable
                   onPress={handleShareCode}
-                  disabled={!myFriendCode}
+                  disabled={!myFriendCode || rotating}
                   style={[
                     styles.shareBtn,
-                    { backgroundColor: palette.primary, opacity: myFriendCode ? 1 : 0.5 },
+                    {
+                      backgroundColor: palette.primary,
+                      opacity: myFriendCode && !rotating ? 1 : 0.5,
+                    },
                   ]}
                 >
                   <Text
@@ -238,6 +277,26 @@ export function AddFriendModal({
                   </Text>
                 </Pressable>
               </View>
+
+              {myFriendCode && (
+                <Pressable
+                  onPress={handleRotateCode}
+                  disabled={rotating}
+                  hitSlop={6}
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      color: palette.textMuted,
+                      fontFamily: theme.fonts.uiSemiBold,
+                      opacity: rotating ? 0.5 : 1,
+                    }}
+                  >
+                    {rotating ? 'Gerando novo código...' : 'Gerar novo código'}
+                  </Text>
+                </Pressable>
+              )}
             </View>
 
             {/* Buscar por código */}
@@ -262,11 +321,11 @@ export function AddFriendModal({
                       scrollRef.current?.scrollToEnd({ animated: true });
                     }, 120);
                   }}
-                  placeholder="Ex.: BL-7K4M"
+                  placeholder="Ex.: BL-7K4M-9P2Q"
                   placeholderTextColor={palette.textMuted}
                   autoCapitalize="characters"
                   autoCorrect={false}
-                  maxLength={9}
+                  maxLength={14}
                   returnKeyType="search"
                   onSubmitEditing={handleLookup}
                   style={[

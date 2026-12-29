@@ -105,17 +105,14 @@ export interface CloudSyncResult {
 
 function mapSupabaseErrorPtBR(rawMsg: string | undefined): string {
   const msg = (rawMsg || '').toLowerCase();
-  if (msg.includes('invalid login credentials')) {
-    return 'E-mail ou senha incorretos. Verifique e tente novamente.';
-  }
-  if (msg.includes('email not confirmed')) {
-    return 'Confirme seu e-mail clicando no link enviado para sua caixa de entrada.';
+  if (msg.includes('invalid login credentials') || msg.includes('email not confirmed')) {
+    return 'E-mail ou senha incorretos, ou conta aguardando confirmação por e-mail.';
   }
   if (msg.includes('user already registered')) {
-    return 'Este e-mail já está cadastrado. Tente entrar com sua senha.';
+    return 'Não foi possível concluir o cadastro com este e-mail. Se já tiver conta, tente entrar ou recuperar sua senha.';
   }
   if (msg.includes('password should be at least')) {
-    return 'A senha precisa ter pelo menos 6 caracteres.';
+    return 'A senha precisa ter pelo menos 8 caracteres.';
   }
   if (msg.includes('new password should be different')) {
     return 'Escolha uma nova senha diferente da anterior.';
@@ -370,8 +367,8 @@ export async function updateAccountPassword(
   if (!client) {
     return { ok: false, errorMessage: 'Serviço em nuvem não configurado.' };
   }
-  if (newPassword.length < 6) {
-    return { ok: false, errorMessage: 'A nova senha precisa ter pelo menos 6 caracteres.' };
+  if (newPassword.length < 8) {
+    return { ok: false, errorMessage: 'A nova senha precisa ter pelo menos 8 caracteres.' };
   }
 
   try {
@@ -379,6 +376,8 @@ export async function updateAccountPassword(
     if (error || !data.user) {
       return { ok: false, errorMessage: mapSupabaseErrorPtBR(error?.message) };
     }
+    // Revoga imediatamente sessões/refresh_tokens ativos em outros dispositivos
+    await client.auth.signOut({ scope: 'others' }).catch(() => {});
     return {
       ok: true,
       account: {
@@ -389,6 +388,26 @@ export async function updateAccountPassword(
         googlePhotoUrl: extractUserGooglePhotoUrl(data.user),
       },
     };
+  } catch (err) {
+    return {
+      ok: false,
+      errorMessage: mapSupabaseErrorPtBR(err instanceof Error ? err.message : undefined),
+    };
+  }
+}
+
+export async function signOutOtherDevices(): Promise<AuthActionResult> {
+  const client = getSupabaseClient();
+  if (!client) {
+    return { ok: false, errorMessage: 'Serviço em nuvem não configurado.' };
+  }
+
+  try {
+    const { error } = await client.auth.signOut({ scope: 'others' });
+    if (error) {
+      return { ok: false, errorMessage: mapSupabaseErrorPtBR(error.message) };
+    }
+    return { ok: true };
   } catch (err) {
     return {
       ok: false,

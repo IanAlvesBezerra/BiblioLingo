@@ -122,6 +122,12 @@ export const FRIEND_INVITE_BASE_URL =
 
 export function normalizeFriendCodeInput(raw: string): string {
   const clean = (raw || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (clean.length === 8) {
+    return `BL-${clean.slice(0, 4)}-${clean.slice(4)}`;
+  }
+  if (clean.length === 10 && clean.startsWith('BL')) {
+    return `BL-${clean.slice(2, 6)}-${clean.slice(6)}`;
+  }
   if (clean.length === 4) {
     return `BL-${clean}`;
   }
