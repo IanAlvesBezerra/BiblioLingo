@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Política de Privacidade · BiblioLingo</title>
-  <meta name="description" content="Política de Privacidade e exclusão de dados do aplicativo BiblioLingo." />
+  <meta
+    name="description"
+    content="Política de Privacidade, uso de dados, notificações e exclusão de conta do aplicativo BiblioLingo."
+  />
+  <link rel="canonical" href="https://bibliolingo.com.br/privacidade/" />
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
   <style>
     :root {
       --bg: #F7F2E8;
@@ -14,6 +19,7 @@
       --text: #2A1E17;
       --text-muted: #6C5849;
       --primary: #6E4730;
+      --accent: #D9A03B;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -25,10 +31,13 @@
         --text: #F6EFE4;
         --text-muted: #B9A89A;
         --primary: #C88D63;
+        --accent: #E2AF4E;
       }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
@@ -58,6 +67,16 @@
       gap: 8px;
     }
 
+    .back-link {
+      font-size: 14px;
+      text-decoration: none;
+      align-self: flex-start;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
     h1 {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 30px;
@@ -74,6 +93,15 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      scroll-margin-top: 24px;
+    }
+
+    section:target {
+      background: var(--surface-muted);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      margin: -4px -8px;
     }
 
     h2 {
@@ -92,7 +120,7 @@
       padding-left: 20px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .callout {
@@ -100,7 +128,11 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px 18px;
-      font-size: 14.5px;
+      font-size: 15px;
+    }
+
+    section:target .callout {
+      background: var(--surface);
     }
 
     a {
@@ -113,85 +145,112 @@
       padding-top: 16px;
       font-size: 13.5px;
       color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Política de Privacidade — BiblioLingo</h1>
+      <a class="back-link" href="../">← Voltar para bibliolingo.com.br</a>
+      <h1>Política de Privacidade do BiblioLingo</h1>
       <p class="updated">Última atualização: dezembro de 2026</p>
     </header>
 
     <section>
-      <h2>1. Compromisso com a sua privacidade</h2>
+      <h2>1. Uso offline e compromisso com seus dados</h2>
       <p>
-        O <strong>BiblioLingo</strong> é um aplicativo de leitura bíblica diária que funciona
-        em modo local (offline) sem exigir cadastro. Caso você opte por criar uma conta para
-        sincronizar seu progresso na nuvem e conectar-se com amigos, coletamos apenas o
-        mínimo necessário para esses recursos funcionarem com segurança.
+        O <strong>BiblioLingo</strong> funciona offline no seu celular sem pedir cadastro.
+        Se você decidir criar uma conta para salvar seu progresso na nuvem e se conectar com
+        amigos, guardamos apenas os dados necessários para esses recursos funcionarem.
       </p>
     </section>
 
     <section>
-      <h2>2. Dados que podem ser coletados</h2>
+      <h2>2. Quais dados podem ser coletados</h2>
       <ul>
         <li>
-          <strong>Uso sem conta (offline):</strong> nenhum dado pessoal é enviado aos nossos
-          servidores. Seu progresso, ofensiva, XP e preferências ficam salvos apenas no
-          armazenamento local do seu dispositivo.
+          <strong>Sem conta (modo offline):</strong> nenhum dado pessoal sai do seu aparelho.
+          Seu progresso, ofensiva, XP e ajustes ficam salvos apenas no banco local do celular.
         </li>
         <li>
-          <strong>Uso com conta opcional (E-mail ou Google):</strong> endereço de e-mail para
-          autenticação, nome de exibição escolhido por você e, opcionalmente, sua foto de
-          perfil (enviada da galeria/câmera ou foto do Google apenas mediante sua confirmação).
+          <strong>Com conta opcional (E-mail ou Google):</strong> endereço de e-mail para
+          entrar na conta, nome de exibição escolhido por você e, se quiser, uma foto de
+          perfil (enviada da galeria ou câmera, ou importada do Google apenas com a sua
+          confirmação).
         </li>
         <li>
           <strong>Progresso de leitura e recursos sociais:</strong> ofensiva diária, recorde,
-          XP, lições concluídas, código curto de amigo, amizades aceitas, ofensivas em dupla,
-          marcos de leitura e encorajamentos trocados com amigos.
+          XP, calendário de leituras, lições concluídas, medalhas, código de amigo, amizades
+          aceitas, ofensivas em dupla, marcos de leitura e lembretes de leitura trocados
+          entre amigos.
         </li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>3. Como usamos e protegemos seus dados</h2>
-      <ul>
-        <li>Manter o backup automático do seu progresso entre dispositivos.</li>
-        <li>Permitir que amigos aceitos acompanhem seu nome, avatar, ofensiva, trilha atual e marcos.</li>
-        <li><strong>Seu endereço de e-mail nunca é exibido</strong> a outros usuários do aplicativo.</li>
         <li>
-          Os dados são transmitidos com criptografia (HTTPS/TLS) e armazenados na
-          infraestrutura do <strong>Supabase</strong> com controle de acesso por linha (RLS).
+          <strong>Token de notificação push (opcional):</strong> quando você entra em uma
+          conta e mantém os avisos sociais ativos, o app registra o identificador técnico do
+          aparelho (Firebase Cloud Messaging / Expo Push) para entregar lembretes de amigos e
+          pedidos de amizade.
         </li>
-        <li><strong>Não vendemos seus dados</strong> e não exibimos anúncios de terceiros.</li>
       </ul>
     </section>
 
     <section>
-      <h2>4. Permissões do dispositivo</h2>
+      <h2>3. Como usamos e protegemos essas informações</h2>
       <ul>
-        <li><strong>Notificações:</strong> usadas apenas para lembretes diários locais configurados por você.</li>
-        <li><strong>Fotos e Câmera:</strong> solicitadas somente quando você escolhe definir uma foto de perfil personalizada.</li>
+        <li>Sincronizar seu backup de progresso entre aparelhos.</li>
+        <li>Mostrar aos amigos que você aceitou seu nome, avatar, ofensiva, calendário de leituras, trilha atual e marcos.</li>
+        <li>Entregar notificações push remotas de pedidos de amizade, convites em dupla e lembretes de leitura quando você mantiver essa opção ligada.</li>
+        <li><strong>Seu e-mail nunca aparece</strong> para outros usuários do aplicativo.</li>
+        <li>Os dados trafegam com criptografia HTTPS/TLS e ficam armazenados no <strong>Supabase</strong> com controle de acesso por linha (RLS).</li>
+        <li>Não vendemos dados pessoais e não exibimos anúncios de terceiros.</li>
       </ul>
     </section>
 
     <section>
+      <h2>4. Permissões do aparelho</h2>
+      <ul>
+        <li>
+          <strong>Notificações:</strong> usadas para os lembretes diários locais configurados
+          por você e, caso tenha conta e deixe a opção ativa nos Ajustes, para avisos push
+          remotos enviados por amigos.
+        </li>
+        <li>
+          <strong>Fotos e Câmera:</strong> solicitadas apenas quando você escolhe colocar ou
+          trocar sua foto de perfil.
+        </li>
+      </ul>
+    </section>
+
+    <section id="exclusao-de-conta">
       <h2>5. Exclusão de conta e dos seus dados</h2>
       <div class="callout">
-        Você pode excluir sua conta e apagar permanentemente todos os seus dados na nuvem
-        (perfil, progresso, amizades, interações e foto de perfil) a qualquer momento direto
-        no aplicativo em <strong>Perfil → Conta e Backup → Excluir minha conta</strong>.
+        <strong>Direto no aplicativo:</strong> abra <strong>Perfil → Ajustes (ícone de engrenagem) → Excluir minha conta</strong>.
+        A remoção é imediata e definitiva.
       </div>
       <p>
-        Se preferir solicitar a exclusão fora do aplicativo ou tirar dúvidas sobre privacidade,
-        entre em contato pelo e-mail
-        <a href="mailto:ianbezerra.ia@gmail.com">ianbezerra.ia@gmail.com</a>.
+        Ao excluir sua conta, apagamos permanentemente dos nossos servidores o seu cadastro
+        de autenticação, perfil, foto armazenada, histórico de leituras e ofensiva na nuvem,
+        amizades, ofensivas em dupla, lembretes sociais e tokens de notificação push.
+      </p>
+      <p>
+        <strong>Solicitação fora do aplicativo:</strong> se não tiver mais o app instalado,
+        envie um e-mail para
+        <a href="mailto:contato@bibliolingo.com.br?subject=Exclus%C3%A3o%20de%20conta%20BiblioLingo">contato@bibliolingo.com.br</a>
+        a partir do mesmo endereço usado no cadastro com o assunto
+        <em>Exclusão de conta BiblioLingo</em>. Concluímos a remoção em até 7 dias úteis e
+        confirmamos por e-mail.
       </p>
     </section>
 
     <section>
-      <h2>6. Créditos bíblicos</h2>
+      <h2>6. Contato e créditos bíblicos</h2>
+      <p>
+        Dúvidas sobre privacidade ou sobre o aplicativo podem ser enviadas para
+        <a href="mailto:contato@bibliolingo.com.br">contato@bibliolingo.com.br</a>.
+      </p>
       <p>
         Textos bíblicos da Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e
         Marco Teles, utilizados sob licença Creative Commons Atribuição Brasil (CC BY).
@@ -199,7 +258,8 @@
     </section>
 
     <footer>
-      BiblioLingo · Desenvolvido por Ian Alves Bezerra
+      <span>BiblioLingo · Desenvolvido por Ian Alves Bezerra</span>
+      <a href="mailto:contato@bibliolingo.com.br">contato@bibliolingo.com.br</a>
     </footer>
   </main>
 </body>
