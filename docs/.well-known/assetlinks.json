@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ianalvesbezerra.bibliolingo",
+      "sha256_cert_fingerprints": [
+        "72:86:A1:B8:73:7B:6E:E6:6D:4A:16:3B:A7:36:B4:B5:E6:BB:6F:EA:AE:E6:EB:1B:D1:A7:8C:9C:7A:3A:44:44"
+      ]
+    }
+  }
+]

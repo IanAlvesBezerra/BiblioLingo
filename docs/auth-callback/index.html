@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none';"
+  />
+  <title>Autenticação · BiblioLingo</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    :root {
+      --bg: #F7F2E8;
+      --surface: #FFFDF8;
+      --surface-muted: #EFE7D8;
+      --border: #E2D6C2;
+      --text: #2A1E17;
+      --text-muted: #6C5849;
+      --primary: #6E4730;
+      --primary-on: #FFFDF8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1A1512;
+        --surface: #241D18;
+        --surface-muted: #2F2620;
+        --border: #3E322A;
+        --text: #F6EFE4;
+        --text-muted: #B9A89A;
+        --primary: #C88D63;
+        --primary-on: #1A1512;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: #6E4730;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 25px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 34ch;
+    }
+
+    .primary-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: var(--primary-on);
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 50px;
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">
+      <svg width="38" height="38" viewBox="0 0 32 32" fill="none">
+        <path d="M15.6 2.8C16.5 6.3 21.8 9.2 21.8 14.2C21.8 17.5 19.2 19.8 16 19.8C12.8 19.8 10.2 17.5 10.2 14.2C10.2 10.4 13.5 7.4 14.9 4.6C15.2 4 15.4 3.4 15.6 2.8Z" fill="#FAF4E8"/>
+        <path d="M16.1 8.8C16.8 10.7 19.0 12.4 19.0 15.1C19.0 17.0 17.7 18.4 16 18.4C14.3 18.4 13.0 17.0 13.0 15.1C13.0 13.0 15.0 11.2 15.7 9.7C15.9 9.4 16.0 9.1 16.1 8.8Z" fill="#D9A03B"/>
+        <path d="M5.2 18.4C8.8 18.0 12.3 19.0 14.8 20.8V28.4C12.3 27.0 8.8 26.5 5.2 27.1V18.4Z" fill="#FAF4E8"/>
+        <path d="M26.8 18.4C23.2 18.0 19.7 19.0 17.2 20.8V28.4C19.7 27.0 23.2 26.5 26.8 27.1V18.4Z" fill="#FAF4E8"/>
+      </svg>
+    </div>
+
+    <h1 id="title">Continuar no BiblioLingo</h1>
+    <p id="subtitle">Abra este link no celular onde o BiblioLingo está instalado para concluir sua autenticação.</p>
+
+    <a id="openAppBtn" class="primary-btn hidden" href="bibliolingo://auth-callback">Abrir no BiblioLingo</a>
+    <p id="hint" class="hint">Se você abriu este link no computador, acesse o e-mail pelo seu celular com o aplicativo instalado.</p>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var rawCode = params.get('code') || '';
+      var rawType = (params.get('type') || '').toLowerCase();
+      var rawFlow = (params.get('flow') || '').toLowerCase();
+      var rawError = params.get('error_description') || params.get('error') || '';
+
+      var safeCode = /^[A-Za-z0-9._~-]{8,256}$/.test(rawCode) ? rawCode : '';
+      var allowedTypes = { recovery: true, signup: true, magiclink: true, email_change: true };
+      var safeType = allowedTypes[rawType] ? rawType : '';
+      var safeFlow = allowedTypes[rawFlow] ? rawFlow : '';
+
+      var titleEl = document.getElementById('title');
+      var subtitleEl = document.getElementById('subtitle');
+      var openBtn = document.getElementById('openAppBtn');
+      var hintEl = document.getElementById('hint');
+
+      if (rawError) {
+        titleEl.textContent = 'Link expirado ou inválido';
+        subtitleEl.textContent = 'Solicite um novo link diretamente pelo aplicativo BiblioLingo.';
+        hintEl.textContent = 'Por segurança, links de confirmação e redefinição de senha expiram após um período curto.';
+        return;
+      }
+
+      if (safeCode) {
+        var qs = new URLSearchParams();
+        qs.set('code', safeCode);
+        if (safeType) qs.set('type', safeType);
+        if (safeFlow) qs.set('flow', safeFlow);
+
+        var deepLink = 'bibliolingo://auth-callback?' + qs.toString();
+        openBtn.setAttribute('href', deepLink);
+        openBtn.classList.remove('hidden');
+        subtitleEl.textContent = 'Toque no botão abaixo para abrir o aplicativo e concluir sua verificação.';
+      }
+    })();
+  </script>
+</body>
+</html>

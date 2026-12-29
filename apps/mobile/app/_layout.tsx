@@ -136,11 +136,13 @@ function RootLayoutNav() {
   }, [router, setActiveMainTab, refreshFriends]);
 
   useEffect(() => {
-    const inOnboarding = segments[0] === 'onboarding';
+    const firstSegment = segments[0] as string | undefined;
+    const inOnboarding = firstSegment === 'onboarding';
     const inDeepLinkCallback =
-      segments[0] === 'auth-callback' ||
-      segments[0] === 'friend' ||
-      segments[0] === 'reset-password';
+      firstSegment === 'auth-callback' ||
+      firstSegment === 'friend' ||
+      firstSegment === 'convite' ||
+      firstSegment === 'reset-password';
     if (!onboardingCompleted && !inOnboarding && !inDeepLinkCallback) {
       router.replace('/onboarding');
     } else if (onboardingCompleted && inOnboarding) {
@@ -184,6 +186,7 @@ function RootLayoutNav() {
         <Stack.Screen name="auth-callback" />
         <Stack.Screen name="reset-password" />
         <Stack.Screen name="friend" />
+        <Stack.Screen name="convite" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/read" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/quiz" />
         <Stack.Screen name="lesson/[trailId]/[lessonId]/complete" />

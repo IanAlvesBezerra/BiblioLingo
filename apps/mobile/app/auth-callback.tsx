@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { completeAuthFromCode } from '@/src/services/cloudSyncService';
@@ -23,26 +23,34 @@ export default function AuthCallbackScreen() {
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
   const type = Array.isArray(params.type) ? params.type[0] : params.type;
   const flow = Array.isArray(params.flow) ? params.flow[0] : params.flow;
+  const handledRef = useRef(false);
 
   useEffect(() => {
+    if (handledRef.current) return;
+    handledRef.current = true;
+
     let targetRoute: '/reset-password' | '/(tabs)/profile' = '/(tabs)/profile';
 
     (async () => {
       let isRecovery = type === 'recovery' || flow === 'recovery';
+      let exchangedOk = false;
 
       if (typeof code === 'string' && code.length > 0) {
         const res = await completeAuthFromCode(code);
+        exchangedOk = res.ok;
         if (res.isPasswordRecovery) {
           isRecovery = true;
         }
       }
 
-      if (isRecovery) {
+      if (isRecovery && exchangedOk) {
         targetRoute = '/reset-password';
         return;
       }
 
-      await syncAfterAuthCallback().catch(() => {});
+      if (exchangedOk) {
+        await syncAfterAuthCallback().catch(() => {});
+      }
     })().finally(() => {
       if (targetRoute === '/(tabs)/profile') {
         setActiveMainTab('profile');

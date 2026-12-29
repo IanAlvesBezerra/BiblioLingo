@@ -22,6 +22,28 @@
       },
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "bibliolingo.com.br",
+              "pathPrefix": "/convite"
+            },
+            {
+              "scheme": "https",
+              "host": "bibliolingo.com.br",
+              "pathPrefix": "/auth-callback"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.FOREGROUND_SERVICE",
@@ -71,7 +93,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Permita o acesso às fotos para escolher sua foto de perfil no BiblioLingo.",
-          "cameraPermission": "Permita o acesso à câmera para tirar sua foto de perfil no BiblioLingo."
+          "cameraPermission": "Permita o acesso à câmera para tirar sua foto de perfil no BiblioLingo.",
+          "microphonePermission": false
         }
       ]
     ],

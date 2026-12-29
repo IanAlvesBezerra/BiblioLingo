@@ -278,7 +278,9 @@ async function tryNativeGoogleSignIn(
   }
 }
 
-export function getAuthRedirectUrl(): string {
+export const AUTH_CALLBACK_HTTPS_URL = 'https://bibliolingo.com.br/auth-callback';
+
+export function getAuthRedirectUrl(preferCustomSchemeForWebAuth = false): string {
   // No Expo Go, usar o prefixo exp:// para o retorno do OAuth voltar ao Expo Go
   // em vez de disparar o scheme bibliolingo:// (que abriria um APK antigo instalado).
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) {
@@ -291,7 +293,15 @@ export function getAuthRedirectUrl(): string {
       return `exp://${hostUri}/--/auth-callback`;
     }
   }
-  return Linking.createURL('auth-callback');
+  if (Platform.OS === 'web') {
+    return Linking.createURL('auth-callback');
+  }
+  // No iOS sem Universal Links, ASWebAuthenticationSession requer custom scheme no fallback OAuth web.
+  if (preferCustomSchemeForWebAuth && Platform.OS === 'ios') {
+    return Linking.createURL('auth-callback');
+  }
+  // Em builds nativos, usa HTTPS verificado (Android App Links) para mitigar scheme hijacking.
+  return AUTH_CALLBACK_HTTPS_URL;
 }
 
 /**
@@ -315,13 +325,9 @@ export async function completeAuthFromCode(
     if (!error && data.session) {
       return { ok: true, isPasswordRecovery: detectedRecovery };
     }
-    const { data: existing } = await client.auth.getSession();
-    return {
-      ok: Boolean(existing.session),
-      isPasswordRecovery: detectedRecovery,
-    };
+    return { ok: false, isPasswordRecovery: false };
   } catch {
-    return { ok: false, isPasswordRecovery: detectedRecovery };
+    return { ok: false, isPasswordRecovery: false };
   } finally {
     sub.subscription.unsubscribe();
   }
@@ -590,7 +596,7 @@ export async function signInWithGoogleOAuth(
   }
 
   try {
-    const redirectTo = getAuthRedirectUrl();
+    const redirectTo = getAuthRedirectUrl(true);
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',
       options: {
