@@ -7,7 +7,9 @@
       "namespace": "android_app",
       "package_name": "com.ianalvesbezerra.bibliolingo",
       "sha256_cert_fingerprints": [
-        "72:86:A1:B8:73:7B:6E:E6:6D:4A:16:3B:A7:36:B4:B5:E6:BB:6F:EA:AE:E6:EB:1B:D1:A7:8C:9C:7A:3A:44:44"
+        "72:86:A1:B8:73:7B:6E:E6:6D:4A:16:3B:A7:36:B4:B5:E6:BB:6F:EA:AE:E6:EB:1B:D1:A7:8C:9C:7A:3A:44:44",
+        "F9:27:6B:7F:23:FA:29:AE:9C:A3:62:A8:72:6E:8C:8B:27:77:80:F6:C9:FC:83:67:80:9A:6C:6A:6F:72:B1:CA",
+        "46:B6:9F:5D:A0:C4:5D:5A:CB:E3:EA:A3:B7:D0:2D:C0:09:B1:24:20:8F:FC:DE:39:DF:43:85:36:40:92:9F:0E"
       ]
     }
   }
