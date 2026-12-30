@@ -2,7 +2,7 @@
   "expo": {
     "name": "BiblioLingo",
     "slug": "bibliolingo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bibliolingo",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.ianalvesbezerra.bibliolingo",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#6E4730",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

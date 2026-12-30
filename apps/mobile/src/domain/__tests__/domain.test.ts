@@ -9,6 +9,7 @@ import {
 import {
   buildCloudReplacementSnapshot,
   hasLocalProgress,
+  hasRemoteProgress,
   isCloudProgressDifferent,
   mergeCloudAndLocalProgress,
 } from '../cloudSyncEngine';
@@ -804,13 +805,34 @@ test('cloudSyncEngine: detecta divergência ao logar (exceto quando local é 0) 
     true
   );
 
-  // 4. Progresso local > 0 e nuvem zerada (conta nova ou sem leituras) -> DETECTA conflito
+  // 4. Progresso local > 0 e nuvem zerada (conta nova ou perfil sem leituras) -> NÃO pergunta conflito (sobe local direto)
+  assert.equal(hasRemoteProgress({ profile: null, completions: [], streakEvents: [] }), false);
   assert.equal(
     isCloudProgressDifferent(
       { profile: otherLocal, completions: [], streakEvents: [] },
       { profile: null, completions: [], streakEvents: [] }
     ),
-    true
+    false
+  );
+  const emptyRemoteProfile = {
+    ...remoteWithProgress,
+    current_streak: 0,
+    longest_streak: 0,
+    total_xp: 0,
+    last_completed_local_date: null,
+    streak_anchor_local_date: null,
+    last_completed_at_utc: null,
+  };
+  assert.equal(
+    hasRemoteProgress({ profile: emptyRemoteProfile, completions: [], streakEvents: [] }),
+    false
+  );
+  assert.equal(
+    isCloudProgressDifferent(
+      { profile: otherLocal, completions: [], streakEvents: [] },
+      { profile: emptyRemoteProfile, completions: [], streakEvents: [] }
+    ),
+    false
   );
 
   // 5. Aplicar progresso puro da nuvem substitui totalmente os dados locais

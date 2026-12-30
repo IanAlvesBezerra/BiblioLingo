@@ -111,6 +111,17 @@ export function hasLocalProgress(local: LocalProgressInput): boolean {
   );
 }
 
+export function hasRemoteProgress(remote: RemoteProgressInput): boolean {
+  const rp = remote.profile;
+  return (
+    remote.completions.length > 0 ||
+    (rp?.total_xp ?? 0) > 0 ||
+    (rp?.current_streak ?? 0) > 0 ||
+    (rp?.longest_streak ?? 0) > 0 ||
+    (rp?.last_completed_local_date ?? null) !== null
+  );
+}
+
 export function summarizeProgressForComparison(
   profile: {
     total_xp: number;
@@ -148,13 +159,14 @@ export function summarizeProgressForComparison(
 
 /**
  * Verifica se o progresso salvo na conta da nuvem difere do progresso local atual.
- * Retorna `false` quando o progresso local é 0 (neste caso aplica a nuvem automaticamente sem perguntar).
+ * Retorna `false` quando o progresso local é 0 (aplica a nuvem direto) ou quando a
+ * conta na nuvem ainda está zerada (sobe o progresso local direto sem perguntar).
  */
 export function isCloudProgressDifferent(
   local: LocalProgressInput,
   remote: RemoteProgressInput
 ): boolean {
-  if (!hasLocalProgress(local)) {
+  if (!hasLocalProgress(local) || !hasRemoteProgress(remote)) {
     return false;
   }
 
@@ -162,7 +174,7 @@ export function isCloudProgressDifferent(
   const rp = remote.profile;
 
   if (!rp) {
-    // Conta na nuvem ainda está zerada enquanto o aparelho local tem progresso
+    // Caso raro: nuvem possui completions sem linha de perfil ainda
     return true;
   }
 
