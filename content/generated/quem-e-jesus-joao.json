@@ -1,6 +1,6 @@
 {
   "id": "quem-e-jesus-joao",
-  "version": 2,
+  "version": 3,
   "min_app_version": "1.0.0",
   "category": "main_path",
   "order_in_main_path": 1,
@@ -3112,12 +3112,12 @@
           "options": [
             "Porque ele cobrava dinheiro pelas curas.",
             "Porque ele dizia ser maior do que Abraão.",
-            "Porque ele não guardava o sábado.",
+            "Porque alegavam que ele não guardava o sábado.",
             "Porque ele conversava com samaritanos."
           ],
           "correct_index": 2,
           "verse_reference": "João 9:16",
-          "explanation": "Os fariseus criticavam Jesus porque ele realizou a cura e fez lama no dia de sábado."
+          "explanation": "Alguns fariseus acusaram Jesus de não guardar o sábado porque ele fez lama e curou o cego nesse dia, interpretando o ato como violação da tradição sabática — embora a própria narrativa mostre divisão entre eles."
         },
         {
           "id": "joao-d9-q5",

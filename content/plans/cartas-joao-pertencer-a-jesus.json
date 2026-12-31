@@ -1,0 +1,107 @@
+{
+  "id": "cartas-joao-pertencer-a-jesus",
+  "version": 1,
+  "min_app_version": "1.0.0",
+  "category": "main_path",
+  "order_in_main_path": 3,
+  "title": "Como reconhecer quem pertence a Jesus",
+  "subtitle": "Percorra 1, 2 e 3 João e veja como a fé em Cristo, a obediência e o amor aos irmãos mostram quem nasceu de Deus",
+  "season_start_mmdd": null,
+  "season_end_mmdd": null,
+  "available_from_date": null,
+  "theme_color": "#6E3F46",
+  "theme_color_dark": "#C88D96",
+  "lessons": [
+    {
+      "id": "cartas-joao-d1",
+      "day_number": 1,
+      "title": "Andar na luz e confessar os pecados",
+      "estimated_minutes": 6,
+      "context_intro": "João abre sua primeira carta apresentando o testemunho real sobre a Palavra da vida. Antes de falar sobre falsos mestres, ele deixa claro o ponto de partida de quem tem comunhão com Deus: viver na luz com sinceridade.",
+      "passage": {
+        "book_code": "1JN",
+        "chapter": 1,
+        "verse_start": 1,
+        "verse_end": 10
+      }
+    },
+    {
+      "id": "cartas-joao-d2",
+      "day_number": 2,
+      "title": "Guardar os mandamentos e permanecer no Filho",
+      "estimated_minutes": 10,
+      "context_intro": "Conhecer a Deus não fica só nas palavras. Neste capítulo, João liga a fé verdadeira à obediência, ao amor pelos irmãos e à firmeza diante de quem nega quem Jesus é.",
+      "passage": {
+        "book_code": "1JN",
+        "chapter": 2,
+        "verse_start": 1,
+        "verse_end": 29
+      }
+    },
+    {
+      "id": "cartas-joao-d3",
+      "day_number": 3,
+      "title": "Filhos de Deus amam em ação e verdade",
+      "estimated_minutes": 9,
+      "context_intro": "O amor do Pai nos deu uma nova identidade: somos chamados filhos de Deus. João mostra como essa filiação aparece na prática, na renúncia ao pecado e no cuidado concreto com o próximo.",
+      "passage": {
+        "book_code": "1JN",
+        "chapter": 3,
+        "verse_start": 1,
+        "verse_end": 24
+      }
+    },
+    {
+      "id": "cartas-joao-d4",
+      "day_number": 4,
+      "title": "Provar os espíritos e viver no amor de Deus",
+      "estimated_minutes": 9,
+      "context_intro": "Nem toda voz religiosa vem de Deus. Aqui, João ensina como discernir a verdade sobre Jesus e mostra qual é a verdadeira origem do amor cristão.",
+      "passage": {
+        "book_code": "1JN",
+        "chapter": 4,
+        "verse_start": 1,
+        "verse_end": 21
+      }
+    },
+    {
+      "id": "cartas-joao-d5",
+      "day_number": 5,
+      "title": "A fé que vence o mundo e garante a vida",
+      "estimated_minutes": 9,
+      "context_intro": "No encerramento de 1 João, o apóstolo reúne fé, obediência e amor em um só argumento. Ele conclui a carta fortalecendo a confiança dos cristãos no testemunho de Deus e na vida de oração.",
+      "passage": {
+        "book_code": "1JN",
+        "chapter": 5,
+        "verse_start": 1,
+        "verse_end": 21
+      }
+    },
+    {
+      "id": "cartas-joao-d6",
+      "day_number": 6,
+      "title": "Permanecer na verdade e na doutrina de Cristo",
+      "estimated_minutes": 7,
+      "context_intro": "Em sua segunda carta, curta e direta, o ancião escreve a uma igreja local para reforçar o amor mútuo e alertar contra enganadores que distorcem a verdade sobre Jesus.",
+      "passage": {
+        "book_code": "2JN",
+        "chapter": 1,
+        "verse_start": 1,
+        "verse_end": 13
+      }
+    },
+    {
+      "id": "cartas-joao-d7",
+      "day_number": 7,
+      "title": "Cooperar com a verdade e imitar o bem",
+      "estimated_minutes": 7,
+      "context_intro": "Encerramos a trilha com uma carta pessoal breve e direta. Nela, diferentes personagens mostram na prática a diferença entre servir à verdade com humildade e buscar o próprio poder.",
+      "passage": {
+        "book_code": "3JN",
+        "chapter": 1,
+        "verse_start": 1,
+        "verse_end": 14
+      }
+    }
+  ]
+}

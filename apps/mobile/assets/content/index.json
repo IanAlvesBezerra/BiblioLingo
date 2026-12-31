@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T16:25:58.263Z",
+  "generated_at": "2026-12-31T16:40:17.134Z",
   "cloud": {
     "sync_enabled": true,
     "signup_enabled": true,
@@ -9,7 +9,7 @@
   "trails": [
     {
       "id": "quem-e-jesus-joao",
-      "version": 2,
+      "version": 3,
       "min_app_version": "1.0.0",
       "file": "quem-e-jesus-joao.json",
       "category": "main_path",
@@ -38,6 +38,22 @@
       "theme_color": "#475D66",
       "theme_color_dark": "#8EB0BD",
       "lesson_count": 28
+    },
+    {
+      "id": "cartas-joao-pertencer-a-jesus",
+      "version": 1,
+      "min_app_version": "1.0.0",
+      "file": "cartas-joao-pertencer-a-jesus.json",
+      "category": "main_path",
+      "order_in_main_path": 3,
+      "title": "Como reconhecer quem pertence a Jesus",
+      "subtitle": "Percorra 1, 2 e 3 João e veja como a fé em Cristo, a obediência e o amor aos irmãos mostram quem nasceu de Deus",
+      "season_start_mmdd": null,
+      "season_end_mmdd": null,
+      "available_from_date": null,
+      "theme_color": "#6E3F46",
+      "theme_color_dark": "#C88D96",
+      "lesson_count": 7
     },
     {
       "id": "advento-promessa-cumprida",
